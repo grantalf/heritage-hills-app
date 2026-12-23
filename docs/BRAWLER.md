@@ -3,7 +3,7 @@
 Written 2026-11-17. Plain language first, for the board and the founder. Then the art guide, the checks, and what is not verified.
 
 ## What it is
-**Critter Rescue** is a short arcade game in the app, in the spirit of early-90s cartoon arcade games. Ghouls have caged the neighborhood's wild critters out in the Frontier Lands. You walk the trail, bonk goofy monsters, calm the Iron Triceratops statue, and open the cage. The critters run out cheering "Thank you for rescuing us!" Each one you free gives a stamp and a fact about the real animal.
+**Critter Rescue** is a short arcade game in the app, in the spirit of early-90s cartoon arcade games. Ghouls have caged the neighborhood's wild critters out in the Shadowlands. You walk the trail, bonk goofy monsters, calm the Iron Triceratops statue, and open the cage. The critters run out cheering "Thank you for rescuing us!" Each one you free gives a stamp and a fact about the real animal.
 
 - **Where to find it:** More > Critter Rescue (two taps). Also from the Game workshop. Block 3's storybook map can open it directly at `/brawler?level=frontier-trail`.
 - **Two heroes.** **Bo** is quick on his feet and swings a pool noodle. **Flor** is tall, reaches further and swings a garden rake. Both are equally tough, so choosing is about how you like to play.
@@ -18,7 +18,7 @@ Written 2026-11-17. Plain language first, for the board and the founder. Then th
 - No human enemies and no real animals as enemies. The monsters are made-up characters.
 - Caged critters are always shown unharmed and happy. The rules have no way to hit them.
 - The Triceratops is a statue under a spell. Beaten, it walks back to its base and is a statue again.
-- The level is set in the Frontier Lands (the scrub forest edge of the map): not at the school, at homes or at the garden (D-073).
+- The level is set in the Shadowlands (the scrub forest edge of the map): not at the school, at homes or at the garden (D-073).
 - Only wild critters are in the cage, never pets.
 - A rescue stamp is **not** a field guide sighting. The field guide still needs a real "I spotted it" (D-072).
 

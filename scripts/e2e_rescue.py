@@ -58,7 +58,7 @@ with sync_playwright() as p:
         page.get_by_role("tab", name="More").click(); wait()
         page.get_by_role("button", name="Critter Rescue", exact=False).first.click(); wait(900)
         check(f"{size}: Critter Rescue opens from the More tab", has("The Frontier Trail") and has("Choose your hero") and has("How to play"))
-        check(f"{size}: title says where the level is on the map", has("The Frontier Lands"))
+        check(f"{size}: title says where the level is on the map", has("The Shadowlands"))
         check(f"{size}: the cast and the stamps are shown", has("Shambler") and has("The Iron Triceratops") and has("No stamps yet"))
         check(f"{size}: title page fits the screen width", fits())
         shot("title")

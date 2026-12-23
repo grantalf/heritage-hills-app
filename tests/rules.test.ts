@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { canApprove, canSee, currentAudience, isHiddenByReports, safeCount, type ConsentRow, type PendingAction } from '../src/lib/rules';
+import { canApprove, canSee, currentAudience, isHiddenByReports, safeBars, safeCount, stillAhead, type ConsentRow, type PendingAction } from '../src/lib/rules';
 
 test('one report does not hide an item, two different reporters do', () => {
   assert.equal(isHiddenByReports('x', [{ itemId: 'x', reporterId: 'a' }]), false);
@@ -85,6 +85,20 @@ test('visitors never see personal fields', () => {
 test('small counts are hidden', () => {
   assert.equal(safeCount(0), 0);
   assert.equal(safeCount(1), null);
-  assert.equal(safeCount(2), null);
-  assert.equal(safeCount(3), 3);
+  assert.equal(safeCount(9), null);
+  assert.equal(safeCount(10), 10);
+});
+
+test('poll bars never reveal a hidden count (R-09)', () => {
+  assert.deepEqual(safeBars([40, 20, 3]), [1, 0.5, null]);
+  // The hidden number changes nothing anyone can see.
+  assert.deepEqual(safeBars([40, 20, 9]), safeBars([40, 20, 1]));
+  assert.deepEqual(safeBars([0, 0]), [0, 0]);
+  assert.deepEqual(safeBars([2, 3]), [null, null]);
+});
+
+test('events drop off when they end, not when they start (R-08)', () => {
+  const event = { id: 'meeting', endsAt: '2026-12-03T02:00:00.000Z' };
+  assert.equal(stillAhead([event], new Date('2026-12-03T01:00:00.000Z')).length, 1);
+  assert.equal(stillAhead([event], new Date('2026-12-03T02:00:00.000Z')).length, 0);
 });

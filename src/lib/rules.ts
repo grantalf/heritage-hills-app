@@ -55,7 +55,23 @@ export function canSee(ledger: readonly ConsentRow[], field: ConsentField, viewe
 }
 
 /** Totals with small numbers hidden, so no one can be picked out. */
-export const SMALL_COUNT = 3;
+export const SMALL_COUNT = 10;
 export function safeCount(n: number): number | null {
   return n > 0 && n < SMALL_COUNT ? null : n;
+}
+
+/**
+ * Bar lengths for a list of counts, 0 to 1, or null when the count is hidden.
+ * Bars compare with the largest count shown, never with the total: a share of
+ * the total would let anyone work out the hidden number (R-09).
+ */
+export function safeBars(counts: readonly number[]): (number | null)[] {
+  const shown = counts.map(safeCount);
+  const largest = Math.max(0, ...shown.map((n) => n ?? 0));
+  return shown.map((n) => (n === null ? null : largest ? n / largest : 0));
+}
+
+/** Drops events that are over. An event stays until it ends, not until it starts (R-08). */
+export function stillAhead<T extends { endsAt: string }>(events: readonly T[], now: Date): T[] {
+  return events.filter((e) => new Date(e.endsAt).getTime() > now.getTime());
 }

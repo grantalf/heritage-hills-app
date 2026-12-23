@@ -5,7 +5,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { appendEntry, verifyChain, type RecordEntry, type VerifyResult } from '../audit';
-import { canApprove, isHiddenByReports, type Audience, type ConsentField, type ConsentRow, type Report } from '../rules';
+import { canApprove, isHiddenByReports, stillAhead, type Audience, type ConsentField, type ConsentRow, type Report } from '../rules';
 import { emptyGame } from '../game';
 import * as content from './content';
 import * as game from './game-content';
@@ -141,13 +141,16 @@ export class SampleRepository implements Repository {
       .sort((a, b) => b.postedAt.localeCompare(a.postedAt));
   }
   async listEvents() {
+    return stillAhead(await this.allEvents(), new Date());
+  }
+  private async allEvents() {
     return content
       .buildEvents(this.startedAt)
       .map((e) => ({ ...e, goingCount: e.goingCount + (this.state.rsvps[e.id] === 'going' ? 1 : 0) }))
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   }
   async getEvent(id: string) {
-    return (await this.listEvents()).find((e) => e.id === id);
+    return (await this.allEvents()).find((e) => e.id === id);
   }
   async listArticles() {
     return content.articles;
@@ -213,6 +216,8 @@ export class SampleRepository implements Repository {
     return [...this.state.myItems, ...content.shareItems].find((i) => i.id === id && (i.mine || !isHiddenByReports(i.id, this.state.reports)));
   }
   addShareItem(input: { category: ShareCategory; title: string; condition: string }) {
+    // A direct link must not skip sign-in (R-07). The real server refuses this too (B-1).
+    if (this.state.role === 'visitor') return Promise.reject(new Error('sign-in needed'));
     // Words neighbors will read are checked here too, not only on the form (block 5 review, S-02).
     if (shareTextProblems(input).length > 0) return Promise.reject(new Error('share text failed the word check'));
     const item: ShareItem = {
@@ -379,6 +384,7 @@ export class SampleRepository implements Repository {
     return this.visiblePets().find((p) => p.id === id);
   }
   async addPet(input: { name: string; kind: PetKind; about: string; hello: string; art?: ArtSpec }) {
+    if (this.state.role === 'visitor') throw new Error('sign-in needed');
     if (petTextProblems(input).length > 0) throw new Error('pet text failed the word check');
     const same = { en: '', es: '' };
     const pet: Pet = {

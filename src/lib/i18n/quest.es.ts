@@ -26,7 +26,7 @@ export const questEs: Record<QuestKey, string> = {
   'zone.parade': 'Algunos animalitos que puede conocer',
 
   'world.title': 'El mapa',
-  'world.alt': 'Mapa de cuento de Heritage Hills, no está a escala. El arroyo cruza la parte de arriba, con el Puente Poderoso y el sitio del jardín. Las calles cruzan el centro, con la estatua del Triceratops cerca del medio y la escuela al este. Las Tierras de la Frontera están al extremo este, el Muro Rugiente y las Tierras de Sombra al extremo oeste, y una calle al sur lleva a la gran ciudad. Los lugares son botones.',
+  'world.alt': 'Mapa de cuento de Heritage Hills, no está a escala. El arroyo cruza la parte de arriba, con el Puente Poderoso y el sitio del jardín. Las calles cruzan el centro, con la estatua del Triceratops cerca del medio y la escuela al este. Las Tierras de Sombra están al extremo este, el Muro Rugiente al extremo oeste, y una calle al sur lleva a la gran ciudad. Los lugares son botones.',
   'world.notToScale': 'No está a escala. Dibujo provisional.',
   'world.zoomIn': 'Acercar',
   'world.zoomOut': 'Alejar',
@@ -40,7 +40,6 @@ export const questEs: Record<QuestKey, string> = {
   'world.kind.rescue': 'Misión de rescate',
   'world.kind.landmark': 'Punto de referencia',
   'world.madeUp': 'Inventado para la historia',
-  'world.regionFrontier': 'Tierras de la Frontera',
   'world.regionShadow': 'Tierras de Sombra',
   'world.mapTitle': 'Heritage Hills',
   'world.listHint': 'Los mismos lugares del mapa. Toque uno para ir allí.',
@@ -62,8 +61,8 @@ export const questEs: Record<QuestKey, string> = {
   'place.school.about': 'Una escuela. En este mapa es un lugar tranquilo: aquí no hay juegos ni misiones.',
   'place.frontier.name': 'Sendero de la Frontera',
   'place.frontier.about': 'Monte bajo en la orilla este del mapa. ¡Unos espantos chistosos encerraron aquí a tres animalitos!',
-  'place.shadowlands.name': 'El Muro Rugiente',
-  'place.shadowlands.about': 'Tráfico ruidoso y obras que nunca terminan. Algo espantoso se esconde en el ruido.',
+  'place.roaringwall.name': 'El Muro Rugiente',
+  'place.roaringwall.about': 'Tráfico ruidoso y obras que nunca terminan. Algo espantoso se esconde en el ruido.',
 
   'place.go': 'Ir aquí',
   'place.close': 'Cerrar',

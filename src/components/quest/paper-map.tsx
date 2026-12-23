@@ -95,7 +95,7 @@ function Landmarks() {
 function Edges() {
   const r = wobbler(77);
   const out: ReactNode[] = [];
-  // The Frontier Lands: scrub forest to the east.
+  // The Shadowlands: scrub forest to the east.
   for (let i = 0; i < 46; i++) {
     const x = 680 + r() * 40 + 40 + (i % 3) * 8;
     const y = 100 + i * 16 + r() * 6;
@@ -183,11 +183,11 @@ const LABEL_SIDE: Record<PlaceId, Side> = {
   signpost: 'right',
   school: 'below',
   frontier: 'belowEnd',
-  shadowlands: 'belowStart',
+  roaringwall: 'belowStart',
 };
 
 /** Nudges (in screen points at the smallest zoom) so neighboring buttons never overlap. A thin line joins the button to its spot. */
-const NUDGE: Partial<Record<PlaceId, Pt>> = { garden: [-20, 22], bridge: [26, -6], shadowlands: [16, 0], frontier: [-8, 0], lookout: [4, 4] };
+const NUDGE: Partial<Record<PlaceId, Pt>> = { garden: [-20, 22], bridge: [26, -6], roaringwall: [16, 0], frontier: [-8, 0], lookout: [4, 4] };
 
 /** Where a place's button sits on screen at a zoom, in points. Travel starts and ends here. */
 export function markerPos(place: Place, scale: number): Pt {
@@ -291,7 +291,7 @@ export type WorldMapProps = {
   creekCritters?: { ids: string[]; label: string };
   alt: string;
   notToScale: string;
-  regionLabels: { frontier: string; shadow: string; title: string };
+  regionLabels: { shadow: string; title: string };
 };
 
 export function WorldMap(p: WorldMapProps) {
@@ -326,8 +326,8 @@ export function WorldMap(p: WorldMapProps) {
       </View>
 
       {/* Big region names, in red as on old maps. */}
-      {region(p.regionLabels.frontier, 736, 250, 90)}
-      {region(p.regionLabels.shadow, 40, 650, -90)}
+      {/* East is the Shadowlands. West is the Roaring Wall, named by its own place label (D-MAP-01). */}
+      {region(p.regionLabels.shadow, 736, 250, 90)}
       <View pointerEvents="none" style={{ position: 'absolute', left: 400 * p.scale - 110, top: 14 * p.scale, width: 220, alignItems: 'center' }}>
         <Txt accessible={false} style={{ color: PAPER.ink, fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }), fontWeight: '700', fontSize: Math.min(fs('lead'), 22), backgroundColor: PAPER.patch, paddingHorizontal: 6, borderRadius: 4 }}>
           {p.regionLabels.title}

@@ -29,7 +29,7 @@ export type Activity =
   | { kind: 'stamps' }
   | { kind: 'rescue'; level: string };
 
-export type PlaceId = 'creek' | 'garden' | 'bridge' | 'statue' | 'lookout' | 'signpost' | 'school' | 'frontier' | 'shadowlands';
+export type PlaceId = 'creek' | 'garden' | 'bridge' | 'statue' | 'lookout' | 'signpost' | 'school' | 'frontier' | 'roaringwall';
 
 export type Place = {
   id: PlaceId;
@@ -52,7 +52,7 @@ export const PLACES: Place[] = [
   { id: 'signpost', kind: 'gentle', real: false, at: [548, 1960], host: 'cottontail', activities: [{ kind: 'spot', zone: 'street' }, { kind: 'tally' }] },
   { id: 'school', kind: 'landmark', real: true, at: [1450, 1410], activities: [] },
   { id: 'frontier', kind: 'rescue', real: false, at: [1640, 990], activities: [{ kind: 'rescue', level: 'frontier-trail' }] },
-  { id: 'shadowlands', kind: 'rescue', real: false, at: [-90, 980], activities: [{ kind: 'rescue', level: 'roaring-wall' }] },
+  { id: 'roaringwall', kind: 'rescue', real: false, at: [-90, 980], activities: [{ kind: 'rescue', level: 'roaring-wall' }] },
 ];
 
 export const PLACE_IDS = PLACES.map((p) => p.id);

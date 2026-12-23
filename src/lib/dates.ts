@@ -36,6 +36,11 @@ export function checkedDate(value: string, language: Language): string {
   return fmt(language, { month: 'short', day: 'numeric', year: 'numeric' }, new Date(parts[0], parts[1] - 1, parts[2]));
 }
 
+/** The day something was decided, in Austin time, whatever time zone the reader is in (R-06). */
+export function austinDate(iso: string, language: Language): string {
+  return fmt(language, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }, new Date(iso));
+}
+
 export function dayParts(iso: string, language: Language): { month: string; day: string; weekday: string } {
   const d = new Date(iso);
   return {

@@ -67,6 +67,7 @@ test('new pets and share items are checked, on the form and in the store', async
   assert.ok(shareTextProblems({ title: 'Ladder', condition: 'text me at joe@example.org' }).includes('email'));
   assert.deepEqual(petTextProblems({ name: 'Rex', about: 'Loves naps in the sun', hello: 'Slow hand, then a scratch' }), []);
   const repo = new SampleRepository();
-  await assert.rejects(repo.addPet({ name: 'Rex', kind: 'dog', about: 'Lives at 1234 Hermitage Dr', hello: '' }));
-  await assert.rejects(repo.addShareItem({ category: 'tool', title: 'Drill', condition: 'see drills dot com' }));
+  await repo.setRole('neighbor');
+  await assert.rejects(repo.addPet({ name: 'Rex', kind: 'dog', about: 'Lives at 1234 Hermitage Dr', hello: '' }), /word check/);
+  await assert.rejects(repo.addShareItem({ category: 'tool', title: 'Drill', condition: 'see drills dot com' }), /word check/);
 });

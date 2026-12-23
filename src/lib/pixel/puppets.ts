@@ -72,7 +72,7 @@ export const PALETTE: Record<string, string> = {
   treeNear: '#3f9a63',
   trunk: '#6a4a3a',
   fence: '#d9b98a',
-  // Frontier Lands backdrop (block 2): scrub forest at golden hour.
+  // Shadowlands backdrop (block 2): scrub forest at golden hour.
   scrubFar: '#5b5f3a',
   scrubNear: '#6f8f45',
   cactus: '#5aa060',
@@ -715,7 +715,7 @@ function backdropSheet(): SheetDef {
   return { id: 'backdrop', cw: W, ch: 48, ax: 0, ay: 48, frames: b.frames, anims: b.anims, tile: true };
 }
 
-/** The Frontier Lands: scrub forest at golden hour, with prickly pear, rocks and old cedar posts. */
+/** The Shadowlands: scrub forest at golden hour, with prickly pear, rocks and old cedar posts. */
 function frontierSheet(): SheetDef {
   const b = new SheetBuilder();
   const W = 128;

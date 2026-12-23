@@ -37,7 +37,7 @@ export default function GuideScreen() {
             <Pressable
               key={critter.id}
               accessibilityRole="button"
-              accessibilityLabel={`${tl(critter.name)}. ${has ? t('critters.found') : t('critters.notFound')}`}
+              accessibilityLabel={`${tl(critter.name)}. ${has ? t('critters.found') : `${t('critters.notFound')}. ${t(`critters.rarity.${critter.rarity}`)}`}`}
               onPress={() => router.push({ pathname: '/critters/[id]', params: { id: critter.id } })}
               style={({ pressed }) => ({
                 flexBasis: '30%',

@@ -53,7 +53,9 @@ export interface Repository {
 
   // Public content: readable by anyone.
   listAlerts(): Promise<Alert[]>;
+  /** Events that have not ended yet, soonest first. */
   listEvents(): Promise<CommunityEvent[]>;
+  /** Finds past events too, so an old link still opens. */
   getEvent(id: string): Promise<CommunityEvent | undefined>;
   listArticles(): Promise<Article[]>;
   getArticle(id: string): Promise<Article | undefined>;

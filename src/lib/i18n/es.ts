@@ -184,7 +184,7 @@ export const es: Record<StringKey, string> = {
   'flowers.hideCard': 'Ocultar la tarjeta',
   'flowers.cardTitle': '¿Le gustaría recibir flores de sus vecinos?',
   'flowers.cardBody': 'Voluntarios del huerto comunitario de Heritage Hills llevan flores gratis y un saludo amable. Para anotarse, abra la aplicación del vecindario o pregunte al vecino que le dio esta tarjeta.',
-  'flowers.privacy': 'Solo la persona encargada de Flores para Vecinos puede ver quién recibe flores.',
+  'flowers.privacy': 'Solo la persona encargada de Flores para Vecinos puede ver la lista completa. El día de la visita, los dos voluntarios ven el nombre y la dirección de esa visita.',
 
   'nature.title': 'Naturaleza',
   'nature.subtitle': 'Somos guardianes de este lugar',
@@ -254,7 +254,7 @@ export const es: Record<StringKey, string> = {
   'association.pollCloses': 'Cierra el {date}',
   'association.pollNote': 'Las encuestas orientan a la mesa directiva. No son votaciones oficiales. Solo se muestran los totales.',
   'association.yourChoice': 'su elección',
-  'association.fewVotes': 'Unos pocos',
+  'association.fewVotes': 'Menos de 10',
   'association.documents': 'Documentos',
 
   'decisions.title': 'Registro de decisiones',
