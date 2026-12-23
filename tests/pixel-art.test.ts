@@ -68,7 +68,7 @@ test('the frame list packed into the app matches the puppets', () => {
 
 test('backdrop tiles line up at their left and right edges', () => {
   const tiles = allSheets().filter((s) => s.tile);
-  assert.ok(tiles.length >= 2, 'the dusk street and the Frontier Lands');
+  assert.ok(tiles.length >= 2, 'the dusk street and the Shadowlands');
   for (const sheet of tiles) {
     for (let i = 0; i < sheet.frames.length; i++) {
       const s = drawFrame(sheet, i, LOOKS.thinFlat);

@@ -38,7 +38,7 @@ export default function CritterTitleScreen() {
   return (
     <Screen title={t('critters.title')} hideTitle>
       <WoodSign title={t('critters.title')} caption={t('zone.tagline')} />
-      <View accessible accessibilityLabel={t('zone.parade')} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
+      <View accessible accessibilityRole="image" accessibilityLabel={t('zone.parade')} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
         {PARADE.map((id) => (
           <PixelCritter key={id} id={id} size={36} />
         ))}

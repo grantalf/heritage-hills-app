@@ -182,7 +182,7 @@ export const en = {
   'flowers.hideCard': 'Hide the card',
   'flowers.cardTitle': 'Would you like flowers from your neighbors?',
   'flowers.cardBody': 'Volunteers from the Heritage Hills community garden bring free flowers and a friendly hello. To sign up, open the neighborhood app or ask the neighbor who gave you this card.',
-  'flowers.privacy': 'Only the Flowers for Neighbors lead can see who receives flowers.',
+  'flowers.privacy': 'Only the Flowers for Neighbors lead can see the full list. On the day of a visit, the two volunteers see the name and address for that visit.',
 
   'nature.title': 'Nature',
   'nature.subtitle': 'We are stewards of this place',
@@ -252,7 +252,7 @@ export const en = {
   'association.pollCloses': 'Closes {date}',
   'association.pollNote': 'Polls guide the board. They are not official votes. Only totals are shown.',
   'association.yourChoice': 'your choice',
-  'association.fewVotes': 'A few',
+  'association.fewVotes': 'Fewer than 10',
   'association.documents': 'Documents',
 
   'decisions.title': 'Decision record',

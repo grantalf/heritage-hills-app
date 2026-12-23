@@ -8,7 +8,7 @@
  */
 import type { L } from '../data/types';
 
-/** `hero` is Bo, the first hero. `flor` is the second hero (block 2). `frontier` is the Frontier Lands scenery. */
+/** `hero` is Bo, the first hero. `flor` is the second hero (block 2). `frontier` is the Shadowlands scenery. */
 export type SkinRole = 'hero' | 'flor' | 'shambler' | 'lunger' | 'tosser' | 'boss' | 'shot' | 'snack' | 'cage' | 'pedestal' | 'backdrop' | 'frontier' | 'squirrel' | 'armadillo' | 'cottontail' | 'dog';
 export const SKIN_ROLES: SkinRole[] = ['hero', 'flor', 'shambler', 'lunger', 'tosser', 'boss', 'shot', 'snack', 'cage', 'pedestal', 'backdrop', 'frontier', 'squirrel', 'armadillo', 'cottontail', 'dog'];
 
@@ -73,7 +73,7 @@ export const BASE_PACK: SkinPack = {
     cage: { sheet: 'props', anims: { idle: 'cage', open: 'cageOpen' }, name: { en: 'Cage', es: 'Jaula' } },
     pedestal: { sheet: 'props', anims: { idle: 'pedestal' }, name: { en: 'Stone base', es: 'Base de piedra' } },
     backdrop: { sheet: 'backdrop', name: { en: 'Dusk street', es: 'Calle al atardecer' } },
-    frontier: { sheet: 'frontier', name: { en: 'Frontier Lands', es: 'Tierras de la Frontera' } },
+    frontier: { sheet: 'frontier', name: { en: 'Shadowlands', es: 'Tierras de Sombra' } },
     squirrel: critterSkin('squirrel', 'Fox squirrel', 'Ardilla zorro'),
     armadillo: critterSkin('armadillo', 'Armadillo', 'Armadillo'),
     cottontail: critterSkin('cottontail', 'Cottontail', 'Conejo cola de algodón'),

@@ -106,7 +106,7 @@ with sync_playwright() as p:
         page.goto(BASE + "/workshop/styles"); wait(1200)
         check(f"{size}: Spanish style page", has("Elija un estilo") and has("Contorno fino, color plano") and fits())
         page.goto(BASE + "/workshop/map"); wait(1000)
-        check(f"{size}: Spanish map labels", has("El Puente Poderoso") and has("Las Tierras de la Frontera"))
+        check(f"{size}: Spanish map labels", has("El Puente Poderoso") and has("Las Tierras de Sombra"))
         shot("map-es")
         page.goto(BASE + "/workshop/street"); wait(1000)
         page.get_by_role("button", name="Empezar").click(); wait(600)

@@ -237,7 +237,7 @@ export default function WorldScreen() {
                   creekCritters={view_ && view_.enough && view_.atCreek > 0 ? { ids: view_.top.slice(0, 2), label: t('pat.creekLabel', { count: view_.atCreek }) } : undefined}
                   alt={t('world.alt')}
                   notToScale={t('world.notToScale')}
-                  regionLabels={{ frontier: t('world.regionFrontier'), shadow: t('world.regionShadow'), title: t('world.mapTitle') }}
+                  regionLabels={{ shadow: t('world.regionShadow'), title: t('world.mapTitle') }}
                 />
               </ScrollView>
             </ScrollView>

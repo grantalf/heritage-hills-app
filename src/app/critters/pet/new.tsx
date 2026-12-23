@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { View } from 'react-native';
 
+import { NeighborsOnly } from '@/components/neighbors-only';
 import { CritterArt } from '@/components/critter-art';
 import { Btn, Card, Choices, Field, Notice, Screen, Txt } from '@/components/ui';
 import { buildPetArt, EAR_IDS, FUR_IDS, MARK_IDS, type EarId, type FurId, type MarkId } from '@/lib/data/game-art';
@@ -16,7 +17,7 @@ const KINDS: PetKind[] = ['dog', 'cat', 'other'];
 
 export default function NewPetScreen() {
   const { t } = useT();
-  const { repo } = useSession();
+  const { repo, isNeighbor } = useSession();
   const [kind, setKind] = useState<PetKind>('dog');
   const [name, setName] = useState('');
   const [about, setAbout] = useState('');
@@ -28,6 +29,8 @@ export default function NewPetScreen() {
   // The same word check as pet cards: no links, contacts, addresses or our street names (block 5 review).
   const problems = petTextProblems({ name, about, hello });
   const ready = name.trim().length >= 2 && about.trim().length >= 5 && problems.length === 0;
+
+  if (!isNeighbor) return <NeighborsOnly title={t('critters.addPet')} />;
 
   return (
     <Screen

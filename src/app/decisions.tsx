@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 import { Btn, Card, Notice, SampleTag, Screen, Tag, Txt, useUI } from '@/components/ui';
 import type { VerifyResult } from '@/lib/audit';
 import { useLoad, useRepo } from '@/lib/data/provider';
-import { checkedDate } from '@/lib/dates';
+import { austinDate } from '@/lib/dates';
 import { useT } from '@/lib/i18n';
 
 export default function DecisionsScreen() {
@@ -34,7 +34,7 @@ export default function DecisionsScreen() {
       {[...(decisions ?? [])].reverse().map((entry) => (
         <Card key={entry.index}>
           <Txt variant="small" tone="secondary">
-            {t('decisions.entry', { index: entry.index + 1 })} · {checkedDate(entry.at.slice(0, 10), language)}
+            {t('decisions.entry', { index: entry.index + 1 })} · {austinDate(entry.at, language)}
           </Txt>
           <Txt variant="lead">{tl(entry.content.summary)}</Txt>
           <Tag tone="good" label={tl(entry.content.outcome)} />

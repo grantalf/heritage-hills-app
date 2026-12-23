@@ -24,7 +24,7 @@ export const questEn = {
   'zone.parade': 'Some of the critters you can meet',
 
   'world.title': 'The map',
-  'world.alt': 'Storybook map of Heritage Hills, not to scale. The creek runs across the top, with the Mighty Bridge and the garden site. Roads wind through the middle, with the Triceratops statue near the center and the school to the east. The Frontier Lands are on the far east, the Roaring Wall and the Shadowlands on the far west, and a road south leads to the big city. Places are buttons.',
+  'world.alt': 'Storybook map of Heritage Hills, not to scale. The creek runs across the top, with the Mighty Bridge and the garden site. Roads wind through the middle, with the Triceratops statue near the center and the school to the east. The Shadowlands are on the far east, the Roaring Wall on the far west, and a road south leads to the big city. Places are buttons.',
   'world.notToScale': 'Not to scale. Stand-in drawing.',
   'world.zoomIn': 'Zoom in',
   'world.zoomOut': 'Zoom out',
@@ -38,7 +38,6 @@ export const questEn = {
   'world.kind.rescue': 'Rescue mission',
   'world.kind.landmark': 'Landmark',
   'world.madeUp': 'Made up for the story',
-  'world.regionFrontier': 'The Frontier Lands',
   'world.regionShadow': 'Shadowlands',
   'world.mapTitle': 'Heritage Hills',
   'world.listHint': 'The same places as the map. Tap one to go there.',
@@ -60,8 +59,8 @@ export const questEn = {
   'place.school.about': 'A school. On this map it is a quiet place: no games and no missions here.',
   'place.frontier.name': 'Frontier Trail',
   'place.frontier.about': 'Scrub forest at the east edge of the map. Goofy ghouls have caged three critters out here!',
-  'place.shadowlands.name': 'The Roaring Wall',
-  'place.shadowlands.about': 'Loud traffic and endless construction. Something spooky is hiding in the noise.',
+  'place.roaringwall.name': 'The Roaring Wall',
+  'place.roaringwall.about': 'Loud traffic and endless construction. Something spooky is hiding in the noise.',
 
   'place.go': 'Go here',
   'place.close': 'Close',

@@ -13,7 +13,7 @@ import { Sprite, StageSprite, type LookId } from './sprite';
 type Mood = { skyTop: string; skyLow: string; glow: string; ground: string; groundLine: string; curb: string; shadow: string };
 /** One strong color mood per level (style brief). This is the dusk street. */
 export const DUSK: Mood = { skyTop: '#2b2a5c', skyLow: '#5a4a8a', glow: '#e9a37a', ground: '#4d5a78', groundLine: '#66759a', curb: '#3a4462', shadow: 'rgba(20,16,40,0.35)' };
-/** The Frontier Lands: golden hour over the scrub forest, a dusty caliche trail. */
+/** The Shadowlands: golden hour over the scrub forest, a dusty caliche trail. */
 export const FRONTIER: Mood = { skyTop: '#5b3f6e', skyLow: '#c76a52', glow: '#ffc46b', ground: '#b98a5a', groundLine: '#d4a873', curb: '#8a6240', shadow: 'rgba(60,30,20,0.32)' };
 export const MOODS: Record<string, Mood> = { dusk: DUSK, frontier: FRONTIER };
 

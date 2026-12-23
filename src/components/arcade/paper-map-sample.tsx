@@ -210,7 +210,7 @@ function Picture() {
       {[[312, 112], [332, 130], [316, 150], [336, 168], [314, 196], [334, 212], [312, 228], [336, 236]].map(([x, y]) => (
         <Shrub key={`f${x}${y}`} x={x} y={y} />
       ))}
-      {/* A small armadillo in the Frontier Lands. */}
+      {/* A small armadillo in the Shadowlands. */}
       <G>
         <Ellipse cx={322} cy={268} rx={8} ry={4.6} fill={PAPER.paperLight} stroke={PAPER.ink} strokeWidth={1} />
         <Path d="M317 264 l0 8 M320 263.5 l0 9 M323 263.5 l0 9 M326 264 l0 8" stroke={PAPER.ink} strokeWidth={0.6} />

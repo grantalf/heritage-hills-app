@@ -61,10 +61,10 @@ export const FRONTIER_TRAIL: LevelInfo = {
   id: 'frontier-trail',
   title: { en: 'The Frontier Trail', es: 'El Sendero de la Frontera' },
   story: {
-    en: 'Ghouls have locked our wild critters in a cage out in the Frontier Lands. Follow the trail, bonk the monsters, and set the critters free.',
-    es: 'Unos espantos encerraron a nuestros animalitos silvestres en una jaula en las Tierras de la Frontera. Siga el sendero, péguele a los monstruos y libere a los animalitos.',
+    en: 'Ghouls have locked our wild critters in a cage out in the Shadowlands. Follow the trail, bonk the monsters, and set the critters free.',
+    es: 'Unos espantos encerraron a nuestros animalitos silvestres en una jaula en las Tierras de Sombra. Siga el sendero, péguele a los monstruos y libere a los animalitos.',
   },
-  place: { en: 'The Frontier Lands', es: 'Las Tierras de la Frontera' },
+  place: { en: 'The Shadowlands', es: 'Las Tierras de Sombra' },
   length: 1060,
   scenery: { mood: 'frontier', backdrop: 'frontier' },
   waves: [

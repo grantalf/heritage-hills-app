@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 
+import { NeighborsOnly } from '@/components/neighbors-only';
 import { Btn, Choices, Field, Screen, Txt } from '@/components/ui';
 import type { ShareCategory } from '@/lib/data/types';
 import { useT } from '@/lib/i18n';
@@ -12,13 +13,15 @@ const CATEGORIES: ShareCategory[] = ['tool', 'book', 'toy'];
 
 export default function NewShareItemScreen() {
   const { t } = useT();
-  const { repo } = useSession();
+  const { repo, isNeighbor } = useSession();
   const [category, setCategory] = useState<ShareCategory>('tool');
   const [title, setTitle] = useState('');
   const [condition, setCondition] = useState('');
   // No links, contacts, addresses or our street names in what neighbors will read (block 5 review).
   const problems = shareTextProblems({ title, condition });
   const ready = title.trim().length >= 3 && problems.length === 0;
+
+  if (!isNeighbor) return <NeighborsOnly title={t('share.newTitle')} />;
 
   return (
     <Screen

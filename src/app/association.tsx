@@ -6,7 +6,7 @@ import { Btn, Card, InfoRow, RowLink, SampleTag, Screen, SectionTitle, Tag, Txt,
 import { useLoad } from '@/lib/data/provider';
 import { shortDay } from '@/lib/dates';
 import { useT } from '@/lib/i18n';
-import { safeCount } from '@/lib/rules';
+import { safeBars, safeCount } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { radius, space } from '@/lib/theme';
 
@@ -43,7 +43,7 @@ export default function AssociationScreen() {
       <SectionTitle>{t('association.polls')}</SectionTitle>
       {polls?.map((poll) => {
         const vote = repo.getPollVote(poll.id);
-        const total = poll.counts.reduce((a, b) => a + b, 0);
+        const bars = safeBars(poll.counts);
         return (
           <Card key={poll.id}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -60,7 +60,7 @@ export default function AssociationScreen() {
                 ))
               : poll.options.map((option, i) => {
                   const count = safeCount(poll.counts[i]);
-                  const share = total ? poll.counts[i] / total : 0;
+                  const bar = bars[i];
                   return (
                     <View key={i} style={{ gap: 4 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
@@ -70,9 +70,11 @@ export default function AssociationScreen() {
                         </Txt>
                         <Txt variant="label">{count === null ? t('association.fewVotes') : String(count)}</Txt>
                       </View>
-                      <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.surfaceStrong }}>
-                        <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.primary, width: `${Math.round(share * 100)}%` }} />
-                      </View>
+                      {bar === null ? null : (
+                        <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.surfaceStrong }}>
+                          <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.primary, width: `${Math.round(bar * 100)}%` }} />
+                        </View>
+                      )}
                     </View>
                   );
                 })}

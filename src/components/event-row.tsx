@@ -15,7 +15,7 @@ export function EventRow({ event }: { event: CommunityEvent }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${tl(event.title)}. ${parts.weekday} ${parts.month} ${parts.day}, ${time}. ${tl(event.place)}`}
+      accessibilityLabel={[`${parts.month} ${parts.day} ${parts.weekday}`, tl(event.title), `${time} · ${tl(event.place)}`, t(`events.category.${event.category}`), event.onlineLink ? t('events.online') : '', event.sample ? t('common.sample') : ''].filter(Boolean).join('. ')}
       onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
       style={({ pressed }) => ({
         flexDirection: 'row',
