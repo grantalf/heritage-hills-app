@@ -20,6 +20,7 @@ import {
   Text,
   TextInput,
   useColorScheme,
+  useWindowDimensions,
   View,
   type StyleProp,
   type TextInputProps,
@@ -29,12 +30,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Landscape, SignPanel } from '@/components/trail';
 import { useT } from '@/lib/i18n';
 import { isSafeLink } from '@/lib/links';
 import { usePrefs } from '@/lib/prefs';
-import { fontSize, LOOKS, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, type Palette } from '@/lib/theme';
-
-const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' });
+import { BODY_FONT, dark, fontSize, HEADING_FONT, light, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, trailDark, trailLight, type Palette, type Trail } from '@/lib/theme';
 
 /**
  * A part of the app can wear its own colors (the Critter Club game zone does).
@@ -50,19 +50,24 @@ export function useUI(): {
   scale: number;
   /** Corner radius adjusted for the chosen look. */
   round: (size: number) => number;
-  headingFont: string | undefined;
+  headingFont: string;
+  /** The Trailhead pieces: sign, main button, landscape. */
+  trail: Trail;
+  /** False inside a part that wears its own colors, such as the game zone. */
+  isTrail: boolean;
 } {
   const scheme = useColorScheme();
-  const { textScale, look } = usePrefs();
+  const { textScale } = usePrefs();
   const override = useContext(OverrideCtx);
-  const chosen = LOOKS[look];
-  const c = override?.palette ?? (scheme === 'dark' ? chosen.dark : chosen.light);
+  const c = override?.palette ?? (scheme === 'dark' ? dark : light);
   return {
     c,
     scale: textScale,
     fs: (size) => Math.round(fontSize[size] * textScale),
-    round: (size) => Math.round(size * (override?.roundness ?? chosen.roundness)),
-    headingFont: !override && chosen.serifHeadings ? SERIF : undefined,
+    round: (size) => Math.round(size * (override?.roundness ?? 1)),
+    headingFont: override ? BODY_FONT : HEADING_FONT,
+    trail: scheme === 'dark' ? trailDark : trailLight,
+    isTrail: !override,
   };
 }
 
@@ -80,10 +85,10 @@ export function Txt({
   const sizes: Record<Variant, TextStyle> = {
     display: { fontSize: fs('display'), lineHeight: fs('display') * 1.2, fontWeight: '700', fontFamily: headingFont },
     title: { fontSize: fs('title'), lineHeight: fs('title') * 1.25, fontWeight: '700', fontFamily: headingFont },
-    lead: { fontSize: fs('lead'), lineHeight: fs('lead') * 1.35, fontWeight: '600' },
-    body: { fontSize: fs('body'), lineHeight: fs('body') * 1.45 },
-    small: { fontSize: fs('small'), lineHeight: fs('small') * 1.4 },
-    label: { fontSize: fs('small'), lineHeight: fs('small') * 1.3, fontWeight: '700' },
+    lead: { fontSize: fs('lead'), lineHeight: fs('lead') * 1.35, fontWeight: '700', fontFamily: headingFont },
+    body: { fontSize: fs('body'), lineHeight: fs('body') * 1.45, fontFamily: BODY_FONT },
+    small: { fontSize: fs('small'), lineHeight: fs('small') * 1.4, fontFamily: BODY_FONT },
+    label: { fontSize: fs('small'), lineHeight: fs('small') * 1.3, fontWeight: '700', fontFamily: BODY_FONT },
   };
   const colors: Record<Tone, string> = {
     text: c.text,
@@ -113,6 +118,9 @@ export function Screen({
   children,
   footer,
   hideTitle,
+  view = false,
+  corner,
+  eyebrow,
 }: {
   title: string;
   subtitle?: string;
@@ -121,8 +129,16 @@ export function Screen({
   footer?: ReactNode;
   /** The page draws its own title (a game's title sign). */
   hideTitle?: boolean;
+  /** Show the Hill Country view behind the top of the sign. */
+  view?: boolean;
+  /** A button at the top right of the view. */
+  corner?: ReactNode;
+  /** A short line above the title on the sign. */
+  eyebrow?: string;
 }) {
-  const { c } = useUI();
+  const { c, trail, isTrail } = useUI();
+  const { width } = useWindowDimensions();
+  const viewHeight = Math.round(Math.min(width, MAX_CONTENT_WIDTH) * 0.5);
   const { t } = useT();
   const insets = useSafeAreaInsets();
   // Each web page gets its own title, for browser tabs, history and screen readers (WCAG 2.4.2; block 5 review, A-03).
@@ -134,7 +150,7 @@ export function Screen({
       <View style={{ backgroundColor: c.sample, paddingTop: insets.top }}>
         <Text
           accessibilityRole="text"
-          style={{ color: c.onSample, textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 5, paddingHorizontal: space.lg }}>
+          style={{ color: c.onSample, textAlign: 'center', fontSize: 13, fontWeight: '700', fontFamily: BODY_FONT, paddingVertical: 5, paddingHorizontal: space.lg }}>
           {t('draft.banner')}
         </Text>
       </View>
@@ -147,6 +163,12 @@ export function Screen({
           maxWidth: MAX_CONTENT_WIDTH,
           alignSelf: 'center',
         }}>
+        {view ? (
+          <View style={{ height: viewHeight, marginHorizontal: -space.lg, marginTop: -space.lg, marginBottom: -(space.lg + Math.round(viewHeight * 0.32)), padding: space.lg, alignItems: 'flex-end' }}>
+            <Landscape height={viewHeight} />
+            {corner}
+          </View>
+        ) : null}
         {back && (
           <Pressable
             accessibilityRole="button"
@@ -159,7 +181,19 @@ export function Screen({
             </Txt>
           </Pressable>
         )}
-        {hideTitle ? null : (
+        {hideTitle ? null : isTrail ? (
+          <SignPanel>
+            {eyebrow ? (
+              <Txt variant="label" style={{ color: trail.onSign }}>
+                {eyebrow}
+              </Txt>
+            ) : null}
+            <Txt variant="display" style={{ color: trail.onSign }}>
+              {title}
+            </Txt>
+            {subtitle ? <Txt style={{ color: trail.onSign }}>{subtitle}</Txt> : null}
+          </SignPanel>
+        ) : (
           <View style={{ gap: space.xs }}>
             <Txt variant="display">{title}</Txt>
             {subtitle ? <Txt tone="secondary">{subtitle}</Txt> : null}
@@ -225,6 +259,7 @@ export function RowLink({
   href,
   onPress,
   right,
+  tags,
   tone,
 }: {
   icon?: LucideIcon;
@@ -233,6 +268,8 @@ export function RowLink({
   href?: Href;
   onPress?: () => void;
   right?: ReactNode;
+  /** Labels under the words, so they never squeeze a long name at large text sizes. */
+  tags?: ReactNode;
   tone?: 'primary' | 'urgent' | 'notice' | 'good' | 'neutral';
 }) {
   const { c, round } = useUI();
@@ -251,6 +288,7 @@ export function RowLink({
             {subtitle}
           </Txt>
         ) : null}
+        {tags ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 2 }}>{tags}</View> : null}
       </View>
       {right ?? <Chevron color={c.textSecondary} size={22} />}
     </Pressable>
@@ -284,6 +322,7 @@ export function Btn({
   kind = 'primary',
   disabled,
   hint,
+  compact,
 }: {
   label: string;
   onPress: () => void;
@@ -291,11 +330,21 @@ export function Btn({
   kind?: BtnKind;
   disabled?: boolean;
   hint?: string;
+  /** For short answers side by side. They share the row and wrap when text is large. */
+  compact?: boolean;
 }) {
-  const { c, round } = useUI();
-  const bg = { primary: c.primary, secondary: 'transparent', quiet: 'transparent', danger: 'transparent' }[kind];
-  const fg = { primary: c.onPrimary, secondary: c.primary, quiet: c.primary, danger: c.urgent }[kind];
-  const border = { primary: c.primary, secondary: c.primary, quiet: 'transparent', danger: c.urgent }[kind];
+  const { c, round, trail, isTrail } = useUI();
+  const bg = isTrail
+    ? { primary: trail.accent, secondary: c.surface, quiet: 'transparent', danger: c.surface }[kind]
+    : { primary: c.primary, secondary: 'transparent', quiet: 'transparent', danger: 'transparent' }[kind];
+  const fg = isTrail
+    ? { primary: trail.onAccent, secondary: c.text, quiet: c.primary, danger: c.urgent }[kind]
+    : { primary: c.onPrimary, secondary: c.primary, quiet: c.primary, danger: c.urgent }[kind];
+  const border = isTrail
+    ? { primary: trail.accent, secondary: c.border, quiet: 'transparent', danger: c.urgent }[kind]
+    : { primary: c.primary, secondary: c.primary, quiet: 'transparent', danger: c.urgent }[kind];
+  /** The thick lower edge that makes a button look like something to press. */
+  const edge = isTrail && kind !== 'quiet' ? { borderBottomWidth: 4, borderBottomColor: kind === 'primary' ? trail.accentEdge : border } : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -307,9 +356,12 @@ export function Btn({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        isTrail ? { minHeight: 56 } : null,
+        compact ? { paddingHorizontal: space.md, flexGrow: 1, flexBasis: 84 } : null,
         { backgroundColor: bg, borderColor: border, borderRadius: round(radius.md), opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
+        edge,
       ]}>
-      {Icon ? <Icon color={fg} size={22} /> : null}
+      {Icon ? <Icon color={fg} size={22} strokeWidth={isTrail ? 2.5 : 2} /> : null}
       <Txt variant="lead" style={{ color: fg, textAlign: 'center', flexShrink: 1 }}>
         {label}
       </Txt>
@@ -328,8 +380,8 @@ export function Tag({ label, tone = 'neutral' }: { label: string; tone?: TagTone
   const bg = { sample: c.sample, draft: c.noticeSoft, neutral: c.surfaceStrong, good: c.goodSoft, notice: c.noticeSoft, urgent: c.urgentSoft }[tone];
   const fg = { sample: c.onSample, draft: c.notice, neutral: c.text, good: c.good, notice: c.notice, urgent: c.urgent }[tone];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' }}>
-      <Text style={{ color: fg, fontSize: fs('small') - 2, fontWeight: '700' }}>{label}</Text>
+    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start', maxWidth: '100%' }}>
+      <Text style={{ color: fg, fontSize: fs('small') - 2, fontWeight: '700', fontFamily: BODY_FONT }}>{label}</Text>
     </View>
   );
 }
@@ -484,7 +536,7 @@ export function Bullets({ items }: { items: string[] }) {
 
 /** A text box with its label always visible. */
 export function Field({ label, hint, ...rest }: TextInputProps & { label: string; hint?: string }) {
-  const { c, fs, round } = useUI();
+  const { c, fs, round, isTrail } = useUI();
   return (
     <View style={{ gap: 6 }}>
       <Txt variant="label">{label}</Txt>
@@ -507,8 +559,9 @@ export function Field({ label, hint, ...rest }: TextInputProps & { label: string
             paddingHorizontal: space.lg,
             paddingVertical: space.md,
             fontSize: fs('body'),
+            fontFamily: BODY_FONT,
             color: c.text,
-            backgroundColor: c.background,
+            backgroundColor: isTrail ? c.surface : c.background,
             textAlign: 'auto',
           },
           rest.style,

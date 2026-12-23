@@ -39,7 +39,7 @@ import type {
   StatMeasure,
 } from './types';
 
-export type RsvpAnswer = 'going' | 'maybe';
+export type RsvpAnswer = 'going' | 'maybe' | 'no';
 
 export type AlertDraft = { kind: AlertKind; title: L; body: L };
 export type PendingAlert = PendingAction & { draft: AlertDraft };

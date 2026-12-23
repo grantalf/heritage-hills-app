@@ -50,12 +50,12 @@ export default function ShareScreen() {
             title={tl(item.title)}
             subtitle={tl(item.condition)}
             href={{ pathname: '/share/[id]', params: { id: item.id } }}
-            right={
-              <View style={{ alignItems: 'flex-end', gap: 4 }}>
+            tags={
+              <>
                 <Tag tone={item.status === 'available' ? 'good' : 'neutral'} label={t(`share.status.${item.status}`)} />
                 {item.mine ? <Tag tone="notice" label={t('share.yours')} /> : null}
                 {item.sample ? <SampleTag /> : null}
-              </View>
+              </>
             }
           />
         ))}

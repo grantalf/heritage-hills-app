@@ -1,0 +1,43 @@
+# Runs on every proposed change and on main. A red mark means: do not merge yet.
+# It needs no passwords or keys, and it cannot change the code.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: America/Chicago
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types, code style and unit tests
+        run: npm run check
+      - name: Build the web version
+        run: EXPO_NO_BUNDLE_SPLITTING=1 npx expo export --clear --platform web --output-dir /tmp/hh-web
+      - name: Walk through the main screens in a real browser
+        run: |
+          pip install playwright
+          python3 scripts/serve_web.py /tmp/hh-web 8791 &
+          sleep 2
+          python3 scripts/e2e_web.py http://127.0.0.1:8791

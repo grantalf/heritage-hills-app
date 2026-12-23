@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { LOOK_IDS, LOOKS, type Palette } from '../src/lib/theme';
+import { dark, light, trailDark, trailLight, type Palette } from '../src/lib/theme';
+
+const MODES = { light, dark };
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -50,21 +52,26 @@ const UI_PAIRS: [keyof Palette, keyof Palette][] = [
   ['border', 'surface'],
 ];
 
-for (const id of LOOK_IDS) {
-  for (const mode of ['light', 'dark'] as const) {
-    test(`${id} ${mode}: text contrast is at least 4.5 to 1`, () => {
-      const p = LOOKS[id][mode];
-      for (const [fg, bg] of TEXT_PAIRS) {
-        const ratio = contrast(p[fg], p[bg]);
-        assert.ok(ratio >= 4.5, `${id} ${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}`);
-      }
-    });
-    test(`${id} ${mode}: control outlines are at least 3 to 1`, () => {
-      const p = LOOKS[id][mode];
-      for (const [fg, bg] of UI_PAIRS) {
-        const ratio = contrast(p[fg], p[bg]);
-        assert.ok(ratio >= 3, `${id} ${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}`);
-      }
-    });
-  }
+for (const mode of ['light', 'dark'] as const) {
+  const p = MODES[mode];
+  test(`${mode}: text contrast is at least 4.5 to 1`, () => {
+    for (const [fg, bg] of TEXT_PAIRS) {
+      const ratio = contrast(p[fg], p[bg]);
+      assert.ok(ratio >= 4.5, `${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}`);
+    }
+  });
+  test(`${mode}: control outlines are at least 3 to 1`, () => {
+    for (const [fg, bg] of UI_PAIRS) {
+      const ratio = contrast(p[fg], p[bg]);
+      assert.ok(ratio >= 3, `${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}`);
+    }
+  });
+  test(`${mode}: the sign, main button and menu bar are readable`, () => {
+    const trail = mode === 'dark' ? trailDark : trailLight;
+    assert.ok(contrast(trail.onSign, trail.sign) >= 7, 'words on the sign');
+    assert.ok(contrast(trail.onAccent, trail.accent) >= 7, 'words on the main button and chosen tab');
+    assert.ok(contrast(trail.accent, trail.sign) >= 3, 'the chosen tab and the sign line');
+    assert.ok(contrast(trail.accentEdge, p.surface) >= 3, 'the lower edge of the main button on a card');
+    assert.ok(contrast(trail.accentEdge, p.background) >= 3, 'the lower edge of the main button on the page');
+  });
 }

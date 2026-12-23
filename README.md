@@ -32,17 +32,19 @@ python3 scripts/serve_web.py /tmp/hh-web 8791 &
 python3 scripts/e2e_web.py http://127.0.0.1:8791
 ```
 
+GitHub runs both of these by itself on every pull request and on `main` (`.github/workflows/checks.yml`). A red mark means: do not merge yet.
+
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `src/app/` | Screens. Each file is a page (Expo Router). `(tabs)/` holds the five main tabs. |
+| `src/app/` | Screens. Each file is a page (Expo Router). `(tabs)/` holds the four main tabs. |
 | `src/components/` | Shared building blocks: buttons, cards, rows. They enforce touch size, labels and text scaling. |
 | `src/lib/i18n/` | Interface text in English (`en.ts`) and Spanish (`es.ts`). |
 | `src/lib/data/` | The single doorway to data (`repository.ts`), the sample adapter (`sample.ts`) and first-draft content (`content.ts`). |
 | `src/lib/audit.ts` | Tamper-evident decision record (hash chain). |
 | `src/lib/rules.ts` | Safety rules: two reports hide an item, two-approver rule, consent ledger, small-count hiding. |
-| `src/lib/theme.ts` | Neutral placeholder colors and sizes. The real style will replace these. |
+| `src/lib/theme.ts` | Trailhead (Live oak) colors, sizes and lettering, light and dark. Change a color here and the whole app follows. |
 | `tests/` | Unit tests for the record, the rules and the content. |
 | `docs/` | Product spec, security design, red-team review and decisions log. |
 

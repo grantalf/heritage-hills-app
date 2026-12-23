@@ -30,6 +30,8 @@ with sync_playwright() as p:
     # 1. A visitor can read public content with no account.
     page.goto(BASE + "/"); wait(1200)
     check("home shows alerts and events to a visitor", has("Creek trail closed") and has("Coming up"))
+    check("home counts what to know and what to answer", has("3 things to know,\n1 to answer"))
+    check("home asks about the next event", has("Are you coming") and page.get_by_role("button", name="Maybe").count() == 1)
     check("draft banner is visible", has("First draft"))
     page.goto(BASE + "/resources"); wait(800)
     check("resources show a checked date and official link", has("Last checked") and has("Open the official page"))
@@ -38,8 +40,16 @@ with sync_playwright() as p:
 
     # 2. Tabs work.
     page.goto(BASE + "/"); wait(800)
-    page.get_by_role("tab", name="Nature").click(); wait()
-    check("nature tab opens", has("We are stewards of this place"))
+    page.get_by_role("button", name="What do you need?").click(); wait(800)
+    page.get_by_label("Type a word or two").fill("I need a ladder"); wait()
+    check("plain search finds the share shelf for a ladder", page.get_by_role("button", name="Share shelf").count() == 1)
+    page.get_by_label("Type a word or two").fill("zzzz"); wait()
+    check("search says when nothing matches", has("Nothing matches those words"))
+    page.goto(BASE + "/"); wait(800)
+    page.get_by_role("tab", name="More").click(); wait()
+    page.get_by_role("button", name="Nature").click(); wait()
+    check("nature opens from More", has("We are stewards of this place"))
+    page.goto(BASE + "/"); wait(800)
     page.get_by_role("tab", name="Events").click(); wait()
     check("events tab opens", has("Gatherings and association meetings"))
 
@@ -138,6 +148,18 @@ with sync_playwright() as p:
     check("going count went up by one", has("12 neighbors are going"))
     page.get_by_role("button", name="Change my answer").click(); wait()
     check("RSVP can be undone", page.get_by_role("button", name="I am going").count() == 1)
+
+    # 3b. Answering in place on Home, and changing it back.
+    page.goto(BASE + "/"); wait(1000)
+    check("a signed-in neighbor also sees an invite", has("3 things to know,\n2 to answer") and has("Playdate at the park"))
+    page.get_by_role("button", name="Yes").nth(0).click(); wait()
+    check("an answer on Home is saved and counted", has("You are going") and has("3 things to know,\n1 to answer"))
+    page.get_by_role("button", name="Change my answer").click(); wait()
+    page.get_by_role("button", name="No", exact=True).nth(0).click(); wait()
+    check("No is an answer too", has("You said you cannot come"))
+    page.get_by_role("button", name="Español").click(); wait()
+    check("one tap on Home changes the language", has("Dijo que no puede ir"))
+    page.get_by_role("button", name="English").click(); wait()
 
     # 4. Share shelf: borrow request is accepted, then a report hides an item.
     page.goto(BASE + "/share/s-drill"); wait(800)

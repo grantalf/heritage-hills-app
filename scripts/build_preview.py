@@ -5,10 +5,11 @@ Usage:
   python3 scripts/build_preview.py /tmp/hh-web /tmp/hh-preview/index.html [start page] [title]
 The start page defaults to Home ("/"). Example: /brawler opens Critter Rescue.
 """
+import base64
 import glob
 import html
-import re
 import os
+import re
 import sys
 
 src, out = sys.argv[1], sys.argv[2]
@@ -21,17 +22,29 @@ if len(bundles) != 1:
     sys.exit(f"expected exactly one bundle, found {len(bundles)}; export with EXPO_NO_BUNDLE_SPLITTING=1")
 js = re.sub(r"</(script)", r"<\\/\1", open(bundles[0], encoding="utf8").read(), flags=re.I)
 
+
+def inline_font(match):
+    """The preview is one file, so the lettering travels inside it."""
+    with open(os.path.join(src, match.group(1).lstrip("/")), "rb") as font:
+        return f'"data:font/ttf;base64,{base64.b64encode(font.read()).decode()}"'
+
+
+js, fonts = re.subn(r'"(/assets/[^"]+\.ttf)"', inline_font, js)
+if not fonts:
+    sys.exit("no fonts found in the bundle; the preview would show the wrong lettering")
+
 html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{html.escape(title)}</title>
+<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering and a critter spotting game. Dark green park-sign look with yellow buttons. Also called a community app or neighborhood association app." />
 <style>
   html, body {{ height: 100%; margin: 0; }}
-  body {{ overflow: hidden; background: #ffffff; }}
+  body {{ overflow: hidden; background: #F2F3EC; }}
   #root {{ display: flex; height: 100%; flex: 1; }}
-  @media (prefers-color-scheme: dark) {{ body {{ background: #101512; }} }}
+  @media (prefers-color-scheme: dark) {{ body {{ background: #13170F; }} }}
 </style>
 </head>
 <body>
