@@ -1,5 +1,7 @@
 # STATUS (read first every session)
 
+> **This copy is old (2026-11-17).** The current STATUS.md and DECISIONS.md are in the Claude Project "Heritage Hills App".
+
 Last updated: 2026-11-17, evening Central, after block 5 finished (on Opus 5.5).
 
 ## Where things stand
