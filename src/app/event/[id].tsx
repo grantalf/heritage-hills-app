@@ -55,13 +55,14 @@ export default function EventScreen() {
       <View style={{ gap: space.sm }}>
         <Txt variant="title">{t('events.rsvpTitle')}</Txt>
         {rsvp ? (
-          <Notice announce tone="good" icon={Check} title={rsvp === 'going' ? t('events.youAreGoing') : t('events.youMightGo')}>
+          <Notice announce tone="good" icon={Check} title={t(rsvp === 'going' ? 'events.youAreGoing' : rsvp === 'maybe' ? 'events.youMightGo' : 'events.youCannotGo')}>
             <Btn kind="quiet" label={t('events.undoRsvp')} onPress={() => void repo.setRsvp(event.id, undefined)} />
           </Notice>
         ) : (
           <>
             <Btn icon={Check} label={t('events.rsvpGoing')} onPress={() => needNeighbor(() => void repo.setRsvp(event.id, 'going'))} />
             <Btn kind="secondary" icon={CircleHelp} label={t('events.rsvpMaybe')} onPress={() => needNeighbor(() => void repo.setRsvp(event.id, 'maybe'))} />
+            <Btn kind="quiet" label={t('events.rsvpNo')} onPress={() => needNeighbor(() => void repo.setRsvp(event.id, 'no'))} />
             {!isNeighbor ? (
               <Txt variant="small" tone="secondary">
                 {t('events.rsvpNeedsSignIn')}

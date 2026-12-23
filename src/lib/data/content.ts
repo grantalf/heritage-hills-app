@@ -586,7 +586,7 @@ export function buildInvites(base = new Date()): Invite[] {
   return [
     {
       id: 'i-playdate',
-      title: { en: 'Saturday playdate at the park', es: 'Tarde de juegos el sábado en el parque' },
+      title: { en: 'Playdate at the park', es: 'Tarde de juegos en el parque' },
       host: { en: 'A neighbor on your block (sample)', es: 'Un vecino de su cuadra (ejemplo)' },
       startsAt: fromNow(5, 10, 0, base),
       place: { en: 'Park playground', es: 'Juegos del parque' },

@@ -1,8 +1,8 @@
 /** Average letter width of the bold label font, as a share of its size. */
 const LETTER = 0.6;
-/** The rounded highlight behind the icon. A tab is never narrower than this. */
+/** A tab is never narrower than the smallest comfortable touch target. */
 export const TAB_MIN_WIDTH = 48;
-const GAP = 6;
+const GAP = 8;
 const SMALLEST = 11;
 
 export const tabWidth = (label: string, size: number) => Math.max(TAB_MIN_WIDTH, label.length * LETTER * size) + GAP;

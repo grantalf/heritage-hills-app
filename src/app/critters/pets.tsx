@@ -50,7 +50,7 @@ export default function PetsScreen() {
               onPress={() => router.push({ pathname: '/critters/pet/[id]', params: { id: pet.id } })}
               picture={<PortraitPic id={pet.id} art={pet.art} emoji={pet.emoji} portrait={repo.cards.getPortrait(pet.id)} name={pet.name} size={96} />}
               badge={
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center', maxWidth: '100%' }}>
                   {met.includes(pet.id) ? <Tag tone="good" label={'🐾 ' + t('critters.met')} /> : null}
                   {pet.mine ? <Tag tone="notice" label={t('share.yours')} /> : null}
                   {pet.sample ? <SampleTag /> : null}
@@ -75,7 +75,7 @@ export default function PetsScreen() {
               onPress={() => router.push({ pathname: '/critters/regular/[id]', params: { id: r.id } })}
               picture={<PortraitPic id={r.critterId} emoji="🐾" name={r.name} size={96} />}
               badge={
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center', maxWidth: '100%' }}>
                   {r.status === 'suggested' ? <Tag tone="notice" label={t('cards.suggestedWaiting')} /> : null}
                   {r.sample ? <SampleTag /> : null}
                 </View>

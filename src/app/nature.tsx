@@ -16,7 +16,7 @@ export default function NatureScreen() {
   const articles = useLoad((r) => r.listArticles());
 
   return (
-    <Screen back={false} title={t('nature.title')} subtitle={t('nature.subtitle')}>
+    <Screen title={t('nature.title')} subtitle={t('nature.subtitle')}>
       <Card tone="soft">
         <Txt variant="label" tone="primary">
           {t('nature.thisMonth', { month: monthName(month, language) })}
@@ -37,7 +37,7 @@ export default function NatureScreen() {
             title={tl(article.title)}
             subtitle={tl(article.summary)}
             href={{ pathname: '/ecosystem/[id]', params: { id: article.id } }}
-            right={article.status === 'draft' ? <Tag tone="draft" label={t('common.draft')} /> : undefined}
+            tags={article.status === 'draft' ? <Tag tone="draft" label={t('common.draft')} /> : undefined}
           />
         ))}
       </View>

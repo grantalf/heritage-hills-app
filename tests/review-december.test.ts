@@ -30,9 +30,9 @@ test('visitors cannot add items or pets, even from a direct link (R-07)', async 
 
 test('every menu label fits on one line, in both languages and at every text size (R-10)', () => {
   for (const words of [en, es]) {
-    const labels = [words['tabs.home'], words['tabs.events'], words['tabs.neighbors'], words['tabs.nature'], words['tabs.more']];
+    const labels = [words['tabs.home'], words['tabs.events'], words['tabs.neighbors'], words['tabs.more']];
     for (const width of [352, 382, 422]) {
-      for (const wanted of [13, 15, 18, 28]) {
+      for (const wanted of [14, 17, 19, 30]) {
         const size = tabLabelSize(labels, wanted, width);
         assert.ok(size >= 11 && size <= wanted);
         assert.ok(labels.reduce((sum, l) => sum + tabWidth(l, size), 0) <= width, `${width} wide, ${wanted} wanted`);

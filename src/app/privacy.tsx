@@ -86,7 +86,7 @@ export default function PrivacyScreen() {
               setExported(
                 JSON.stringify(
                   // Display settings kept on this phone are listed too, so nothing stored is left out (block 5 review).
-                  { ...data, rescueGame: parseProgress(rescue), mapGame: parseWorld(world), settingsOnThisPhone: { language: prefs.language, textSize: prefs.textScale, look: prefs.look } },
+                  { ...data, rescueGame: parseProgress(rescue), mapGame: parseWorld(world), settingsOnThisPhone: { language: prefs.language, textSize: prefs.textScale } },
                   null,
                   2,
                 ),

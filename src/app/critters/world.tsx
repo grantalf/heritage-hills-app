@@ -37,7 +37,7 @@ import { saveWorld, useWorld } from '@/lib/quest/store';
 import { MIN_FOR_PATTERN } from '@/lib/patterns';
 import type { SoundName } from '@/lib/arcade/sound';
 import { useSession } from '@/lib/session';
-import { MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
+import { BODY_FONT, MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
 
 /** One critter to stand for each kind of animal on the pattern buttons. */
 const GROUP_FACE: Record<CritterGroup, string> = { mammal: 'armadillo', bird: 'cardinal', reptile: 'anole', amphibian: 'treefrog', insect: 'monarch', other: 'gardenspider' };
@@ -192,7 +192,7 @@ export default function WorldScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: ZONE.background }}>
       <View style={{ backgroundColor: ZONE.sample, paddingTop: insets.top }}>
-        <Text style={{ color: ZONE.onSample, textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 5 }}>{t('draft.banner')}</Text>
+        <Text style={{ fontFamily: BODY_FONT, color: ZONE.onSample, textAlign: 'center', fontSize: 13, fontWeight: '700', paddingVertical: 5 }}>{t('draft.banner')}</Text>
       </View>
       {/* While a place card is open, the map behind it is hidden from screen readers. */}
       <ScrollView ref={scrollY} importantForAccessibility={openPlace ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={!!openPlace} aria-hidden={!!openPlace} contentContainerStyle={{ padding: space.lg, gap: space.md, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' }}>
@@ -216,7 +216,7 @@ export default function WorldScreen() {
           ) : null}
         </View>
 
-        <Text accessibilityLiveRegion="polite" aria-live="polite" style={{ color: ZONE.text, fontSize: fs('small'), fontWeight: '700', minHeight: fs('small') * 1.4 }}>
+        <Text accessibilityLiveRegion="polite" aria-live="polite" style={{ fontFamily: BODY_FONT, color: ZONE.text, fontSize: fs('small'), fontWeight: '700', minHeight: fs('small') * 1.4 }}>
           {status || t('world.arrived', { place: placeName(world.at) })}
         </Text>
 
@@ -271,7 +271,7 @@ export default function WorldScreen() {
                     // A word under each face, and a dark border when chosen (block 5 review, A-08, A-10).
                     style={{ width: 84, minHeight: MIN_TOUCH + 28, alignItems: 'center', justifyContent: 'center', gap: 2, padding: 4, borderRadius: 14, borderWidth: on ? 4 : 2, borderColor: on ? ZONE.primary : ZONE.border, backgroundColor: on ? ZONE.primarySoft : ZONE.surface }}>
                     <PixelCritter id={GROUP_FACE[g]} size={36} />
-                    <Text numberOfLines={2} style={{ color: ZONE.text, fontSize: fs('small') - 2, lineHeight: (fs('small') - 2) * 1.2, fontWeight: '700', textAlign: 'center' }}>
+                    <Text numberOfLines={2} style={{ fontFamily: BODY_FONT, color: ZONE.text, fontSize: fs('small') - 2, lineHeight: (fs('small') - 2) * 1.2, fontWeight: '700', textAlign: 'center' }}>
                       {t(`critters.group.${g}`)}
                     </Text>
                   </Pressable>

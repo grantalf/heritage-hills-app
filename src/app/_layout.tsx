@@ -1,13 +1,18 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { RepoProvider } from '@/lib/data/provider';
-import { PrefsProvider, usePrefs } from '@/lib/prefs';
-import { LOOKS } from '@/lib/theme';
+import { FONTS } from '@/lib/fonts';
+import { PrefsProvider } from '@/lib/prefs';
+import { dark, light } from '@/lib/theme';
 
 export default function RootLayout() {
+  const [fontsReady, fontError] = useFonts(FONTS);
+  // On phones, wait a moment for the bundled fonts so words do not jump. If a font fails, the phone's own font is used.
+  if (Platform.OS !== 'web' && !fontsReady && !fontError) return null;
   return (
     <SafeAreaProvider>
       <PrefsProvider>
@@ -21,8 +26,7 @@ export default function RootLayout() {
 
 function Navigator() {
   const scheme = useColorScheme();
-  const { look } = usePrefs();
-  const c = scheme === 'dark' ? LOOKS[look].dark : LOOKS[look].light;
+  const c = scheme === 'dark' ? dark : light;
   return (
     <>
       {/* The draft banner at the top is dark in light mode and light in dark mode. */}
