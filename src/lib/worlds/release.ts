@@ -9,7 +9,7 @@
  * While the app is a draft (`expo.extra.demo` in app.json is true), levels that
  * are off still show, with a "Not out yet" tag, so they can be tried.
  *
- * 2026-12-24: all seven are on so the founder can try them. The app is still a
+ * 2026-12-24: all nine are on so the founder can try them. The app is still a
  * private draft, so no neighbor sees them. See JUST_TRYING below.
  */
 import { austinParts } from '../austin';
@@ -24,6 +24,8 @@ export const RELEASE: Record<WorldId, Switch> = {
   poster: 'on',
   paper: 'on',
   anime: 'on',
+  quilt: 'on',
+  pinata: 'on',
   finale: 'on',
 };
 

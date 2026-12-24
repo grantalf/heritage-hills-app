@@ -12,7 +12,7 @@
  */
 import type { WorldId } from './types';
 
-type Voice = 'whistle' | 'pluck' | 'soft' | 'tuba' | 'piano' | 'horn' | 'pulse' | 'thin' | 'chip' | 'bass' | 'guitar' | 'twang' | 'box' | 'kalimba' | 'pad' | 'strings' | 'harp' | 'brass' | 'kick' | 'snare' | 'hat' | 'shaker' | 'wood' | 'tom';
+type Voice = 'whistle' | 'pluck' | 'soft' | 'tuba' | 'piano' | 'horn' | 'pulse' | 'thin' | 'chip' | 'bass' | 'guitar' | 'twang' | 'box' | 'kalimba' | 'pad' | 'strings' | 'harp' | 'brass' | 'squeeze' | 'kick' | 'snare' | 'hat' | 'shaker' | 'wood' | 'tom';
 type Part = { voice: Voice; vol: number; /** Steps in one beat. */ steps: number; notes: string };
 export type Song = { /** Beats a minute. */ tempo: number; beats: number; /** Late off-beats, as in old jazz: 0 is even, 0.33 is a full swing. */ swing?: number; /** The level itself keeps this beat, so the tune must stay in step with the game. */ exact?: boolean; parts: Part[] };
 
@@ -91,6 +91,35 @@ export const SONGS: Record<WorldId, Song> = {
       { voice: 'pad', vol: 0.12, steps: 1, notes: 'A3+C4+E4 - - - | A3+C4+F4 - - - | G3+C4+E4 - - - | G3+B3+D4 - - - | A3+C4+E4 - - - | A3+C4+F4 - - - | A3+D4+F4 - G#3+B3+E4 - | A3+C4+E4 - - -' },
       { voice: 'soft', vol: 0.32, steps: 1, notes: 'A2 - - - | F2 - - - | C3 - - - | G2 - - - | A2 - - - | F2 - - - | D3 - E2 - | A2 - - -' },
       { voice: 'tom', vol: 0.24, steps: 2, notes: times(8, 'x . . x x . . .') },
+    ],
+  },
+  // A slow waltz on a front porch: a music box, a whistle, and a plucked guitar.
+  quilt: {
+    tempo: 132,
+    beats: 96,
+    parts: [
+      { voice: 'box', vol: 0.3, steps: 2, notes: 'D5 - B4 - A4 - | B4 - G4 - D4 - | E4 - G4 - C5 - | B4 - - - . . | G5 - E5 - D5 - | E5 - C5 - A4 - | A4 - B4 - C5 - | D5 - - - . . | D5 - B4 - A4 - | B4 - D5 - G5 - | G5 - E5 - C5 - | F#5 - D#5 - B4 - | E5 - G5 - E5 - | C5 - E5 - A4 - | B4 - C5 - A4 - | G4 - - - . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . .' },
+      { voice: 'whistle', vol: 0.24, steps: 2, notes: '. . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | E5 - - F#5 G5 - | G5 - E5 - C5 - | D5 - - E5 D5 - | B4 - - - . . | C5 - - D5 E5 - | F#5 - E5 - D5 - | B4 - D5 - G5 - | G5 - - - . . | E5 - - F#5 G5 - | G5 - Eb5 - C5 - | D5 - B4 - G4 - | G#4 - B4 - E5 - | C5 - E5 - A5 - | F#5 - D5 - C5 - | B4 - A4 - F#4 - | G4 - - - . .' },
+      { voice: 'box', vol: 0.11, steps: 2, notes: '. . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . . . . . | . . G4 C5 E5 . | . . G4 C5 E5 . | . . G4 B4 D5 . | . . G4 B4 D5 . | . . A4 C5 E5 . | . . F#4 A4 D5 . | . . G4 B4 D5 . | . . G4 B4 D5 . | . . G4 C5 E5 . | . . G4 C5 Eb5 . | . . G4 B4 D5 . | . . G#4 B4 D5 . | . . A4 C5 E5 . | . . F#4 A4 D5 . | . . F#4 A4 D5 . | . . G4 B4 D5 .' },
+      { voice: 'pluck', vol: 0.16, steps: 1, notes: '. G3+B3+D4 G3+B3+D4 | . G3+B3+D4 G3+B3+D4 | . G3+C4+E4 G3+C4+E4 | . G3+B3+D4 G3+B3+D4 | . G3+B3+E4 G3+B3+E4 | . G3+C4+E4 G3+C4+E4 | . A3+D4+F#4 A3+D4+F#4 | . A3+D4+F#4 A3+D4+F#4 | . G3+B3+D4 G3+B3+D4 | . G3+B3+D4 G3+B3+D4 | . G3+C4+E4 G3+C4+E4 | . A3+D#4+F#4 A3+D#4+F#4 | . G3+B3+E4 G3+B3+E4 | . A3+C4+E4 A3+C4+E4 | . A3+D4+F#4 A3+D4+F#4 | . G3+B3+D4 G3+B3+D4 | . G3+C4+E4 G3+C4+E4 | . G3+C4+E4 G3+C4+E4 | . G3+B3+D4 G3+B3+D4 | . G3+B3+D4 G3+B3+D4 | . A3+C4+E4 A3+C4+E4 | . A3+D4+F#4 A3+D4+F#4 | . G3+B3+D4 G3+B3+D4 | . G3+B3+D4 G3+B3+D4 | . G3+C4+E4 G3+C4+E4 | . G3+C4+Eb4 G3+C4+Eb4 | . G3+B3+D4 G3+B3+D4 | . G#3+D4+E4 G#3+D4+E4 | . A3+C4+E4 A3+C4+E4 | . A3+D4+F#4 A3+D4+F#4 | . A3+D4+F#4 A3+D4+F#4 | . G3+B3+D4 G3+B3+D4' },
+      { voice: 'soft', vol: 0.34, steps: 1, notes: 'G2 - . | G2 - . | C3 - . | G2 - . | E2 - . | C3 - . | D3 - . | D3 - . | G2 - . | G2 - . | C3 - . | B2 - . | E2 - . | A2 - . | D3 - . | G2 - . | C3 - . | C3 - . | G2 - . | G2 - . | A2 - . | D3 - . | G2 - . | G2 - . | C3 - . | C3 - . | G2 - . | E2 - . | A2 - . | D3 - . | D3 - . | G2 - .' },
+      { voice: 'shaker', vol: 0.06, steps: 1, notes: times(32, '. x x') },
+      { voice: 'wood', vol: 0.05, steps: 1, notes: times(16, '. . . . . x') },
+    ],
+  },
+  // A cumbia for a party that nobody can stop: a squeezebox, a scraper and a cowbell.
+  pinata: {
+    tempo: 102,
+    beats: 64,
+    parts: [
+      { voice: 'squeeze', vol: 0.24, steps: 2, notes: 'E5 . E5 D5 C5 . A4 . | C5 - B4 A4 - - . . | B4 . B4 C5 D5 . B4 . | G#4 - A4 B4 - - . . | D5 . D5 C5 B4 . G#4 . | E5 - D5 C5 B4 - - . | C5 . B4 . A4 . E4 . | A4 - - - . E4 A4 C5 | F5 . F5 E5 D5 . A4 . | D5 - E5 F5 - - . . | E5 . E5 D5 C5 . A4 . | C5 - D5 E5 - - . . | D5 . C5 . B4 . A4 . | G#4 . B4 . D5 . F5 . | E5 - C5 - A4 - E5 - | A5 - - - . . . .' },
+      { voice: 'squeeze', vol: 0.1, steps: 2, notes: '. C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 | . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 | . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 | . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . D4+F4+A4 . D4+F4+A4 . D4+F4+A4 . D4+F4+A4 | . D4+F4+A4 . D4+F4+A4 . D4+F4+A4 . D4+F4+A4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 | . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 . B3+D4+G#4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 | . C4+E4+A4 . C4+E4+A4 . C4+E4+A4 . C4+E4+A4' },
+      { voice: 'brass', vol: 0.12, steps: 2, notes: '. . . . . . . . | . . . . . A4+C5 . A4+C5 | . . . . . . . . | . . . . . B4+D5 . B4+D5 | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . . . A4+D5 A4+D5 | . . . . . . . . | . . . . . . A4+C5 A4+C5 | . . . . . . . . | . . . . . . . . | . . . . . . . . | . . . . A4+E5 . A4+E5 .' },
+      { voice: 'bass', vol: 0.34, steps: 2, notes: 'A2 - - - E2 - A2 - | A2 - - - E2 - A2 - | E2 - - - B2 - E3 - | E2 - - - B2 - E3 - | E2 - - - B2 - E3 - | E2 - - - B2 - E3 - | A2 - - - E2 - A2 - | A2 - - - E2 - A2 - | D3 - - - A2 - D3 - | D3 - - - A2 - D3 - | A2 - - - E2 - A2 - | A2 - - - E2 - A2 - | E2 - - - B2 - E3 - | E2 - - - B2 - E3 - | A2 - - - E2 - A2 - | A2 - - - E2 - A2 -' },
+      { voice: 'shaker', vol: 0.13, steps: 4, notes: times(64, 'x . x x') },
+      { voice: 'wood', vol: 0.1, steps: 1, notes: times(64, 'x') },
+      { voice: 'kick', vol: 0.26, steps: 1, notes: times(32, 'x .') },
+      { voice: 'tom', vol: 0.14, steps: 4, notes: times(16, '. . . . x . . . . . . . x . x .') },
     ],
   },
   // Something big is coming down the trail: horns over marching drums.
@@ -175,6 +204,8 @@ const SHAPES: Record<Exclude<Voice, 'kick' | 'snare' | 'hat' | 'shaker' | 'wood'
   pad: { tones: [[0.997, 0.7], [1.003, 0.7], [2, 0.3], [3, 0.14]], rise: 0.35, fade: 0, tail: 0.4, hold: 1 },
   strings: { tones: [[0.998, 0.6], [1.002, 0.6], [2, 0.45], [3, 0.3], [4, 0.18], [5, 0.1]], rise: 0.09, fade: 0, tail: 0.16, hold: 0.98, wobble: 0.006 },
   harp: { tones: [[1, 1], [2, 0.3], [3, 0.12], [4, 0.05]], rise: 0.003, fade: 0.6, tail: 0.3, hold: 1, dull: 0.45 },
+  /** A squeezebox: two reeds for every note, a hair apart. */
+  squeeze: { tones: [...over(8, (k) => [1, 0.8, 0.7, 0.35, 0.4, 0.2, 0.2, 0.1][k - 1]).map(([k, v]) => [k * 0.9965, v] as const), ...over(8, (k) => [1, 0.8, 0.7, 0.35, 0.4, 0.2, 0.2, 0.1][k - 1]).map(([k, v]) => [k * 1.0035, v] as const)], rise: 0.014, fade: 0, tail: 0.05, hold: 0.86 },
   brass: { tones: over(8, (k) => [0.9, 1, 0.75, 0.55, 0.4, 0.25, 0.16, 0.1][k - 1]), rise: 0.035, fade: 0, tail: 0.07, hold: 0.88, wobble: 0.004 },
 };
 

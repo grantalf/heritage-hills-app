@@ -5,11 +5,31 @@
  */
 import { paintScene } from '../../../src/components/worlds/paint-canvas';
 import { ATLAS } from '../../../src/lib/worlds/atlas.generated';
+import { DOTTY } from '../../../src/lib/worlds/fit';
 import { sceneOf } from '../../../src/lib/worlds/looks';
 import { Pen } from '../../../src/lib/worlds/scene';
-import { REPLAYS } from '../../../src/lib/worlds/replays.generated';
-import { isClimb, newGame, REPLAY, stepGame, unpackKeys } from '../../../src/lib/worlds/session';
-import { NO_KEYS, type WorldId } from '../../../src/lib/worlds/types';
+import { filmOf, isClimb, newGame, REPLAY, stepGame, WorldSession, type Game, type Hand } from '../../../src/lib/worlds/session';
+import { isBoardId, STEP, type WorldId } from '../../../src/lib/worlds/types';
+
+/** Plays the recording of a level. On the two board levels the session does it, so its pointing hand and the spoon move too. */
+function player(id: WorldId): { game: () => Game; hand?: Hand; step: () => void } {
+  if (isBoardId(id)) {
+    const w = new WorldSession();
+    w.start(id, { ...REPLAY, watch: true });
+    return { game: () => w.game!, hand: w.hand, step: () => w.advance(STEP + 1e-9, 200) };
+  }
+  const g = newGame(id, REPLAY);
+  const film = filmOf(id);
+  return {
+    game: () => g,
+    step: () => {
+      film.step(g);
+      g.events = [];
+    },
+  };
+}
+/** How much of a level fits in the picture. */
+const sizeOf = (id: WorldId, wide?: number): { w: number; h: number } => (id === 'climb' ? { w: 176, h: 264 } : isBoardId(id) ? { w: 200, h: 340 } : { w: wide ?? REPLAY.viewW, h: 200 });
 
 type Options = { scale: number; cols: number; gap: number; es: boolean; calm: boolean; /** Show this many units across instead of the usual 195, and slide the view by `slide` of the extra room. */ wide?: number; slide: number };
 type Bench = { bench: { flashes: (id: WorldId, calm: boolean, large: number, strobe?: number) => number[]; bridge: (id: WorldId, scale: number) => void; load: (root: string, id: WorldId) => Promise<void>; shoot: (id: WorldId, times: number[], o: Options) => { t: number; phase: string; boss: string; pictures: number }[] } };
@@ -30,9 +50,8 @@ const sheets: Record<string, Record<string, HTMLImageElement>> = {};
     );
   },
   shoot(id, times, o) {
-    const g = newGame(id, REPLAY);
-    const up = isClimb(g);
-    const view = { w: up ? 176 : (o.wide ?? REPLAY.viewW), h: up ? 264 : 200, calm: o.calm, es: o.es };
+    const show = player(id);
+    const view = { ...sizeOf(id, o.wide), calm: o.calm, es: o.es, hand: show.hand };
     const page = document.createElement('canvas');
     page.id = 'page';
     page.width = view.w * o.scale * o.cols + o.gap * (o.cols - 1);
@@ -45,30 +64,26 @@ const sheets: Record<string, Record<string, HTMLImageElement>> = {};
     one.width = view.w * o.scale;
     one.height = view.h * o.scale;
     const pen = one.getContext('2d')!;
-    const tape = unpackKeys(REPLAYS[id]);
     const out: { t: number; phase: string; boss: string; pictures: number }[] = [];
     const order = [...times].sort((a, b) => a - b);
-    for (let i = 0; out.length < order.length && i < 60 * 200; i++) {
+    for (let i = 0; out.length < order.length && i < 60 * 700; i++) {
+      const g = show.game();
+      const slides = 'cam' in g && !isClimb(g) ? g : null;
       while (out.length < order.length && g.t >= order[out.length] - 1e-6) {
         const n = out.length;
-        const was = { cam: g.cam, viewW: up ? 0 : (g as { viewW: number }).viewW };
-        if (!up && o.wide) {
-          g.cam = Math.max(0, g.cam - (o.wide - was.viewW) * o.slide);
-          (g as { viewW: number }).viewW = o.wide;
+        const was = { cam: slides?.cam ?? 0, viewW: slides?.viewW ?? 0 };
+        if (slides && o.wide) {
+          slides.cam = Math.max(0, was.cam - (o.wide - was.viewW) * o.slide);
+          slides.viewW = o.wide;
         }
         const scene = sceneOf(g, view);
-        if (!up) {
-          g.cam = was.cam;
-          (g as { viewW: number }).viewW = was.viewW;
-        }
-        pen.imageSmoothingEnabled = !(up || id === 'finale');
+        if (slides) Object.assign(slides, was);
+        pen.imageSmoothingEnabled = !DOTTY.has(id);
         paintScene(pen, scene, ATLAS[id], sheets[id], o.scale);
         c.drawImage(one, (n % o.cols) * (view.w * o.scale + o.gap), Math.floor(n / o.cols) * (view.h * o.scale + o.gap));
         out.push({ t: order[n], phase: g.phase, boss: 'mode' in g.boss ? String(g.boss.mode) : '', pictures: scene.layers.reduce((sum, l) => sum + l.items.length, 0) });
       }
-      const keys = tape.next();
-      stepGame(g, keys.done ? NO_KEYS : keys.value);
-      g.events = [];
+      show.step();
     }
     return out;
   },
@@ -79,9 +94,8 @@ const sheets: Record<string, Record<string, HTMLImageElement>> = {};
    * touch do not change together. Gives the time of every such turn.
    */
   flashes(id, calm, large, strobe = 0) {
-    const g = newGame(id, REPLAY);
-    const up = isClimb(g);
-    const view = { w: up ? 176 : REPLAY.viewW, h: up ? 264 : 200, calm, es: false };
+    const show = player(id);
+    const view = { ...sizeOf(id), calm, es: false, hand: show.hand };
     const c = document.createElement('canvas');
     c.width = Math.floor(view.w / 4) * 2;
     c.height = Math.floor(view.h / 4) * 2;
@@ -90,14 +104,12 @@ const sheets: Record<string, Record<string, HTMLImageElement>> = {};
     const across = c.width / 2;
     const n = across * (c.height / 2);
     const last = new Float32Array(n);
-    const tape = unpackKeys(REPLAYS[id]);
     const turns: number[] = [];
     let sum = 0;
     let told = false;
-    for (let i = 0; i < 60 * 100 && g.phase !== 'won'; i++) {
-      const keys = tape.next();
-      stepGame(g, keys.done ? NO_KEYS : keys.value);
-      g.events = [];
+    for (let i = 0; i < 60 * 400 && show.game().phase !== 'won'; i++) {
+      show.step();
+      const g = show.game();
       paintScene(pen, sceneOf(g, view), ATLAS[id], sheets[id], 0.5);
       // To test the test: a square over a fifth of the picture that really does flash.
       if (strobe) {
@@ -147,7 +159,7 @@ const sheets: Record<string, Record<string, HTMLImageElement>> = {};
   /** Shows the helping bridge, which only appears after a few falls. */
   bridge(id, scale) {
     const g = newGame(id, REPLAY);
-    if (isClimb(g)) return;
+    if (!('cam' in g) || isClimb(g)) return;
     let help = false;
     for (let i = 0; i < 60 * 90 && !help; i++) {
       stepGame(g, { x: 1, jump: false, act: false });

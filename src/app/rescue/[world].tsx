@@ -20,7 +20,7 @@ import { useT } from '@/lib/i18n';
 import { worldInfo, type WorldInfo } from '@/lib/worlds/catalog';
 import { recordRescue } from '@/lib/worlds/progress';
 import { visibleWorlds, worldStatus } from '@/lib/worlds/release';
-import { REPLAY, WorldSession } from '@/lib/worlds/session';
+import { REPLAY, tallyOf, WorldSession } from '@/lib/worlds/session';
 import { isWorldId } from '@/lib/worlds/types';
 
 export default function RescueLevelScreen() {
@@ -95,9 +95,10 @@ function Level({ world, preview }: { world: WorldInfo; preview: boolean }) {
         playSound={(name) => sfx.play(name)}
         onDone={() => {
           const found = session.around.hud.found;
-          const result = session.watching ? null : recordRescue(progress, world, found);
+          const tally = session.game && tallyOf(session.game);
+          const result = session.watching ? null : recordRescue(progress, world, found, tally);
           if (result) save(result.progress);
-          setEnding({ found, result });
+          setEnding({ found, result, tally });
           setMode('end');
         }}
         onRestart={() => start(session.watching)}

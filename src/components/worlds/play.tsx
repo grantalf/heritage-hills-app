@@ -9,19 +9,22 @@ import { Btn, Txt, useUI } from '@/components/ui';
 import type { SoundName } from '@/lib/arcade/sound';
 import { DEMO } from '@/lib/demo';
 import { useT } from '@/lib/i18n';
+import type { StringKey } from '@/lib/i18n/en';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
 import { useBackPauses } from '@/lib/use-back-pauses';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import type { WorldInfo } from '@/lib/worlds/catalog';
 import { fitStage } from '@/lib/worlds/fit';
-import { soundsOf } from '@/lib/worlds/news';
-import type { WorldSession } from '@/lib/worlds/session';
+import { REST, soundsOf } from '@/lib/worlds/news';
+import { canToss, GOLD, LEAN, pathOf } from '@/lib/worlds/pinata';
+import { isPinata, type WorldSession } from '@/lib/worlds/session';
 import type { Act } from '@/lib/worlds/tricks';
 import { NO_KEYS } from '@/lib/worlds/types';
 
+import { BoardTouch } from './board';
 import { BossBar, HeartsAndFinds } from './hud';
 import type { Music } from './music';
-import { WorldPad } from './pad';
+import { WorldPad, type AimAction } from './pad';
 import type { Pictures } from './pictures';
 import { Stage } from './stage';
 
@@ -70,13 +73,13 @@ export function WorldPlay({
   const calm = useReduceMotion();
   const [paused, setPaused] = useState(false);
   const [room, setRoom] = useState<{ w: number; h: number } | null>(null);
-  const { hud, line } = useSyncExternalStore(session.subscribe, session.getAround, session.getAround);
+  const { hud, line, picked } = useSyncExternalStore(session.subscribe, session.getAround, session.getAround);
   const { colors, buttons } = world;
   const watching = session.watching;
   /** Room for the longest line at this text size, so the picture never jumps when the words change. */
   const lineSize = Math.min(fs('small'), 24);
   const lineHeight = Math.round(lineSize * 1.3);
-  const captionHeight = lineHeight * (textScale > 1.2 ? 3 : 2) + 12;
+  const captionHeight = lineHeight * (textScale > 1.2 ? 3 : 2) + (tall < 700 ? 6 : 12);
   const fit = room ? fitStage(world.id, room.w, room.h - captionHeight, PixelRatio.get(), watching) : null;
   const viewW = fit?.w ?? 0;
   const ready = !!pictures && viewW > 0;
@@ -94,13 +97,19 @@ export function WorldPlay({
     let handle = 0;
     let last = Date.now();
     let since = 0;
+    const played = new Map<SoundName, number>();
     const loop = () => {
       const now = Date.now();
       const passed = now - last;
       last = now;
       session.advance(passed / 1000, viewW);
       const events = session.takeEvents();
-      if (live.current.sound && events.length) for (const name of soundsOf(world.id, events)) live.current.playSound(name);
+      if (live.current.sound && events.length)
+        for (const name of soundsOf(world.id, events)) {
+          if (now - (played.get(name) ?? 0) < (REST[name] ?? 0)) continue;
+          played.set(name, now);
+          live.current.playSound(name);
+        }
       if (session.game) live.current.music?.follow(session.game.t);
       if (session.game?.phase === 'won' || session.lost) {
         since += passed;
@@ -146,10 +155,25 @@ export function WorldPlay({
   }, [words]);
   // The buttons take whatever height the picture cannot use. Bigger is easier to hit.
   const column = Math.min(wide, MAX_CONTENT_WIDTH);
-  const picture = world.id === 'climb' ? column * 1.5 : column * 1.06;
+  const board = buttons.kind;
+  const picture = board ? column * 1.7 : world.id === 'climb' ? column * 1.5 : column * 1.06;
   const spare = tall - insets.top - insets.bottom - BANNER - BAR - captionHeight - picture;
-  const padHeight = Math.round(Math.min(208, Math.max(tall < 700 ? 108 : 124, spare)));
+  // The quilt has no buttons at all. In Piñata Drop most people use the picture, so its buttons stay small.
+  const padHeight = board === 'none' ? (watching ? 76 : 0) : Math.round(Math.min(board ? 132 : 208, Math.max(tall < 700 ? (board ? 66 : 108) : board ? 92 : 124, spare)));
   const idle: Act = world.id === 'paper' ? 'hop' : 'swing';
+
+  const pieceName = (k: number) => t(k === GOLD ? 'worlds.piece.gold' : (`worlds.piece.k${k}` as StringKey));
+  /** Piñata Drop by name, for screen readers and switches: every move is followed by what the toss would do. */
+  const aimBy = (name: AimAction) => {
+    const g = session.game;
+    if (!g || !isPinata(g) || !canToss(g)) return;
+    if (name === 'toss') return session.send({ do: 'toss', lean: session.hand.lean });
+    if (name === 'swap') return session.send({ do: 'swap' });
+    if (name === 'best') session.aimWell();
+    else session.point({ lean: Math.min(LEAN, Math.max(-LEAN, session.hand.lean + (name === 'aimLeft' ? -0.07 : 0.07))), aiming: true });
+    const { group } = pathOf(g, session.hand.lean);
+    session.say(group > 2 ? { key: 'worlds.aim.burst', vars: { piece: pieceName(g.now), count: group } } : { key: 'worlds.aim.miss', vars: { piece: pieceName(g.now) } });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bar }}>
@@ -168,7 +192,10 @@ export function WorldPlay({
         <View onLayout={(e) => setRoom({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {ready && fit && session.game ? (
             <View style={{ alignItems: 'center' }}>
-              <Stage session={session} sheets={pictures.sheets} fit={fit} calm={calm} es={language === 'es'} label={`${tl(world.title)}. ${t('rescue.stageLabel')}`} />
+              <View>
+                <Stage session={session} sheets={pictures.sheets} fit={fit} calm={calm} es={language === 'es'} label={`${tl(world.title)}. ${t('rescue.stageLabel')}`} />
+                {board && !watching ? <BoardTouch session={session} fit={fit} hud={hud} picked={picked} disabled={paused} /> : null}
+              </View>
               <View pointerEvents="none" style={{ position: 'absolute', top: 6, left: 0, right: 0 }}>
                 <BossBar hud={hud} name={tl(world.monster)} colors={colors} />
               </View>
@@ -212,8 +239,8 @@ export function WorldPlay({
           <View style={{ height: padHeight, justifyContent: 'center', paddingHorizontal: space.md }}>
             <Btn icon={Play} label={t('worlds.playMyself')} onPress={onPlay} />
           </View>
-        ) : (
-          <WorldPad onKeys={(k) => session.press(k)} buttons={buttons} act={hud.act} idle={idle} height={padHeight} disabled={paused || !ready} />
+        ) : board === 'none' ? null : (
+          <WorldPad onKeys={(k) => session.press(k)} buttons={buttons} act={hud.act} idle={idle} height={padHeight} disabled={paused || !ready} aim={hud.desk?.of === 'pinata' ? { onAction: aimBy, now: t('worlds.aim.now', { now: pieceName(hud.desk.now), next: pieceName(hud.desk.next), n: hud.desk.lights, max: hud.desk.max }) } : undefined} />
         )}
       </View>
     </View>
@@ -238,7 +265,7 @@ function BarButton({ icon: Icon, label, color, state, disabled, onPress }: { ico
   );
 }
 
-/** Arrow keys or A and D, space or W, J or Enter. For browsers and phones with a keyboard case. */
+/** Arrow keys or A and D, space or W, J or Enter. For browsers and phones with a keyboard case. The quilt adds keys of its own (board.tsx). */
 function useKeyboard(session: WorldSession, onPause: () => void, onSound: () => void) {
   const latest = useRef({ onPause, onSound });
   useEffect(() => {

@@ -9,5 +9,7 @@ export const SONG_FILES: Record<WorldId, number> = {
   poster: require('../../../assets/worlds/songs/poster.wav'),
   paper: require('../../../assets/worlds/songs/paper.wav'),
   anime: require('../../../assets/worlds/songs/anime.wav'),
+  quilt: require('../../../assets/worlds/songs/quilt.wav'),
+  pinata: require('../../../assets/worlds/songs/pinata.wav'),
   finale: require('../../../assets/worlds/songs/finale.wav'),
 };

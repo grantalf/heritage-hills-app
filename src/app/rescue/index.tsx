@@ -1,4 +1,4 @@
-/** All the rescue levels: the Frontier Trail first, then the seven drawn worlds. */
+/** All the rescue levels: the Frontier Trail first, then the nine drawn worlds. */
 import { router, useFocusEffect } from 'expo-router';
 import { HandHeart, Map } from 'lucide-react-native';
 import { useCallback, useState } from 'react';

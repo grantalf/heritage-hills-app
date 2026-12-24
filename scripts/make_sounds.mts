@@ -2,7 +2,7 @@
  * Turns the sound recipes in src/lib/arcade/sound.ts into small WAV files for phones.
  *   npm run sounds
  * Writes assets/game/sfx/<name>.wav and src/lib/arcade/sounds.generated.ts,
- * and the tunes of the seven rescue levels (src/lib/worlds/music.ts) to
+ * and the tunes of the drawn rescue levels (src/lib/worlds/music.ts) to
  * assets/worlds/songs/<level>.wav and src/lib/worlds/songs.generated.ts.
  * The web build does not use these files: it plays the recipes live.
  */

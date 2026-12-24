@@ -34,7 +34,7 @@ function CanvasStage({ session, still, sheets, fit, calm, es, label }: StageProp
       const g = still ?? session.game;
       if (!g) return;
       c.imageSmoothingEnabled = !DOTTY.has(g.id);
-      paintScene(c, sceneOf(g, { w, h, calm, es }), ATLAS[g.id], sheets, s);
+      paintScene(c, sceneOf(g, { w, h, calm, es, hand: still ? undefined : session.hand }), ATLAS[g.id], sheets, s);
     };
     paint();
     return still ? undefined : session.subscribe(paint);

@@ -9,17 +9,30 @@ import { stampId, type Progress } from '@/lib/arcade/progress';
 import { useT } from '@/lib/i18n';
 import { space } from '@/lib/theme';
 import type { WorldInfo } from '@/lib/worlds/catalog';
-import { bestFinds, isRescued, worldCritters } from '@/lib/worlds/progress';
+import { bestFinds, bestTally, isRescued, worldCritters } from '@/lib/worlds/progress';
+import { isBoardId } from '@/lib/worlds/types';
 
 import { LevelCard } from './card';
+
+/** The critters you sew on, and their pictures in the field guide. */
+const FRIENDS = [['cotton', 'cottontail'], ['buzz', 'bumblebee'], ['turtle', 'slider'], ['possum', 'opossum'], ['ollie', 'owl'], ['dilly', 'armadillo']] as const;
 
 export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: { world: WorldInfo; preview: boolean; progress: Progress; save: (p: Progress) => void; onPlay: () => void; onWatch: () => void }) {
   const { t, tl } = useT();
   const best = bestFinds(progress, world);
   const note = t('worlds.best', { n: best });
   const done = isRescued(progress, world);
+  /** Your best in the two board levels, on the difficulty that is chosen now. */
+  const mark = isBoardId(world.id) ? bestTally(progress, world.id, progress.difficulty === 'gentle') : null;
+  const level = t(`rescue.${progress.difficulty}`);
   const place = t(`place.${world.place}.name`);
-  const how = [...(world.buttons.run ? [t('worlds.howRun'), t('worlds.howJump')] : [t('worlds.howOnlyJump')]), tl(world.trick), t('worlds.howFind'), t('worlds.howLose')];
+  const how =
+    world.id === 'quilt'
+      ? [tl(world.trick), ...([1, 2, 3, 4, 5] as const).map((n) => t(`worlds.quilt.how${n}`))]
+      : world.id === 'pinata'
+        ? [tl(world.trick), ...([1, 2, 3, 4, 5] as const).map((n) => t(`worlds.pinata.how${n}`))]
+        : [...(world.buttons.run ? [t('worlds.howRun'), t('worlds.howJump')] : [t('worlds.howOnlyJump')]), tl(world.trick), t('worlds.howFind'), t('worlds.howLose')];
+  const hint = world.id === 'quilt' || world.id === 'pinata' ? t(`worlds.${world.id}.${progress.difficulty}Hint`) : progress.difficulty === 'classic' ? t('worlds.classicHint') : world.id === 'climb' ? t('worlds.gentleHintClimb') : t('worlds.gentleHint');
   return (
     <Screen title={tl(world.title)} hideTitle footer={<Btn icon={Play} label={t('worlds.play')} onPress={onPlay} />}>
       <View accessible accessibilityRole="header" accessibilityLabel={[t('worlds.level', { n: world.n }), tl(world.title), t('worlds.where', { place }), t('worlds.lookLabel', { look: tl(world.look) }), ...(done ? [t('worlds.done')] : []), ...(best ? [note] : [])].join('. ')}>
@@ -35,10 +48,21 @@ export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: 
         <Bullets items={how} />
         {Platform.OS === 'web' ? (
           <Txt variant="small" tone="secondary">
-            {t('worlds.keys')}
+            {t(world.id === 'quilt' ? 'worlds.keysQuilt' : world.id === 'pinata' ? 'worlds.keysPinata' : 'worlds.keys')}
           </Txt>
         ) : null}
       </Card>
+      {world.id === 'quilt' ? (
+        <Card>
+          <Txt variant="title">{t('worlds.quilt.friends')}</Txt>
+          {FRIENDS.map(([who, id]) => (
+            <View key={who} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <CritterPic id={id} emoji="🧵" size={44} />
+              <Txt style={{ flex: 1 }}>{t(`worlds.quilt.${who}`)}</Txt>
+            </View>
+          ))}
+        </Card>
+      ) : null}
       <Card>
         <Txt variant="title">{t('worlds.monsterTitle', { name: tl(world.monster) })}</Txt>
         <Txt>{tl(world.tip)}</Txt>
@@ -75,8 +99,9 @@ export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: 
           ]}
         />
         <Txt variant="small" tone="secondary">
-          {progress.difficulty === 'classic' ? t('worlds.classicHint') : world.id === 'climb' ? t('worlds.gentleHintClimb') : t('worlds.gentleHint')}
+          {hint}
         </Txt>
+        {mark === null ? null : <Txt variant="label">{world.id === 'pinata' ? t('worlds.tally.goalTosses', { level, n: mark }) : mark ? t('worlds.tally.goalSlips', { level, count: mark }) : t('worlds.tally.goalClean', { level })}</Txt>}
         <Txt variant="lead">{t('worlds.soundLabel')}</Txt>
         <Choices
           label={t('worlds.soundLabel')}

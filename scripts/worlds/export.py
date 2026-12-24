@@ -8,11 +8,11 @@ import base64, io, json, sys
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from write_atlas import write_atlas
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 FILM = {'ink': 'wet', 'cartoon': 'reel', 'climb': None, 'poster': 'rush', 'paper': 'pop', 'anime': 'gale', 'finale': 'iron'}
-ORDER = list(FILM)
 store = HERE / 'art' / 'atlas.json'
 atlas = json.loads(store.read_text()) if store.exists() else {}
 CHROME = '/usr/bin/google-chrome'
@@ -52,10 +52,4 @@ with sync_playwright() as p:
         print(level, len(atlas[level]), 'sheets', round(total / 1e6, 2), 'MB on disk', round(gpu / 1e6), 'MB in memory'); g.close()
     b.close()
 store.write_text(json.dumps(atlas, indent=1))
-levels = [l for l in ORDER if l in atlas]
-ts = lambda o: json.dumps(o, separators=(',', ':')).replace('"', '').replace(':[', ': [').replace(',', ', ')
-note = '// Made by scripts/worlds/export.py. Do not edit by hand.\n'
-body = '\n'.join(f"  {l}: {{\n" + '\n'.join(f"    {n}: {{ w: {m['w']}, h: {m['h']}, ax: {m['ax']}, ay: {m['ay']}, pad: {m.get('pad', 0)}, cols: {m['cols']}, rows: {m['rows']}, anims: {{ " + ', '.join(f"{k}: [{v[0]}, {v[1]}]" for k, v in m['anims'].items()) + " } }," for n, m in atlas[l].items()) + "\n  }," for l in levels)
-(ROOT / 'src/lib/worlds/atlas.generated.ts').write_text(note + "// Sizes are in game units. `pad` is the empty border around every picture. `anims` says where each set of pictures starts and how many it has.\nexport type SheetMeta = { w: number; h: number; ax: number; ay: number; pad: number; cols: number; rows: number; anims: Record<string, readonly [number, number]> };\n\nexport const ATLAS: Record<string, Record<string, SheetMeta>> = {\n" + body + "\n};\n")
-pics = '\n'.join(f"  {l}: {{\n" + '\n'.join(f"    {n}: require('../../../assets/worlds/{l}/{n}.webp')," for n in atlas[l]) + "\n  }," for l in levels)
-(ROOT / 'src/lib/worlds/pictures.generated.ts').write_text(note + "// A picture is a number on phones and { uri, width, height } in the browser.\nexport const PICTURES: Record<string, Record<string, number>> = {\n" + pics + "\n};\n")
+write_atlas(atlas)

@@ -21,7 +21,7 @@ export function levelLink(levelId: string, levelIds: readonly string[] = LEVELS.
   return { ready: true, href: `/brawler?level=${encodeURIComponent(levelId)}` };
 }
 
-/** One of the seven drawn worlds, or nothing until it is released (lib/worlds/release.ts). */
+/** One of the nine drawn worlds, or nothing until it is released (lib/worlds/release.ts). */
 export function worldLink(id: WorldId, now: Date, demo: boolean): (LevelLink & { ready: true; preview: boolean }) | { ready: false } {
   const status = worldStatus(id, now, demo);
   if (!RESCUE_IN_APP || status === 'hidden') return { ready: false };
