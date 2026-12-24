@@ -201,6 +201,12 @@ test('one person can take an alert down, and the words of a mistake are gone for
   await assert.rejects(repo.board.takeDownAlert('a-trail', 'over'), /no such alert/);
 });
 
+test('earlier alerts leave the public list after a year', async () => {
+  const repo = await board();
+  assert.ok((await repo.listPastAlerts()).some((a) => a.id === 'a-water'));
+  assert.deepEqual(repo.board.pastAlerts(Date.now() + 400 * 86_400_000), []);
+});
+
 test('confirming a change does not bring back an alert that was taken down while it waited', async () => {
   const repo = await board();
   assert.equal(await repo.board.submitAlert(alert({ kind: 'urgent', days: 0 }), 'a-trail'), 'waiting');

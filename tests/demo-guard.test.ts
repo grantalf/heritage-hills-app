@@ -73,6 +73,6 @@ test('counts of one read naturally in English and Spanish', () => {
 });
 
 test('a Spanish sentence that ends in "p.m." has one period, not two', () => {
-  assert.equal(translate('es', 'today.movedBody', { day: 'martes, 29 de diciembre', time: '6:30 p.m.' }), 'Ahora es: martes, 29 de diciembre, 6:30 p.m.');
+  assert.equal(translate('es', 'today.movedBody', { day: 'martes, 29 de diciembre', time: '6:30 p.m.' }), 'Ahora es el martes, 29 de diciembre, 6:30 p.m.');
   assert.equal(translate('en', 'today.movedBody', { day: 'Tuesday', time: '6:30 PM' }), 'It is now Tuesday at 6:30 PM.');
 });

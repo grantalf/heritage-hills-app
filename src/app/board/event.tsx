@@ -103,7 +103,7 @@ function EventForm({ title, before }: { title: string; before?: CommunityEvent }
           <WordCards
             boxes={[
               { label: t('board.eventName'), value: form.title, onChange: (words) => change({ title: words }), most: LIMITS.eventTitle },
-              { label: t('board.eventPlace'), otherHint: t('board.eventPlaceSame'), value: form.place, onChange: (words) => change({ place: words }), most: LIMITS.place },
+              { label: t('board.eventPlace'), hint: t('board.eventPlaceHint'), otherHint: t('board.eventPlaceSame'), value: form.place, onChange: (words) => change({ place: words }), most: LIMITS.place },
               { label: t('board.eventDetails'), hint: t('board.eventDetailsHint'), value: form.details, onChange: (words) => change({ details: words }), most: LIMITS.details, tall: 150 },
             ]}
           />

@@ -237,7 +237,7 @@ with sync_playwright() as p:
     check("the feedback button is honest that it is not set up", has("This is not set up yet"))
 
     # 9a. A notice goes up at once. One missing language is said out loud, never blocked.
-    page.get_by_role("button", name="Alert. News people").click(); wait(800)
+    page.get_by_role("button", name="News people may need to act on").click(); wait(800)
     press("Check it")
     check("an empty form says what is missing", has("Write a title and a message"))
     fill("Title. In English", "Park cleanup moved to Sunday")
@@ -306,6 +306,8 @@ with sync_playwright() as p:
     check("a canceled event stays, marked, with no RSVP", has("This event is canceled") and page.get_by_role("button", name="Change my answer").count() == 0)
     open_page("/")
     check("Home tells them it is canceled", has("Canceled: Winter porch social"))
+    open_page("/board")
+    check("a screen reader hears that it is canceled, not only sees a tag", page.get_by_role("button", name="Winter porch social").filter(has_text="Canceled").count() == 1 and "Canceled" in page.get_by_role("button", name="Winter porch social").aria_snapshot().split("\n")[0])
 
     # 9e. Minutes: write, fix, approve. Then they are locked.
     open_page("/board/minutes")

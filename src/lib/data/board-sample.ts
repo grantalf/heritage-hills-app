@@ -4,7 +4,7 @@
  * What the board posts belongs to the association, not to the person, so it is
  * not part of "Show my information" or "Delete my information".
  */
-import { alertEnd, alertProblems, decisionProblems, eventProblems, filled, minutesProblems, needsSecond, onlyIn, OUTCOME, type AlertDraft, type DecisionDraft, type EventDraft, type MinutesDraft } from '../board';
+import { alertEnd, alertProblems, KEEP_ALERT_DAYS, decisionProblems, eventProblems, filled, minutesProblems, needsSecond, onlyIn, OUTCOME, type AlertDraft, type DecisionDraft, type EventDraft, type MinutesDraft } from '../board';
 import { canApprove, PENDING_HOURS } from '../rules';
 import type { BoardRepository, PendingAlert } from './board-repository';
 import type { Alert, Capital, CommunityEvent, DecisionContent, DemoRole, EventCategory, Minutes, TakeDownReason } from './types';
@@ -66,7 +66,7 @@ export class BoardStore implements BoardRepository {
   pastAlerts(now = Date.now()): Alert[] {
     const ended = (a: Alert) => a.takenDown?.at ?? a.expiresAt;
     return this.allAlerts()
-      .filter((a) => a.takenDown || Date.parse(a.expiresAt) <= now)
+      .filter((a) => (a.takenDown || Date.parse(a.expiresAt) <= now) && now - Date.parse(ended(a)) < KEEP_ALERT_DAYS * 86_400_000)
       .map((a) => (a.takenDown?.why === 'mistake' ? { ...a, title: { en: '', es: '' }, body: { en: '', es: '' }, onlyIn: undefined } : a))
       .sort((a, b) => ended(b).localeCompare(ended(a)));
   }

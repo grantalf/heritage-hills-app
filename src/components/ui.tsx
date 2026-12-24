@@ -256,7 +256,10 @@ export function IconBubble({ icon: Icon, tone = 'primary', size = 44 }: { icon: 
   );
 }
 
-/** A tappable row that goes somewhere. */
+/**
+ * A tappable row that goes somewhere. It has no spoken name of its own on purpose: phones and
+ * browsers then read every word in it, so a tag such as "Canceled" is never left out (R-15).
+ */
 export function RowLink({
   icon,
   title,
@@ -282,7 +285,6 @@ export function RowLink({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       onPress={onPress ?? (() => href && router.push(href))}
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surfaceStrong : c.surface, borderRadius: round(radius.lg) }]}>
       {icon ? <IconBubble icon={icon} tone={tone} /> : null}
@@ -304,7 +306,7 @@ export function RowLink({
 export function InfoRow({ icon, title, subtitle, right }: { icon?: LucideIcon; title: string; subtitle?: string; right?: ReactNode }) {
   const { c, round } = useUI();
   return (
-    <View accessible accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} style={[styles.row, { backgroundColor: c.surface, borderRadius: round(radius.lg) }]}>
+    <View accessible style={[styles.row, { backgroundColor: c.surface, borderRadius: round(radius.lg) }]}>
       {icon ? <IconBubble icon={icon} tone="neutral" /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="lead">{title}</Txt>
@@ -623,8 +625,10 @@ const styles = StyleSheet.create({
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     minHeight: MIN_TOUCH,
+    minWidth: MIN_TOUCH,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
     borderRadius: radius.pill,

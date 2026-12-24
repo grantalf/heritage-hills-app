@@ -28,6 +28,8 @@ export type DecisionDraft = { summary: Words; outcome: Outcome; corrects?: numbe
 
 /** How long an alert stays up. */
 export const ALERT_DAYS = [1, 3, 7, 14] as const;
+/** "Earlier alerts" goes back one year. */
+export const KEEP_ALERT_DAYS = 365;
 /** Alerts come down by themselves at 6 in the evening, Austin time. */
 export const alertEnd = (now: Date, days: number) => austinIso(addDays(austinParts(now), days), 18 * 60);
 export const LIMITS = { alertTitle: 70, alertBody: 280, eventTitle: 70, place: 80, details: 600, minutes: 2000, next: 600, decision: 300 } as const;

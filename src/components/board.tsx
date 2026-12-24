@@ -258,7 +258,7 @@ export function DayPicker({ label, value, onChange, min, max }: { label: string;
       <Txt variant="lead" accessibilityLiveRegion="polite">
         {value ? fullDay(value, language) : t('board.noDay')}
       </Txt>
-      <View style={{ backgroundColor: c.surface, borderRadius: round(radius.lg), padding: space.sm }}>
+      <View style={{ backgroundColor: c.surface, borderRadius: round(radius.lg), padding: space.xs }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           {arrow(Back, t('board.previousMonth'), -1, !!min && monthKey <= dayKey(min).slice(0, 7))}
           <Txt variant="lead" accessibilityLiveRegion="polite" style={{ flexShrink: 1, textAlign: 'center' }}>
