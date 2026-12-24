@@ -18,10 +18,12 @@ export type Fit = { u: number; w: number; h: number };
 /** `dots` is how many screen dots make one point (PixelRatio). */
 export function fitStage(id: WorldId, width: number, height: number, dots: number, watch: boolean): Fit {
   if (isBoardId(id)) {
+    // Whole screen dots only, so the picture is never stretched by a hair.
+    const across = Math.floor(width * dots);
+    const down = Math.floor(height * dots);
     // Hardly anything repeats here, so finer steps are fine, and a small phone gets a bigger picture.
-    const s = Math.max(1, Math.floor(Math.min(width / BOARD.w, height / BOARD.least[id]) * dots * 20) / 20);
-    // A whole number of screen dots high, so the picture is never stretched by a hair.
-    const tall = Math.max(Math.ceil(BOARD.least[id] * s), Math.floor(Math.min(BOARD.most * s, height * dots)));
+    const s = Math.max(1, Math.floor(Math.min(across / BOARD.w, down / BOARD.least[id]) * 20) / 20);
+    const tall = Math.max(Math.ceil(BOARD.least[id] * s), Math.min(Math.floor(BOARD.most * s), down));
     return { u: s / dots, w: BOARD.w, h: tall / s };
   }
   const up = id === 'climb';
