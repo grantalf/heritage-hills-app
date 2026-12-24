@@ -1,0 +1,79 @@
+/**
+ * Turns a game into a plain list of pictures, back to front. It knows nothing
+ * about phones or browsers, so the same list feeds both painters:
+ * components/worlds/stage.tsx (phones) and stage.web.tsx (browsers).
+ *
+ * Everything is measured in game units. A picture is placed by where its feet
+ * stand (its anchor), and turns and stretches around that point.
+ */
+import { ATLAS, type SheetMeta } from './atlas.generated';
+
+/** One picture. `s` is the sheet, `f` the frame in it. */
+export type Sprite = { k: string; s: string; f: number; x: number; y: number; sx: number; sy: number; r: number; a: number };
+/** One flat block of color. */
+export type Box = { k: string; c: string; x: number; y: number; w: number; h: number; a: number };
+export type Item = Sprite | Box;
+/** Things that move together. The whole layer slides; the things in it mostly stay put. That keeps phones fast. */
+export type SceneLayer = { k: string; x: number; y: number; items: Item[] };
+/** How much room there is, and how the player likes it. */
+export type View = { w: number; h: number; /** Reduce Motion is on: no shaking, no drifting backgrounds. */ calm: boolean; es: boolean };
+export type Scene = { w: number; h: number; back: string; layers: SceneLayer[] };
+
+export const isBox = (i: Item): i is Box => 'c' in i;
+export const isSprite = (i: Item): i is Sprite => 's' in i;
+
+type Place = { sx?: number; sy?: number; r?: number; a?: number };
+/** Collects the pictures of one layer. Every picture needs a name that stays the same from frame to frame. */
+export class Pen {
+  readonly items: Item[] = [];
+  private atlas: Record<string, SheetMeta>;
+  constructor(private level: string) {
+    this.atlas = ATLAS[level];
+  }
+  has(sheet: string, anim?: string): boolean {
+    const m = this.atlas[sheet];
+    return !!m && (!anim || !!m.anims[anim]);
+  }
+  /** How many pictures a set has. */
+  count(sheet: string, anim: string): number {
+    return this.atlas[sheet]?.anims[anim]?.[1] ?? 0;
+  }
+  put(k: string, sheet: string, anim: string, i: number, x: number, y: number, o: Place = {}): void {
+    const at = this.atlas[sheet]?.anims[anim];
+    if (!at) throw new Error(`no picture ${this.level}/${sheet}/${anim}`);
+    const a = o.a ?? 1;
+    if (a <= 0.01) return;
+    const n = at[1];
+    const f = at[0] + (((Math.floor(i) % n) + n) % n);
+    this.items.push({ k, s: sheet, f, x: tidy(x), y: tidy(y), sx: tidy(o.sx ?? 1), sy: tidy(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
+  }
+  /** Like put, but the last picture of the set stays instead of starting over. */
+  once(k: string, sheet: string, anim: string, i: number, x: number, y: number, o?: Place): void {
+    this.put(k, sheet, anim, Math.min(this.count(sheet, anim) - 1, Math.max(0, Math.floor(i))), x, y, o);
+  }
+  box(k: string, c: string, x: number, y: number, w: number, h: number, a = 1): void {
+    if (a > 0.01) this.items.push({ k, c, x: tidy(x), y: tidy(y), w: tidy(w), h: tidy(h), a: Math.round(a * 50) / 50 });
+  }
+  /** A strip that repeats sideways. `from` and `to` say which part of the layer can be seen. */
+  strip(k: string, sheet: string, anim: string, i: number, y: number, from: number, to: number, o?: Place): void {
+    const w = this.atlas[sheet].w;
+    for (let n = Math.floor(from / w); n * w < to; n++) this.put(`${k}${n}`, sheet, anim, i, n * w, y, o);
+  }
+  layer(k: string, x = 0, y = 0): SceneLayer {
+    return { k, x: tidy(x), y: tidy(y), items: this.items };
+  }
+}
+/** Rounds to a tenth of a unit, so things that did not really move are not drawn again. */
+const tidy = (v: number): number => Math.round(v * 20) / 20;
+
+export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
+export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+/** Slow, fast, slow. */
+export const ease = (k: number): number => k * k * (3 - 2 * k);
+/** Shoots a little past the end, then settles. */
+export const spring = (k: number): number => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+/** The same "random" number every time for the same input. */
+export const speck = (n: number, m = 1): number => {
+  const v = Math.sin(n * 127.1 + m * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};

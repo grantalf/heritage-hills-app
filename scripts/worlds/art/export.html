@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:Bowlby;src:url(fonts/bowlby-one-latin-400-normal.woff2)}</style>
+<script>
+/* Every level adds itself here: KITS.<level> = () => ({ sheetName: { w, h, ax, ay, ppu, pad, cols, anims: { name: count }, draw(x, anim, i, n) } }) */
+const KITS = {}, sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+/** Draws every picture of a sheet into one image. Sizes are in game units; the pen starts where the feet stand. */
+function sheetOut(d) {
+  const n = sum(d.anims), cols = Math.min(d.cols || n, n), rows = Math.ceil(n / cols), p = d.ppu, g = d.pad ?? 0, W = Math.round(d.w * p), H = Math.round(d.h * p), c = document.createElement('canvas'); c.width = (W + g * 2) * cols; c.height = (H + g * 2) * rows; const x = c.getContext('2d'); let f = 0; const anims = {};
+  for (const [name, count] of Object.entries(d.anims)) { anims[name] = [f, count]; for (let i = 0; i < count; i++, f++) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); const u = (f % cols) * (W + g * 2) + g, v = Math.floor(f / cols) * (H + g * 2) + g; x.beginPath(); x.rect(u, v, W, H); x.clip(); x.translate(u + d.ax * p, v + d.ay * p); x.scale(p, p); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; d.draw(x, name, i, count); x.restore(); if (g) { x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(c, u, v, 1, H, u - g, v, g, H); x.drawImage(c, u + W - 1, v, 1, H, u + W, v, g, H); x.drawImage(c, u - g, v, W + g * 2, 1, u - g, v - g, W + g * 2, g); x.drawImage(c, u - g, v + H - 1, W + g * 2, 1, u - g, v + H, W + g * 2, g); x.imageSmoothingEnabled = true; } } }
+  return { png: c.toDataURL('image/png').split(',')[1], meta: { w: d.w, h: d.h, ax: d.ax, ay: d.ay, pad: g / p, cols, rows, anims }, q: d.q ?? 82, up: d.up ?? 1 };
+}
+</script>
+<script src="core.js"></script><script src="golden.js"></script><script src="paper.js"></script><script src="ink.js"></script><script src="poster.js"></script>

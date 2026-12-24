@@ -295,7 +295,7 @@ function rescue(s: Across): void {
     h.x = s.lv.cage - 60;
   }
   /* walk over to the cage */
-  const goal = s.lv.cage - 46;
+  const goal = s.lv.cage - 58;
   if (s.lv.speed) h.vx = 0;
   else if (s.won > 0.6 && Math.abs(goal - h.x) > 3) {
     h.vx = Math.sign(goal - h.x) * RUN * 0.8;
