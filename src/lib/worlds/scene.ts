@@ -74,6 +74,14 @@ export class Pen {
     if (a > 0.01) this.items.push({ k, s, f, x: tidy(x), y: tidy(y), sx: fine(o.sx ?? 1), sy: fine(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
     return true;
   }
+  /**
+   * Keeps a picture ready but unseen. A phone takes a moment to show a sheet for
+   * the first time, so a hero who changes sheets would blink without this.
+   */
+  keep(k: string, sheet: string): void {
+    const s = this.name(sheet);
+    if (this.atlas[s] && !this.items.some((i) => 's' in i && i.k === k && i.s === s)) this.items.push({ k, s, f: 0, x: 0, y: 0, sx: 1, sy: 1, r: 0, a: 0 });
+  }
   /** Like put, but the last picture of the set stays instead of starting over. */
   once(k: string, sheet: string, anim: string, i: number, x: number, y: number, o?: Place): void {
     this.put(k, sheet, anim, Math.min(this.count(sheet, anim) - 1, Math.max(0, Math.floor(i))), x, y, o);

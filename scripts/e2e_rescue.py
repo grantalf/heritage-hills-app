@@ -53,10 +53,12 @@ with sync_playwright() as p:
     for size, (width, height) in SIZES.items():
         ctx, page, errors, wait, has, shot, fits = run(browser, size, width, height)
 
-        # 1. Two taps from the More tab.
+        # 1. From the More tab, through the list of rescue levels.
         page.goto(BASE + "/"); wait(1200)
         page.get_by_role("tab", name="More").click(); wait()
         page.get_by_role("button", name="Critter Rescue", exact=False).first.click(); wait(900)
+        if has("Rescue levels"):
+            page.get_by_role("button", name="The Frontier Trail", exact=False).first.click(); wait(900)
         check(f"{size}: Critter Rescue opens from the More tab", has("The Frontier Trail") and has("Choose your hero") and has("How to play"))
         check(f"{size}: title says where the level is on the map", has("The Shadowlands"))
         check(f"{size}: the cast and the stamps are shown", has("Shambler") and has("The Iron Triceratops") and has("No stamps yet"))

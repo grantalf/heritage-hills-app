@@ -23,6 +23,7 @@ export function paintScene(c: CanvasRenderingContext2D, scene: Scene, atlas: Rec
       c.clip();
     }
     for (const i of layer.items) {
+      if (!i.a) continue;
       c.globalAlpha = i.a;
       if (isBox(i)) {
         c.setTransform(1, 0, 0, 1, 0, 0);

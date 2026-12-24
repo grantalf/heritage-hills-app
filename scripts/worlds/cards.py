@@ -42,8 +42,10 @@ if sys.argv[1:2] == ['--first']:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--disable-background-networking'])
         g = b.new_page(viewport={'width': 640, 'height': 1000}, device_scale_factor=1.5)
         g.goto(sys.argv[2] + '/brawler?level=frontier-trail'); g.get_by_text('Watch it play', exact=False).first.click(); g.get_by_role('button', name='Play', exact=True).click()
-        g.wait_for_timeout(int(sys.argv[3]) if len(sys.argv) > 3 else 9000)
+        # The best moment is when the statue wakes up: its name shows in the bar at the top.
+        g.get_by_label('The Iron Triceratops.', exact=False).first.wait_for(timeout=90000)
         im = Image.open(io.BytesIO(g.get_by_role('img', name='game', exact=False).first.screenshot())); b.close()
+    im = im.crop((4, 0, im.width - 4, im.height))
     w = min(im.width, im.height * 16 // 9); h = w * 9 // 16
     save(im.crop(((im.width - w) // 2, im.height - h, (im.width - w) // 2 + w, im.height)), 'frontier-trail', False)
     sys.exit()

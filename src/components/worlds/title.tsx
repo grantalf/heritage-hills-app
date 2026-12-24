@@ -8,7 +8,7 @@ import { Bullets, Btn, Card, Choices, Notice, Screen, Tag, Txt } from '@/compone
 import { stampId, type Progress } from '@/lib/arcade/progress';
 import { useT } from '@/lib/i18n';
 import { space } from '@/lib/theme';
-import { FINDS, type WorldInfo } from '@/lib/worlds/catalog';
+import type { WorldInfo } from '@/lib/worlds/catalog';
 import { bestFinds, isRescued, worldCritters } from '@/lib/worlds/progress';
 
 import { LevelCard } from './card';
@@ -16,11 +16,14 @@ import { LevelCard } from './card';
 export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: { world: WorldInfo; preview: boolean; progress: Progress; save: (p: Progress) => void; onPlay: () => void; onWatch: () => void }) {
   const { t, tl } = useT();
   const best = bestFinds(progress, world);
+  const note = t('worlds.best', { n: best });
+  const done = isRescued(progress, world);
+  const place = t(`place.${world.place}.name`);
   const how = [...(world.buttons.run ? [t('worlds.howRun'), t('worlds.howJump')] : [t('worlds.howOnlyJump')]), tl(world.trick), t('worlds.howFind'), t('worlds.howLose')];
   return (
     <Screen title={tl(world.title)} hideTitle footer={<Btn icon={Play} label={t('worlds.play')} onPress={onPlay} />}>
-      <View accessible accessibilityRole="header" accessibilityLabel={`${t('worlds.level', { n: world.n })}. ${tl(world.title)}. ${t('worlds.where', { place: t(`place.${world.place}.name`) })}`}>
-        <LevelCard card={world.id} over={t('worlds.level', { n: world.n })} title={tl(world.title)} place={`${t(`place.${world.place}.name`)} · ${tl(world.look)}`} colors={world.colors} preview={preview} done={isRescued(progress, world)} note={best ? t('worlds.best', { n: best, max: FINDS }) : undefined} />
+      <View accessible accessibilityRole="header" accessibilityLabel={[t('worlds.level', { n: world.n }), tl(world.title), t('worlds.where', { place }), t('worlds.lookLabel', { look: tl(world.look) }), ...(done ? [t('worlds.done')] : []), ...(best ? [note] : [])].join('. ')}>
+        <LevelCard card={world.id} over={t('worlds.level', { n: world.n })} title={tl(world.title)} place={`${place} · ${tl(world.look)}`} colors={world.colors} preview={preview} done={done} note={best ? note : undefined} />
       </View>
       {preview ? <Notice icon={EyeOff} tone="notice" title={t('worlds.notOutTitle')} body={t('worlds.notOutBody')} /> : null}
 
@@ -54,6 +57,7 @@ export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: 
             </View>
           );
         })}
+        <Txt>{t('worlds.tone')}</Txt>
         <Txt variant="small" tone="secondary">
           {t('rescue.stampsNote')}
         </Txt>

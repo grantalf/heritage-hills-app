@@ -78,7 +78,8 @@ def run(p, width, height, tag, motion="no-preference"):
     c("starting the rescue opens the Frontier Trail level", "/brawler" in page.url and "frontier-trail" in page.url)
     page.goto(BASE + "/critters/world"); wait(1500)
     btn("The Roaring Wall. Rescue mission").click(); wait(3200)
-    c("a rescue place with no level yet says it is coming later", has("coming later") and btn("Start the rescue").count() == 0)
+    # In the draft the Roaring Wall opens Rush Hour, with a tag. Once the draft switch is off it says "coming later" until the level is released (tests/worlds.test.ts).
+    c("the Roaring Wall opens its level, marked as not out yet", has("Play Rush Hour") and has("Not out yet") and btn("Start the rescue").count() == 0)
     btn("Close").click(); wait(300)
     btn("Hart Elementary. Landmark").click(); wait(3200)
     c("the school is a quiet landmark with nothing to do", has("quiet place") and has("Nothing to do here"))

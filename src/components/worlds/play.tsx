@@ -2,7 +2,7 @@
 import { useFocusEffect } from 'expo-router';
 import { Home, Pause, Play, RotateCcw, Volume2, VolumeX, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, PixelRatio, Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, AppState, PixelRatio, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Btn, Txt, useUI } from '@/components/ui';
@@ -138,6 +138,10 @@ export function WorldPlay({
   useKeyboard(session, () => setPaused((p) => !p), () => setSound(!sound));
 
   const words = line ? t(line.key, line.vars) : '';
+  // iPhones have no live regions, so VoiceOver is told each new line directly.
+  useEffect(() => {
+    if (Platform.OS === 'ios' && words) AccessibilityInfo.announceForAccessibility(words);
+  }, [words]);
   // The buttons take whatever height the picture cannot use. Bigger is easier to hit.
   const column = Math.min(wide, MAX_CONTENT_WIDTH);
   const picture = world.id === 'climb' ? column * 1.5 : column * 1.06;

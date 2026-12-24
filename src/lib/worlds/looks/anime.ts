@@ -80,10 +80,12 @@ function dilly(s: Across, w: Pen, dark: number): void {
   const before = w.items.length;
   if (punch) w.put('hero', 'leap', 'all', s.t * 9, h.x, h.y, { sx: h.face });
   else drawHero(s, w, { pose: heroPose(s, w, { stride: 62, cheer: 5, idle: 2 }) });
+  if (s.phase === 'boss') w.keep('hero', punch ? 'hero' : 'leap');
   if (dark < 0.01) return;
   // The same picture again in storm light, laid over the first.
   const it = w.items[before];
   if ('s' in it) w.items.push({ ...it, k: 'heroS', s: `${it.s}S`, a: Math.round(it.a * dark * 50) / 50 });
+  if (s.phase === 'boss') w.keep('heroS', punch ? 'heroS' : 'leapS');
 }
 
 /** The storm fills the sky. Eyes first, then the mouth. */
