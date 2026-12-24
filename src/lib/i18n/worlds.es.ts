@@ -81,7 +81,7 @@ export const worldsEs: Record<keyof typeof worldsEn, string> = {
 
   'world.ink.start': 'Corra a la derecha. El color lo sigue.',
   'world.ink.gap': 'Falta un pedazo. Toque Pintar para dibujarlo.',
-  'world.ink.wake': '¡El Gran Borrón! Se está bebiendo todo el color.',
+  'world.ink.wake': '¡El Gran Manchón! Se está bebiendo todo el color.',
   'world.ink.aim': '¿Ve el círculo en el suelo? ¡Aléjese de él!',
   'world.ink.stuck': 'Se le atoró el brazo. ¡Dele un brochazo!',
 

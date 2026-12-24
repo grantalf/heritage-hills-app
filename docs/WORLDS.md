@@ -7,7 +7,7 @@ Seven short rescue levels, each drawn in its own art style, each about one to th
 
 | # | Level | Where on the map | Drawn like | The trick | The monster | Who is freed |
 |---|---|---|---|---|---|---|
-| 1 | Wet Ink | The Mighty Bridge | Pen and watercolor | Paint the missing pieces of the bridge | The Big Blot | Cottontails |
+| 1 | Wet Ink | The Mighty Bridge | Pen and watercolor | Paint the missing pieces of the bridge | The Big Smudge | Cottontails |
 | 2 | Midnight Matinee | Frontier Trail | 1930s-style cartoon | Jump on the beat, then run on the record | The Gramoghoul | Cottontails |
 | 3 | The 8-Bit Climb | To the Big City | 1980s-style pixel game | Climb up instead of across | Blackout | Bats |
 | 4 | Rush Hour | The Roaring Wall | Three-ink concert poster | It runs by itself; just jump | Gridlock | Raccoons |
@@ -89,5 +89,5 @@ The drawing tools need Python with Playwright and Pillow, and Chrome.
 - **The tunes and sounds were checked by numbers, not by ear.** Someone should listen and say which are annoying.
 - **Robots prove a level can be finished, not that it is fun or fair** for a child or a grandparent. Try each one with real players on Gentle before releasing it.
 - **Spanish was written by Claude.** A native speaker should review it.
-- **No outside look-alike check was done** on the characters and monsters. Have someone who knows old cartoons and games look before release.
+- **No outside look-alike check was done** on the characters and monsters. Have someone who knows old cartoons and games look before release. Two notes for them: the ink monster was called The Big Blot in the plan and was renamed, because an old cartoon villain has a name close to that; and "Rush Hour" is also the name of a well-known traffic puzzle, so a different level name may be wiser.
 - **Store age rating:** still the open question of D-061.

@@ -1,7 +1,7 @@
 /**
  * One trick per level, with the monster that goes with it (LEVELS.md).
  *
- *  paint  Wet Ink: paint the missing bridge. The Big Blot's arm gets stuck; paint it.
+ *  paint  Wet Ink: paint the missing bridge. The Big Smudge's arm gets stuck; paint it.
  *  beat   Midnight Matinee: jump on the beat. Run on the Gramoghoul's record.
  *  ride   Rush Hour: the street runs by itself. Climb the shouting, hit the light.
  *  page   Paper Creek: hop between two pages, pull paper tabs.
@@ -78,7 +78,7 @@ const paint: TrickRules = {
       s.shots.push({ kind: 'drip', x: d.x, y: 14, vx: 0, vy: 0, g: 260, r: 6, warn: 0.8, t: 0, life: 1.04, layer: 0 });
     }
     if (s.phase !== 'boss') return;
-    /* The Big Blot */
+    /* The Big Smudge */
     s.drain = Math.min(1, s.drain + STEP / 1.2);
     if (h.x > b.x - 52) {
       h.x = b.x - 52;

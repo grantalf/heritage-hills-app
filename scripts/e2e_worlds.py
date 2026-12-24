@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZES = {"small-android": (360, 640), "large-iphone": (430, 932)}
 LEVELS = {
     # id: English name, Spanish name, monster, critters, has a second button
-    "ink": ("Wet Ink", "Tinta Fresca", "The Big Blot", ["Eastern cottontail"], True),
+    "ink": ("Wet Ink", "Tinta Fresca", "The Big Smudge", ["Eastern cottontail"], True),
     "cartoon": ("Midnight Matinee", "Función de Medianoche", "The Gramoghoul", ["Eastern cottontail"], False),
     "climb": ("The 8-Bit Climb", "La Subida de 8 Bits", "Blackout", ["Mexican free-tailed bat"], False),
     "poster": ("Rush Hour", "Hora Pico", "Gridlock", ["raccoon"], False),

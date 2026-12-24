@@ -83,7 +83,7 @@ export const worldsEn = {
 
   'world.ink.start': 'Run to the right. The color follows you.',
   'world.ink.gap': 'A piece is missing. Tap Paint to draw it.',
-  'world.ink.wake': 'The Big Blot! It is drinking all the color.',
+  'world.ink.wake': 'The Big Smudge! It is drinking all the color.',
   'world.ink.aim': 'See the ring on the ground? Step away from it!',
   'world.ink.stuck': 'Its arm is stuck. Swing at it!',
 

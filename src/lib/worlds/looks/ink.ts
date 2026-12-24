@@ -1,7 +1,7 @@
 /**
  * Wet Ink. The world is a pen drawing on paper until Dilly runs past it; then
- * color soaks in behind him. The Big Blot drinks the color, and it all bursts
- * back when the Blot goes.
+ * color soaks in behind him. The Big Smudge drinks the color, and it all bursts
+ * back when the Smudge goes.
  */
 import { FLOOR, type Across, type Plat } from '../core';
 import { clamp01, ease, fill, Pen, spring, type SceneLayer, type View } from '../scene';
