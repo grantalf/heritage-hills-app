@@ -309,12 +309,14 @@ function rescue(s: Across): void {
     h.vx = 0;
     h.face = 1;
   }
+  // Everyone comes out of the cage, or out of the hatch on the statue's back.
+  const [ox, oy] = s.lv.trick === 'statue' ? [s.lv.cage + 86, FLOOR - 92] : [s.lv.cage, FLOOR - 24];
   if (at(1.7)) {
-    say(s, 'lamp', s.lv.cage, FLOOR - 20);
-    puff(s, 'poof', s.lv.cage, FLOOR - 24);
+    say(s, 'lamp', ox, oy);
+    puff(s, 'poof', ox, oy);
   }
   if (at(2.3)) say(s, 'thanks', s.lv.cage, FLOOR - 20);
-  if (at(2.4) || at(3) || at(3.6)) puff(s, 'heart', s.lv.cage - 14 + (s.won % 1) * 40, FLOOR - 40);
+  if (at(2.4) || at(3) || at(3.6)) puff(s, 'heart', ox - 14 + (s.won % 1) * 40, oy - 16);
   if (at(5.2)) {
     s.phase = 'won';
     say(s, 'win', h.x, h.y);
@@ -327,8 +329,9 @@ function cameraGoal(s: Across): number {
   if (s.phase === 'rescue' || s.phase === 'won') return clamp(s.lv.cage - s.viewW * 0.55, 0, Math.max(0, length - s.viewW));
   if (s.phase === 'boss') {
     if (s.viewW >= arena.w) return arena.x + (arena.w - s.viewW) / 2;
-    // Small arenas: keep both of them in the picture. Big ones: stay with Dilly.
-    const mid = arena.w < 300 ? (s.hero.x + s.boss.x) / 2 - s.viewW / 2 : s.hero.x - s.viewW * 0.42;
+    // Small arenas: keep both of them in the picture. Big ones: stay with Dilly, but look toward the monster.
+    const toward = clamp((s.boss.x - s.hero.x) / 120, -1, 1);
+    const mid = arena.w < 300 ? (s.hero.x + s.boss.x) / 2 - s.viewW / 2 : s.hero.x - s.viewW * (0.5 - 0.33 * toward);
     return clamp(mid, arena.x, arena.x + arena.w - s.viewW);
   }
   return clamp(s.hero.x - s.viewW * (s.hero.face > 0 ? 0.36 : 0.5), 0, Math.max(0, length - s.viewW));

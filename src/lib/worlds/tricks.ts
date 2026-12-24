@@ -514,6 +514,9 @@ const statue: TrickRules = {
       if ((b.face < 0 && nose <= wall) || (b.face > 0 && nose >= wall)) {
         b.x = wall - b.face * STATUE.front;
         mode(s, 'dizzy');
+        // Each crash cracks that stone a little more. It never breaks: he needs it.
+        const hit = b.face < 0 ? left : right;
+        hit.group = (hit.group ?? 0) + 1;
         say(s, 'crash', wall, FLOOR - 30);
         puff(s, 'poof', wall, FLOOR - 30);
         puff(s, 'dust', wall, FLOOR);
@@ -540,7 +543,13 @@ const statue: TrickRules = {
     }
   },
   before(s) {
-    if (s.phase === 'rescue' || s.phase === 'won') s.light = Math.min(2, s.light + STEP / 2.6);
+    if (s.phase !== 'rescue' && s.phase !== 'won') return;
+    /* free at last: it walks over, and the sun comes up */
+    s.light = Math.min(2, s.light + STEP / 2.6);
+    const b = s.boss;
+    const go = s.lv.cage + 78 - b.x;
+    b.face = -1;
+    b.x += Math.sign(go) * Math.min(Math.abs(go), 120 * STEP);
   },
   wake: (s) => mode(s, 'wake'),
   goal(s) {

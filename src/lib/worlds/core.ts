@@ -40,7 +40,7 @@ export type Plat = {
   /** Seconds since someone stepped on a cracking plank. */
   shake: number;
   gone: number;
-  group?: 0 | 1;
+  group?: number;
   /** 0 to 1: how far it is painted or folded open. */
   k?: number;
 };
@@ -275,7 +275,9 @@ export function hitBoss(s: Across, x: number, y: number): void {
   s.phase = 'rescue';
   s.won = 0;
   s.shots = [];
-  for (let i = 0; i < 4; i++) puff(s, 'poof', b.x - 20 + i * 14, b.y - 20 - (i % 2) * 24);
+  // The statue itself is a friend again. Only the ghoul who was driving it goes.
+  const [px, py] = s.lv.trick === 'statue' ? [x - 20, y - 6] : [b.x - 20, b.y - 20];
+  for (let i = 0; i < 4; i++) puff(s, 'poof', px + i * 14, py - (i % 2) * 24);
   say(s, 'bosspoof', b.x, b.y);
   for (const f of s.foes) f.alive = false;
   s.hero.hearts = HEARTS;

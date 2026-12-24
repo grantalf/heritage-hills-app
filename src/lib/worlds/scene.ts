@@ -27,15 +27,24 @@ type Place = { sx?: number; sy?: number; r?: number; a?: number };
 export class Pen {
   readonly items: Item[] = [];
   private atlas: Record<string, SheetMeta>;
-  /** `tail` picks one version of every sheet: Rush Hour has each one in three sets of inks ("hero0", "hero1", "hero2"). */
+  /**
+   * `tail` picks one version of a sheet: Rush Hour has each one in three sets
+   * of inks ("hero0", "hero1", "hero2"). A sheet without versions is used as it
+   * is. `over` lays a second version on top, see-through, so one light can fade
+   * into the next.
+   */
   constructor(
     private level: string,
     private tail = '',
+    private over?: { tail: string; a: number },
   ) {
     this.atlas = ATLAS[level];
   }
+  private name(sheet: string, tail = this.tail): string {
+    return this.atlas[sheet + tail] ? sheet + tail : sheet;
+  }
   private meta(sheet: string): SheetMeta | undefined {
-    return this.atlas[sheet + this.tail];
+    return this.atlas[this.name(sheet)];
   }
   has(sheet: string, anim?: string): boolean {
     const m = this.meta(sheet);
@@ -46,13 +55,20 @@ export class Pen {
     return this.meta(sheet)?.anims[anim]?.[1] ?? 0;
   }
   put(k: string, sheet: string, anim: string, i: number, x: number, y: number, o: Place = {}): void {
-    const at = this.meta(sheet)?.anims[anim];
-    if (!at) throw new Error(`no picture ${this.level}/${sheet}${this.tail}/${anim}`);
     const a = o.a ?? 1;
     if (a <= 0.01) return;
+    const first = this.one(k, this.name(sheet), anim, i, x, y, o, a);
+    const name = this.over && this.name(sheet, this.over.tail);
+    const second = name && name !== this.name(sheet) && this.one(`${k}~`, name, anim, i, x, y, o, first ? a * this.over!.a : a);
+    if (!first && !second) throw new Error(`no picture ${this.level}/${sheet}${this.tail}/${anim}`);
+  }
+  private one(k: string, s: string, anim: string, i: number, x: number, y: number, o: Place, a: number): boolean {
+    const at = this.atlas[s]?.anims[anim];
+    if (!at) return false;
     const n = at[1];
     const f = at[0] + (((Math.floor(i) % n) + n) % n);
-    this.items.push({ k, s: sheet + this.tail, f, x: tidy(x), y: tidy(y), sx: tidy(o.sx ?? 1), sy: tidy(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
+    if (a > 0.01) this.items.push({ k, s, f, x: tidy(x), y: tidy(y), sx: tidy(o.sx ?? 1), sy: tidy(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
+    return true;
   }
   /** Like put, but the last picture of the set stays instead of starting over. */
   once(k: string, sheet: string, anim: string, i: number, x: number, y: number, o?: Place): void {
