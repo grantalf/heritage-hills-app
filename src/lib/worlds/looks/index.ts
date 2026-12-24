@@ -6,12 +6,14 @@ import type { WorldId } from '../types';
 import { CARTOON_BACK, cartoonScene } from './cartoon';
 import { CLIMB_BACK, climbScene } from './climb';
 import { INK_BACK, inkScene } from './ink';
+import { PAPER_BACK, paperScene } from './paper';
 import { POSTER_BACK, posterScene } from './poster';
 
 const ACROSS_LOOKS: Partial<Record<WorldId, [back: string, draw: (s: Across, v: View) => SceneLayer[]]>> = {
   ink: [INK_BACK, inkScene],
   cartoon: [CARTOON_BACK, cartoonScene],
   poster: [POSTER_BACK, posterScene],
+  paper: [PAPER_BACK, paperScene],
 };
 
 export function sceneOf(g: Game, v: View): Scene {

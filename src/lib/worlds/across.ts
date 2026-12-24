@@ -16,7 +16,7 @@ import { FX_LIFE, STEP, type Keys } from './types';
 
 export function createAcross(lv: AcrossLevel, opt: { viewW: number; gentle: boolean; seed?: number }): Across {
   const plats: Plat[] = lv.plats.map((p, id) => ({ layer: 0, on: p.kind !== 'popup', dir: 1, shake: 0, gone: 0, k: p.kind === 'popup' ? 0 : 1, ...p, id }));
-  const under = (x: number, layer: Layer) => plats.filter((p) => p.layer === layer && x >= p.x && x <= p.x + p.w).sort((a, b) => a.y - b.y)[0] ?? plats[0];
+  const under = (x: number, layer: Layer) => plats.filter((p) => p.kind !== 'popup' && p.layer === layer && x >= p.x && x <= p.x + p.w).sort((a, b) => a.y - b.y)[0] ?? plats[0];
   const s: Across = {
     id: lv.id,
     lv,
@@ -323,7 +323,12 @@ function cameraGoal(s: Across): number {
   const { arena, length } = s.lv;
   if (s.lv.speed) return s.hero.x - s.viewW * 0.27;
   if (s.phase === 'rescue' || s.phase === 'won') return clamp(s.lv.cage - s.viewW * 0.55, 0, Math.max(0, length - s.viewW));
-  if (s.phase === 'boss') return s.viewW >= arena.w ? arena.x + (arena.w - s.viewW) / 2 : clamp(s.hero.x - s.viewW * 0.42, arena.x, arena.x + arena.w - s.viewW);
+  if (s.phase === 'boss') {
+    if (s.viewW >= arena.w) return arena.x + (arena.w - s.viewW) / 2;
+    // Small arenas: keep both of them in the picture. Big ones: stay with Dilly.
+    const mid = arena.w < 300 ? (s.hero.x + s.boss.x) / 2 - s.viewW / 2 : s.hero.x - s.viewW * 0.42;
+    return clamp(mid, arena.x, arena.x + arena.w - s.viewW);
+  }
   return clamp(s.hero.x - s.viewW * (s.hero.face > 0 ? 0.36 : 0.5), 0, Math.max(0, length - s.viewW));
 }
 function camera(s: Across): void {
