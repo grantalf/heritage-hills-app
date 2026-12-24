@@ -8,29 +8,29 @@ import { clamp01, ease, Pen, speck, type View } from '../scene';
 import { FX_LIFE } from '../types';
 
 export type HeroPose = { anim: string; i: number };
-/** How far he travels in one full run cycle. */
-const STRIDE = 46;
+/** `stride` is how far he travels in one full run cycle. The rest are pictures a second. */
+export type HeroPace = { act?: number; stride?: number; idle?: number; cheer?: number };
 
-export function heroPose(s: Across, pen: Pen, actFor = 0.34): HeroPose {
+export function heroPose(s: Across, pen: Pen, { act: actFor = 0.34, stride = 46, idle = 2.4, cheer = 5 }: HeroPace = {}): HeroPose {
   const h = s.hero;
   const runs = pen.count('hero', 'run');
-  const running: HeroPose = { anim: 'run', i: (h.run / STRIDE) * runs };
-  if (s.phase === 'rescue' || s.phase === 'won') return Math.abs(h.vx) > 8 ? running : h.on < 0 ? { anim: 'fall', i: 0 } : s.won > 2.2 ? { anim: 'cheer', i: s.t * 5 } : { anim: 'idle', i: s.t * 2.4 };
+  const running: HeroPose = { anim: 'run', i: (h.run / stride) * runs };
+  if (s.phase === 'rescue' || s.phase === 'won') return Math.abs(h.vx) > 8 ? running : h.on < 0 ? { anim: 'fall', i: 0 } : s.won > 2.2 ? { anim: 'cheer', i: s.t * cheer } : { anim: 'idle', i: s.t * idle };
   if (h.knock > 0) return { anim: 'hurt', i: 0 };
   if (h.act > 0 && pen.has('hero', 'act')) return { anim: 'act', i: clamp01(1 - h.act / actFor) * (pen.count('hero', 'act') - 0.01) };
   if (h.glide && pen.has('hero', 'glide')) return { anim: 'glide', i: s.t * 8 };
   if (h.on < 0) return h.vy < 0 ? { anim: 'jump', i: 0 } : { anim: 'fall', i: 0 };
   if (Math.abs(h.vx) > 10) return running;
-  return { anim: 'idle', i: s.t * 2.4 };
+  return { anim: 'idle', i: s.t * idle };
 }
 
-export type HeroExtra = { y?: number; scale?: number; r?: number; pose?: HeroPose };
+export type HeroExtra = { y?: number; scale?: number; r?: number; pose?: HeroPose; /** How high he bounces when he cheers. */ hop?: number };
 export function drawHero(s: Across, pen: Pen, o: HeroExtra = {}): void {
   const h = s.hero;
   const pose = o.pose ?? heroPose(s, pen);
   const squash = h.land > 0 ? h.land / 0.13 : 0;
   const z = o.scale ?? 1;
-  const hop = pose.anim === 'cheer' ? Math.abs(Math.sin(s.t * 6)) * 7 : 0;
+  const hop = pose.anim === 'cheer' ? Math.abs(Math.sin(s.t * 6)) * (o.hop ?? 7) : 0;
   // Hurt a moment ago: he fades in and out, slowly enough to be safe for everyone.
   const a = h.safe > 0 && s.phase !== 'rescue' ? 0.72 + 0.28 * Math.sin(s.t * 12) : 1;
   pen.put('hero', 'hero', pose.anim, pose.i, h.x, (o.y ?? h.y) - hop, { sx: h.face * z * (1 + squash * 0.1), sy: z * (1 - squash * 0.14), r: o.r ?? 0, a });
@@ -47,16 +47,16 @@ export function drawPicks(s: Across, pen: Pen, show: (i: number) => boolean = ()
     pen.put(`pick${i}`, 'pick', 'all', pen.count('pick', 'all') > 6 ? s.t * 8 : i, p.x, p.y + Math.sin(s.t * 3 + i) * 2.4);
   });
 }
-export function drawFoes(s: Across, pen: Pen, show: (f: Across['foes'][number]) => boolean = () => true): void {
+type Foe = Across['foes'][number];
+export function drawFoes(s: Across, pen: Pen, o: { show?: (f: Foe) => boolean; step?: (f: Foe) => number } = {}): void {
   for (const f of s.foes) {
-    if (!f.alive || !seen(s, f.x) || !show(f)) continue;
-    const p = s.plats[f.plat];
+    if (!f.alive || !seen(s, f.x) || (o.show && !o.show(f))) continue;
     // The pictures look left, so they turn around to walk right.
-    pen.put(`foe${f.id}`, 'foe', 'walk', f.t * 7, f.x, p.y, { sx: f.dir > 0 ? -1 : 1 });
+    pen.put(`foe${f.id}`, 'foe', 'walk', o.step ? o.step(f) : f.t * 7, f.x, s.plats[f.plat].y, { sx: f.dir > 0 ? -1 : 1 });
   }
 }
 /** The cage waits behind the monster, then opens. Three critters hop out and stay to say thank you. */
-export function drawRescue(s: Across, pen: Pen, o: { y?: number; spread?: number; fly?: boolean } = {}): void {
+export function drawRescue(s: Across, pen: Pen, o: { y?: number; spread?: number; /** Pictures a second for a happy critter. */ dance?: number } = {}): void {
   if (s.phase !== 'boss' && s.phase !== 'rescue' && s.phase !== 'won') return;
   const y = o.y ?? FLOOR;
   const x = s.lv.cage;
@@ -71,9 +71,9 @@ export function drawRescue(s: Across, pen: Pen, o: { y?: number; spread?: number
       if (!open && i < 2) pen.put(`in${i}`, 'friend', 'sit', 0, x - 5 + i * 10, y - 3, { sx: i ? -0.55 : 0.55, sy: 0.55, a: s.won < 0.3 ? s.won / 0.3 : 1 });
       continue;
     }
-    const bounce = out >= 1 ? Math.abs(Math.sin(s.t * 4.4 + i * 1.1)) * 6 : 0;
+    const bounce = out >= 1 && !o.dance ? Math.abs(Math.sin(s.t * 4.4 + i * 1.1)) * 6 : 0;
     const anim = out < 1 || bounce > 3 ? 'hop' : 'happy';
-    pen.put(`friend${i}`, 'friend', anim, s.t * 8, x + to * ease(out), y - hop - bounce, { sx: i === 0 ? -1 : 1 });
+    pen.put(`friend${i}`, 'friend', anim, s.t * (o.dance ?? 8) + (o.dance ? i : 0), x + to * ease(out), y - hop - bounce, { sx: i === 0 ? -1 : 1 });
   }
 }
 /** Puffs and sparkles. `boom` is how far the pieces of a puff fly. */

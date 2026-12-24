@@ -95,6 +95,7 @@ export function stepAcross(s: Across, keys: Keys): void {
 function movers(s: Across): void {
   const h = s.hero;
   for (const p of s.plats) {
+    if (p.kind === 'spring' && p.k! < 1) p.k = Math.min(1, p.k! + STEP * 3);
     if (p.kind === 'lift' && p.on) {
       const by = p.dir * (p.speed ?? 26) * pace(s) * STEP;
       if (p.axis === 'y') p.y += by;

@@ -179,7 +179,8 @@ const beat: TrickRules = {
       }
     } else if (b.mode === 'tired') {
       if (h.on === belt.id) {
-        h.x -= 70 * STEP;
+        // The horn is in the way on the right, so he cannot run off that side.
+        h.x = Math.min(h.x - 70 * STEP, belt.x + belt.w - 12);
         if (keys.x > 0) b.wound = Math.min(1, b.wound + STEP / 1.25);
         if (b.wound >= 1) {
           b.wound = 0;
@@ -197,7 +198,7 @@ const beat: TrickRules = {
   },
   wake(s) {
     mode(s, 'rise');
-    addPlat(s, { kind: 'belt', x: s.boss.x - 66, y: FLOOR - 38, w: 92, on: false });
+    addPlat(s, { kind: 'belt', x: s.boss.x - 62, y: FLOOR - 40, w: 86, on: false });
   },
   goal(s) {
     const b = s.boss;

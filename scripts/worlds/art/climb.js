@@ -117,5 +117,5 @@ const Climb = (() => {
       play(e) { if (on && ac && FX[e.type]) FX[e.type](e); },
     };
   }
-  return { draw, sounds, sprite, text, C, W, H };
+  return { draw, sounds, sprite, put, text, backdrop, rand, C, W, H };
 })();

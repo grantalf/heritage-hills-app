@@ -1,9 +1,19 @@
 /** Which look belongs to which level. */
 import type { Across } from '../core';
-import { type Scene, type View } from '../scene';
-import { type Game } from '../session';
+import type { Scene, SceneLayer, View } from '../scene';
+import { isClimb, type Game } from '../session';
+import type { WorldId } from '../types';
+import { CARTOON_BACK, cartoonScene } from './cartoon';
+import { CLIMB_BACK, climbScene } from './climb';
 import { INK_BACK, inkScene } from './ink';
 
+const ACROSS_LOOKS: Partial<Record<WorldId, [back: string, draw: (s: Across, v: View) => SceneLayer[]]>> = {
+  ink: [INK_BACK, inkScene],
+  cartoon: [CARTOON_BACK, cartoonScene],
+};
+
 export function sceneOf(g: Game, v: View): Scene {
-  return { w: v.w, h: v.h, back: INK_BACK, layers: inkScene(g as Across, v) };
+  if (isClimb(g)) return { w: v.w, h: v.h, back: CLIMB_BACK, layers: climbScene(g, v) };
+  const [back, draw] = ACROSS_LOOKS[g.id]!;
+  return { w: v.w, h: v.h, back, layers: draw(g as Across, v) };
 }

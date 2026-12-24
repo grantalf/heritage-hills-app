@@ -60,14 +60,14 @@ const reel = (() => {
   }
 
   /** The Gramoghoul: a wind-up record player with a ghoul for a horn. */
-  function gramo(x, { t = 0, blow = 0, suck = 0, dizzy = 0, spin = 0, puffed = 0, crank = 0 }) {
+  function gramo(x, { rec: [rc, rr] = [-34, 124], t = 0, blow = 0, suck = 0, dizzy = 0, spin = 0, puffed = 0, crank = 0 }) {
     const b = hop(t, 14), sq = Math.cos((t / BEAT) * Math.PI * 2) * 0.03; x.save(); x.scale(1 + sq + puffed * 0.22, 1 - sq + puffed * 0.18);
     for (const q of [-118, -46, 40, 112]) shoe(x, q, -hop(t, 12, q > 0 ? 0 : BEAT / 2) * 0.6, 0, 0.85); x.translate(0, -b);
     const arm = 168 + Math.cos(crank) * 30, army = -120 + Math.sin(crank) * 34; line(x, [[138, -120], [arm, army]], 11, INK, 0); hose(x, [[136, -168], [196, -190], [214, -140], [arm + 6, army]], 16); glove(x, arm + 8, army + 6, 2.4, 0.95, 'fist');
     shape(x, [[-150, -40], [-158, -112], [-148, -184], [0, -190], [146, -184], [156, -112], [148, -40], [0, -34]], G[4], 8, 4); shape(x, [[-122, -58], [-126, -112], [-118, -164], [0, -168], [116, -164], [124, -112], [118, -58], [0, -54]], G[3], 5, 4);
     for (const s of [-1, 1]) line(x, [[s * 20, -84], [s * 62, -70], [s * 96, -100], [s * 74, -138], [s * 48, -116], [s * 66, -104]], 5); ell(x, 0, -112, 12, 12, 0, G[1], 5); shape(x, [[-44, -78], [44, -78], [44, -52], [-44, -52]], G[2], 5, 0); ell(x, 0, -65, 5, 5, 0, INK, 0);
     hose(x, [[-140, -150], [-196, -180 - b], [-214 + sway(t, 10), -236]], 16); glove(x, -214 + sway(t, 10), -240, -1.7 + sway(t, 0.3), 0.95, 'open');
-    ell(x, -34, -200, 124, 30, 0, INK, 6); for (const r of [0.86, 0.68, 0.5]) { x.beginPath(); x.ellipse(-34, -202, 124 * r, 30 * r, 0, 0, 7); x.lineWidth = 2; x.strokeStyle = G[4]; x.stroke(); } for (const k of [0, Math.PI]) { x.beginPath(); x.moveTo(-34, -202); x.ellipse(-34, -202, 116, 27, 0, spin + k, spin + k + 0.42); x.closePath(); x.fillStyle = 'rgba(200,191,169,.55)'; x.fill(); } ell(x, -34, -203, 34, 9, 0, G[1], 4);
+    ell(x, rc, -200, rr, 30, 0, INK, 6); for (const r of [0.86, 0.68, 0.5]) { x.beginPath(); x.ellipse(rc, -202, rr * r, 30 * r, 0, 0, 7); x.lineWidth = 2; x.strokeStyle = G[4]; x.stroke(); } for (const k of [0, Math.PI]) { x.beginPath(); x.moveTo(rc, -202); x.ellipse(rc, -202, rr - 8, 27, 0, spin + k, spin + k + 0.42); x.closePath(); x.fillStyle = 'rgba(200,191,169,.55)'; x.fill(); } ell(x, rc, -203, 34, 9, 0, G[1], 4);
     /* horn */
     const wx = Math.cos(t * 9) * 34 * dizzy, wy = Math.sin(t * 9) * 20 * dizzy, k = 1 + blow * 0.5 - suck * 0.28 + puffed * 0.25, hx = 20 - blow * 84 + suck * 34 + wx + dizzy * 62, hy = -404 + wy + suck * 16;
     shape(x, [[104, -186], [112, -250], [96, -330], [hx + 66, hy + 58], [hx + 34, hy - 50], [hx + 104, hy - 10], [148, -340], [160, -250], [146, -186]], G[2], 7, 7); line(x, [[128, -190], [134, -262], [120, -340], [hx + 82, hy + 8]], 5, G[0]);
