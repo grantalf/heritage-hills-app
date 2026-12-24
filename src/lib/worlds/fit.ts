@@ -10,7 +10,7 @@ const LEAST_W = 190;
 const MOST_W = 240;
 
 /** The two board levels are always 200 wide. They need this much height, and show more sky or more shop when there is room. */
-export const BOARD = { w: 200, least: 328, most: 392 };
+export const BOARD = { w: 200, least: { quilt: 320, pinata: 328 }, most: 392 };
 
 /** `u` is points per game unit. `w` and `h` are how many units can be seen. */
 export type Fit = { u: number; w: number; h: number };
@@ -18,8 +18,8 @@ export type Fit = { u: number; w: number; h: number };
 /** `dots` is how many screen dots make one point (PixelRatio). */
 export function fitStage(id: WorldId, width: number, height: number, dots: number, watch: boolean): Fit {
   if (isBoardId(id)) {
-    const s = Math.max(1, Math.floor(Math.min(width / BOARD.w, height / BOARD.least) * dots * 4) / 4);
-    return { u: s / dots, w: BOARD.w, h: Math.max(BOARD.least, Math.min(BOARD.most, Math.floor((height * dots) / s))) };
+    const s = Math.max(1, Math.floor(Math.min(width / BOARD.w, height / BOARD.least[id]) * dots * 4) / 4);
+    return { u: s / dots, w: BOARD.w, h: Math.max(BOARD.least[id], Math.min(BOARD.most, Math.floor((height * dots) / s))) };
   }
   const up = id === 'climb';
   const h = up ? CLIMB_H : VIEW_H;

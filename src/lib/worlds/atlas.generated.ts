@@ -200,7 +200,7 @@ export const ATLAS: Record<string, Record<string, SheetMeta>> = {
     coin: { w: 15, h: 16, ax: 7.5, ay: 13, pad: 0.4, cols: 6, rows: 5, anims: { c0: [0, 6], c1: [6, 6], c2: [12, 6], c3: [18, 6], c4: [24, 6] } },
     star: { w: 18, h: 18, ax: 9, ay: 15, pad: 0.4, cols: 2, rows: 3, anims: { spin: [0, 6] } },
     heart: { w: 16, h: 16, ax: 8, ay: 13, pad: 0.4, cols: 1, rows: 1, anims: { all: [0, 1] } },
-    cage: { w: 32, h: 42, ax: 16, ay: 35, pad: 0.4444, cols: 2, rows: 1, anims: { shut: [0, 1], open: [1, 1] } },
+    cage: { w: 36, h: 46.8889, ax: 16, ay: 35, pad: 0.4444, cols: 2, rows: 1, anims: { shut: [0, 1], open: [1, 1] } },
     zipper: { w: 20, h: 34, ax: 10, ay: 17, pad: 0.4, cols: 4, rows: 2, anims: { hang: [0, 6], run: [6, 2] } },
     teeth: { w: 14, h: 12, ax: 7, ay: 0, pad: 0.4, cols: 1, rows: 1, anims: { all: [0, 1] } },
     lasso: { w: 42, h: 40, ax: 21, ay: 33, pad: 0.4773, cols: 3, rows: 3, anims: { k1: [0, 3], k2: [3, 3], k3: [6, 3] } },

@@ -1,6 +1,7 @@
 /**
- * The seven drawn rescue levels: release switches, words, map places, rules,
- * recordings, pictures, buttons, saved stamps and tunes.
+ * The nine drawn rescue levels: release switches, words, map places, rules,
+ * recordings, pictures, buttons, saved stamps and tunes. The rules of the two
+ * board levels have a file of their own (boards.test.ts).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -19,7 +20,7 @@ import { ATLAS } from '../src/lib/worlds/atlas.generated';
 import { FINDS, WORLDS, worldInfo } from '../src/lib/worlds/catalog';
 import { climbRobot, createClimb, stepClimb } from '../src/lib/worlds/climb';
 import { addPlat, FLOOR } from '../src/lib/worlds/core';
-import { fitStage, sheetsFor } from '../src/lib/worlds/fit';
+import { BOARD, fitStage, sheetsFor } from '../src/lib/worlds/fit';
 import { sceneOf } from '../src/lib/worlds/looks';
 import { shake } from '../src/lib/worlds/looks/across-look';
 import { hitsOf, renderSong, SONGS, songLength, stepsIn } from '../src/lib/worlds/music';
@@ -28,10 +29,10 @@ import { bestFinds, isRescued, recordRescue, worldCritters } from '../src/lib/wo
 import { isOut, RELEASE, visibleWorlds, worldStatus, type Switch } from '../src/lib/worlds/release';
 import { robot } from '../src/lib/worlds/robot';
 import { isBox, Pen, type Scene } from '../src/lib/worlds/scene';
-import { isClimb, newGame, packKeys, REPLAY, stepGame, unpackKeys, WorldSession, type Game } from '../src/lib/worlds/session';
+import { isClimb, newRun, packKeys, REPLAY, stepGame, unpackKeys, WorldSession, type Game } from '../src/lib/worlds/session';
 import { REPLAYS } from '../src/lib/worlds/replays.generated';
 import { BEAT } from '../src/lib/worlds/tricks';
-import { NO_KEYS, STEP, WORLD_IDS, type Happening, type WorldId } from '../src/lib/worlds/types';
+import { isBoardId, NO_KEYS, RUN_IDS, STEP, WORLD_IDS, type Happening, type WorldId } from '../src/lib/worlds/types';
 import { contrast } from './contrast.test';
 
 // A picture that does not exist is an error here. In the app it is only left out.
@@ -78,14 +79,14 @@ test('the map and the More tab follow the switches', () => {
 // ---------- words and places ----------
 
 test('every level has a name, a story, a trick, a monster and a tip in both languages', () => {
-  assert.equal(WORLDS.length, 7);
+  assert.equal(WORLDS.length, 9);
   for (const w of WORLDS)
     for (const k of ['title', 'look', 'story', 'trick', 'monster', 'tip'] as const) {
       assert.ok(w[k].en.length > 1 && w[k].es.length > 1, `${w.id} ${k}`);
       if (k !== 'look') assert.notEqual(w[k].en, w[k].es, `${w.id} ${k}`);
       assert.ok(!/[—–]/.test(w[k].en + w[k].es), `${w.id} ${k}: no long dashes`);
     }
-  assert.equal(new Set(WORLDS.map((w) => w.title.en)).size, 7);
+  assert.equal(new Set(WORLDS.map((w) => w.title.en)).size, 9);
 });
 
 test('every level frees wild animals from the field guide', () => {
@@ -104,10 +105,12 @@ test('each level sits at one place on the map, and never at the school, a home o
   for (const id of ['school', 'garden'] as const) assert.ok(!placeById(id)!.activities.some((a) => a.kind === 'world' || a.kind === 'rescue'), id);
 });
 
-const KINDS: Happening[] = ['jump', 'highjump', 'land', 'spring', 'bonk', 'hurt', 'back', 'help', 'pick', 'save', 'crack', 'swing', 'paint', 'pull', 'hop', 'nope', 'gap', 'tab', 'warn', 'shot', 'gust', 'zap', 'updraft', 'wake', 'aim', 'slam', 'stuck', 'charge', 'crash', 'roar', 'tired', 'bosshit', 'bosspoof', 'lamp', 'win', 'thanks'];
+const KINDS: Happening[] = ['jump', 'highjump', 'land', 'spring', 'bonk', 'hurt', 'back', 'help', 'pick', 'save', 'crack', 'swing', 'paint', 'pull', 'hop', 'nope', 'gap', 'tab', 'warn', 'shot', 'gust', 'zap', 'updraft', 'wake', 'aim', 'slam', 'stuck', 'charge', 'crash', 'roar', 'tired', 'bosshit', 'bosspoof', 'lamp', 'win', 'thanks',
+  'sew', 'double', 'flick', 'hit', 'undone', 'button', 'gift', 'loose', 'zip', 'hoot', 'boo', 'shake', 'card', 'part', 'bunch', 'lasso', 'untie', 'yank', 'nap',
+  'toss', 'knock', 'stick', 'pop', 'drop', 'candy', 'free', 'crank', 'relight', 'dry', 'soak', 'egg', 'golden', 'swap', 'board', 'cleared', 'splat', 'low'];
 test('everything that can be said is written in both languages, with no blanks left', () => {
   for (const id of WORLD_IDS) {
-    const lines = [startNews(id), ...KINDS.flatMap((kind) => [-1, 0, 1, 2].map((n) => newsFor(id, { kind, x: 0, y: 0, n }, { hero: { hearts: 2 } } as Game)))];
+    const lines = [startNews(id), ...KINDS.flatMap((kind) => [-1, 0, 1, 2, 3, 4, 5].map((n) => newsFor(id, { kind, x: 0, y: 0, n }, { hero: { hearts: 2 } } as Game)))];
     for (const line of lines) {
       if (!line) continue;
       for (const lang of ['en', 'es'] as const) {
@@ -137,12 +140,12 @@ test('words on the level bars are easy to read', () => {
 // ---------- the rules ----------
 
 /** Plays the recording and hands every step to `look`. */
-function replay(id: WorldId, look?: (g: Game) => void, max = 60 * 100): WorldSession {
+function replay(id: WorldId, look?: (g: Game, w: WorldSession) => void, max = 60 * 420): WorldSession {
   const w = new WorldSession();
   w.start(id, { viewW: REPLAY.viewW, gentle: true, seed: 1, watch: true });
   for (let i = 0; i < max && w.game!.phase !== 'won' && !w.lost; i++) {
     w.advance(STEP + 1e-9, REPLAY.viewW);
-    look?.(w.game!);
+    look?.(w.game!, w);
   }
   return w;
 }
@@ -171,8 +174,8 @@ test('button presses survive being packed as text', () => {
 });
 
 test('a robot that dithers like a person still finishes every level on Gentle', () => {
-  for (const id of WORLD_IDS) {
-    const g = newGame(id, { viewW: 200, gentle: true, seed: 5 });
+  for (const id of RUN_IDS) {
+    const g = newRun(id, { viewW: 200, gentle: true, seed: 5 });
     const across = robot(0.6, 11);
     const up = climbRobot();
     for (let i = 0; i < 60 * 240 && g.phase !== 'rescue'; i++) {
@@ -184,10 +187,10 @@ test('a robot that dithers like a person still finishes every level on Gentle', 
 });
 
 test('nobody can lose: a player who does nothing, or runs into everything, only goes back a little', () => {
-  for (const id of WORLD_IDS)
+  for (const id of RUN_IDS)
     for (const gentle of [true, false])
       for (const x of [0, 1]) {
-        const g = newGame(id, { viewW: 200, gentle, seed: 3 });
+        const g = newRun(id, { viewW: 200, gentle, seed: 3 });
         for (let i = 0; i < 60 * 45; i++) {
           stepGame(g, { x, jump: false, act: false });
           g.events = [];
@@ -198,7 +201,7 @@ test('nobody can lose: a player who does nothing, or runs into everything, only 
 });
 
 test('falling twice in the same gap on Gentle makes a bridge, and every level draws it', () => {
-  for (const id of WORLD_IDS) {
+  for (const id of RUN_IDS) {
     if (id === 'climb') continue;
     const s = createAcross(ACROSS[id], { viewW: 195, gentle: true, seed: 1 });
     // Running without ever jumping falls into the first gap again and again.
@@ -228,10 +231,10 @@ test('every picture a level asks for exists, on every width, with and without Re
     let n = 0;
     const names = new Set(sheetsFor(id, false));
     const spanish = new Set(sheetsFor(id, true));
-    replay(id, (g) => {
+    replay(id, (g, session) => {
       if (n++ % 13) return;
-      for (const [w, calm, isEs] of id === 'climb' ? ([[176, false, false], [176, true, true]] as const) : ([[190, false, false], [240, true, true]] as const)) {
-        const scene = sceneOf(g, { ...view, h: id === 'climb' ? 264 : 200, w, calm, es: isEs });
+      for (const [w, calm, isEs] of id === 'climb' ? ([[176, false, false], [176, true, true]] as const) : isBoardId(id) ? ([[200, false, false], [200, true, true]] as const) : ([[190, false, false], [240, true, true]] as const)) {
+        const scene = sceneOf(g, { ...view, h: id === 'climb' ? 264 : isBoardId(id) ? (calm ? BOARD.most : BOARD.least[id]) : 200, w, calm, es: isEs, hand: isBoardId(id) ? session.hand : undefined });
         const keys = new Set<string>();
         for (const l of scene.layers) {
           assert.ok(Number.isFinite(l.x) && Number.isFinite(l.y), `${id} layer ${l.k}`);
@@ -265,11 +268,11 @@ test('with Reduce Motion nothing shakes and the far hills stay still', () => {
   for (const id of ['ink', 'cartoon', 'poster', 'paper', 'anime', 'finale'] as const) {
     const far = new Map<string, number>();
     replay(id, (g) => {
-      if (isClimb(g)) return;
+      if (!('lv' in g)) return;
       assert.deepEqual(shake(g, { w: 195, h: 200, calm: true, es: false }), [0, 0]);
     }, 60 * 30);
     // Same moment, two places: only layers that move together with the ground may change.
-    const g = newGame(id, REPLAY);
+    const g = newRun(id, REPLAY);
     if (isClimb(g)) continue;
     const at = (cam: number) => sceneOf({ ...g, cam }, { w: 195, h: 200, calm: true, es: false }).layers;
     for (const l of at(0)) far.set(l.k, l.x);
@@ -288,6 +291,7 @@ test('the picture fits the screen, and tiles always meet on a whole dot', () => 
         assert.ok(f.w * f.u <= w + 0.01 || f.u * dots === 1, `${id} ${w}x${h}@${dots} is ${f.w * f.u} wide`);
         assert.ok(f.h * f.u <= h + 0.01 || f.u * dots === 1, `${id} ${w}x${h}@${dots} is ${f.h * f.u} tall`);
         assert.ok(id === 'climb' || (f.w >= 190 && f.w <= 240), `${id} shows ${f.w}`);
+        if (isBoardId(id)) assert.ok(f.w === BOARD.w && f.h >= BOARD.least[id] && f.h <= BOARD.most, `${id} shows ${f.w} by ${f.h}`);
         assert.ok(Number.isInteger(Math.round(f.u * dots * 4 * 1e6) / 1e6), `${id} ${f.u * dots}`);
       }
   assert.equal(fitStage('ink', 390, 500, 3, true).w, REPLAY.viewW);

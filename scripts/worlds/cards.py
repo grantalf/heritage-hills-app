@@ -12,7 +12,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'bench'))
 from bench import ROOT, bench, shoot  # noqa: E402
 
-# Level: seconds from the start, how far to slide the view left, dots per unit, and for the climb the part of the picture to keep.
+# Level: seconds from the start, how far to slide the view left, dots per unit, and for the tall levels the part of the picture to keep.
 MOMENTS = {
     'ink': (18.0, 0.3, 2.7, None),
     'cartoon': (22.0, 0.4, 2.7, None),
@@ -21,6 +21,8 @@ MOMENTS = {
     'poster-es': (30.0, 0.12, 2.7, None),
     'paper': (26.0, 0.45, 2.7, None),
     'anime': (20.0, 0.45, 2.7, None),
+    'quilt': (241.0, 0, 4.8, (6, 118.5)),
+    'pinata': (40.5, 0, 4.8, (50, 162.5)),
     'finale': (10.2, 0.4, 3, None),
 }
 out = ROOT / 'assets/worlds/cards'
@@ -55,5 +57,5 @@ with bench() as page:
         t, slide, scale, keep = MOMENTS[level]
         _, png = shoot(page, level.split('-')[0], [t], scale=scale, cols=1, slide=slide, wide=356, es=level.endswith('-es'))
         im = Image.open(io.BytesIO(png))
-        if keep: im = im.crop((0, keep[0] * scale, im.width, keep[1] * scale))
+        if keep: im = im.crop((0, round(keep[0] * scale), im.width, round(keep[1] * scale)))
         save(im, level, level in ('climb', 'finale'))

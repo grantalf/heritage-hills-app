@@ -6,7 +6,7 @@
  */
 import { clamp01, ease, lerp, Pen, spring, type SceneLayer, type View } from '../scene';
 import { CARD_Y, cardMiddle, newHand } from '../session';
-import { canPay, HAT_AT, HELP, HELPERS, isReady, mostHp, PARTS, patchAt, QUILT_FX, ROWS, SCARF_AT, SNARL_LIFE, STRIPS, TANGLES, touches, canDouble, type HelperId, type Patch, type QuiltState, type Tangle } from '../quilt';
+import { canPay, HAT_AT, HELP, HELPERS, isReady, mostHp, PARTS, patchAt, QUILT_FX, ROWS, SCARF_AT, SNARL_LIFE, STRIPS, TANGLES, canDouble, type HelperId, type Patch, type QuiltState, type Tangle } from '../quilt';
 
 export const QUILT_BACK = '#171d45';
 /** One square of the quilt, in game units, and where the first one starts. */
@@ -20,7 +20,6 @@ export const TRAY_H = 52;
 const FPS = 12;
 /** Critters are drawn a little smaller than they were made, so one fits on a square. */
 const SIZE = 0.92;
-const KINDS = ['tangle', 'slip', 'bundle', 'snag'] as const;
 /** How big each critter is on its card. */
 const ON_CARD: Record<HelperId, number> = { cotton: 0.55, buzz: 0.5, turtle: 0.6, possum: 0.46, ollie: 0.58, dilly: 0.55 };
 /** The pocket where buttons go. */

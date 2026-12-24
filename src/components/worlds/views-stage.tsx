@@ -81,7 +81,7 @@ export function ViewsStage({ session, still, sheets, fit, calm, es, label }: Sta
   useSyncExternalStore(session.subscribe, session.getFrame, session.getFrame);
   const g = still ?? session.game;
   const dots = PixelRatio.get();
-  const scene = g ? sceneOf(g, { w: fit.w, h: fit.h, calm, es }) : null;
+  const scene = g ? sceneOf(g, { w: fit.w, h: fit.h, calm, es, hand: still ? undefined : session.hand }) : null;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} pointerEvents="none" style={[styles.stage, { width: fit.w * fit.u, height: fit.h * fit.u, backgroundColor: scene?.back }]}>
       {scene && g ? scene.layers.map((l) => <Layer key={l.k} layer={l} atlas={ATLAS[g.id]} sheets={sheets} u={fit.u} dots={dots} />) : null}

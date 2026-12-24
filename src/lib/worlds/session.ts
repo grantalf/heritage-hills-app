@@ -145,6 +145,8 @@ export class WorldSession {
   private turning = 0;
   /** Seconds of slow motion left, for the best moments. */
   private slow = 0;
+  /** How long a toss has waited for the piñatas to settle. */
+  private waited = 0;
   private frame = 0;
   private owed = 0;
   private late = 0;
@@ -205,8 +207,19 @@ export class WorldSession {
   send(move: BoardMove) {
     if (this.moves) return;
     this.queue.push(move);
-    this.hand.idle = 0;
-    this.hand.tip = null;
+    this.waited = 0;
+    Object.assign(this.hand, { idle: 0, tip: null, ...(move.do === 'toss' ? { aiming: false } : null) });
+  }
+  /** Something the picture shows that did not come from the rules: a card that is still resting, or what a toss would do. */
+  say(line: News | null, event?: WorldEvent) {
+    if (event) this.events.push(event);
+    if (line) this.line = line;
+    this.changed();
+  }
+  /** Points the spoon at the best toss there is. For the hint button of screen readers. */
+  aimWell() {
+    const g = this.game;
+    if (g && isPinata(g) && canToss(g)) this.point({ lean: bestToss(g).lean, aiming: true });
   }
   /** The finger moved. */
   point(hand: Partial<Hand>) {
@@ -262,6 +275,8 @@ export class WorldSession {
       if (g.gentle && h.tip === null && h.idle > TIP_AFTER && canToss(g)) h.tip = bestToss(g).lean;
     }
     h.idle += STEP;
+    // Somebody quick lets go before the last toss has settled. That toss waits a moment; it is not lost.
+    if (isPinata(g) && this.queue.length && !canToss(g) && (this.waited += STEP) < 1.4) return stepBoard(g, []);
     stepBoard(g, this.queue.splice(0));
   }
   /** "Watch it play": the hand does what a player's would, a moment before each move. */

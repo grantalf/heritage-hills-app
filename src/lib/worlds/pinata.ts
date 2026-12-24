@@ -109,7 +109,7 @@ export const BOARDS: { rows: string[]; hand: [number, number] }[] = [
   // A heart that hangs by its two round tops.
   { hand: [2, 1], rows: ['.00...22.', '100..225', '115525511', '.1c22c5.', '.5510122.', '..0B10..', '...00....'] },
   // A rain cloud.
-  { hand: [4, 1], rows: ['441155144', '4c1441c4', '15e323e51', '53w22w35', '3w4c4w3', '.2w44w2.', '..1F41...'] },
+  { hand: [4, 1], rows: ['441155144', '4c1441c4', '15e323e51', '53w22w35', '.3w4c4w3.', '.2w44w2.', '..1F41...'] },
   { hand: [2, 5], rows: ['226656622', '25w66w52', '35566c653', '3w1bb1w3', '.311b113.', '...1C...'] },
   { hand: [0, 4], rows: ['330414033', '3w0440w3', '604c1c406', '60wbbw06', '.62ebe26.', '..2wA2..'] },
   { hand: [6, 3], rows: ['115262511', '1w5225w1', '24c5e5c42', '24w66w42', '.3wbbbw3.', '.36bb63.', '..3eDe3..'] },
@@ -231,7 +231,8 @@ function kin(s: PinataState, r0: number, c0: number, k: number): [number, number
 }
 
 /* ---------- what the player does ---------- */
-export const canToss = (s: PinataState): boolean => !s.fly && s.busy <= 0 && s.clock >= 0 && (s.phase === 'play' || s.phase === 'boss') && s.boss.down < 0;
+/** Not while something flies or settles, and not once a board is done and everything comes down. */
+export const canToss = (s: PinataState): boolean => !s.fly && s.busy <= 0 && s.clock >= 0 && ((s.phase === 'play' && s.cages > 0) || s.phase === 'boss') && s.boss.down < 0;
 export function movePinata(s: PinataState, m: PinataMove): void {
   if (!canToss(s)) return;
   if (m.do === 'swap') {
@@ -327,6 +328,7 @@ export function stepPinata(s: PinataState, moves: readonly PinataMove[] = []): v
     if (was < 0 && p.t >= 0) {
       say(s, p.k === CAGE ? 'free' : p.k === EGG || p.k === GOLD ? 'egg' : 'pop', p.x, p.y, p.n);
       if (p.star) star(s, p.x, p.y);
+      if (p.k === CAGE) s.birds.push({ id: p.id, x: p.x, y: p.y, t: 0, to: s.birds.length });
     }
   }
   s.pops = s.pops.filter((p) => p.t < POP_LAST);
@@ -383,10 +385,10 @@ function land(s: PinataState, f: Flying): void {
     s.lights -= 1;
     s.busy = 0.12;
     say(s, 'stick', x, y, out.length);
-    return after(s);
+    return after(s, made.id);
   }
   burst(s, out, x, y);
-  after(s);
+  after(s, made.id);
 }
 /** Everything within `n` steps. */
 function ringOf(s: PinataState, r0: number, c0: number, n: number): [number, number][] {
@@ -532,11 +534,10 @@ function tumble(s: PinataState): void {
     f.y = 999;
   }
   s.falls_ = s.falls_.filter((f) => f.y < 900);
-  for (const p of s.pops) if (p.k === CAGE && p.t >= 0 && p.t < STEP * 1.01) s.birds.push({ id: p.id, x: p.x, y: p.y, t: 0, to: s.birds.length });
 }
 
 /** After every toss: is the board done, are the lights out, does anything hang too low? */
-function after(s: PinataState): void {
+function after(s: PinataState, made: number): void {
   if (s.phase === 'play' && s.cages === 0) {
     // The last bird is out, so the whole party comes down.
     letGo(s, 100, 0.55, true);
@@ -544,7 +545,7 @@ function after(s: PinataState): void {
     return say(s, 'cleared', 100, 100, s.board + 1);
   }
   if (s.boss.down >= 0) return;
-  if (s.phase === 'boss' && s.tossed % (s.gentle ? 5 : 3) === 0) splash(s);
+  if (s.phase === 'boss' && s.tossed % (s.gentle ? 5 : 3) === 0) splash(s, made);
   if (s.lights <= 0) {
     s.low += 1;
     s.lights = s.lightsMax;
@@ -577,10 +578,10 @@ function squash(s: PinataState): void {
 }
 
 /* ---------- the Wet Blanket ---------- */
-/** He shakes himself like a dog, and somebody gets wet. */
-function splash(s: PinataState): void {
+/** He shakes himself like a dog, and somebody gets wet. Never the one you just tossed. */
+function splash(s: PinataState, made: number): void {
   const dry: [number, number][] = [];
-  s.grid.forEach((row, r) => row.forEach((q, c) => q && q.k < KINDS && r > 0 && dry.push([r, c])));
+  s.grid.forEach((row, r) => row.forEach((q, c) => q && q.k < KINDS && r > 0 && q.id !== made && dry.push([r, c])));
   const n = s.gentle ? 1 : 2;
   for (let i = 0; i < n && dry.length > 8; i++) {
     const [r, c] = dry.splice(Math.floor(roll(s) * dry.length), 1)[0];

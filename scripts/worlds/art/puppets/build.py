@@ -128,6 +128,13 @@ def sizes(exe):
     return {n: tuple(map(float, r)) for n, *r in (l.split() for l in subprocess.run([str(exe), 'list'], capture_output=True, text=True, check=True).stdout.splitlines())}
 
 
+def soft_edges(im, margin):
+    """A shadow that runs off the paper fades out before the edge, so nobody sees where the picture ends. The puppet itself is left alone."""
+    a = np.asarray(im).astype(np.float32); h, w = a.shape[:2]; k = lambda n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / margin, 0, 1); f = np.outer(k(h), k(w)); f = f * f * (3 - 2 * f)
+    # Shadows are drawn in black, and nothing else is. Where a hair lies over the shadow the two are mixed, so the fade is mixed too.
+    lit = np.clip(a[..., :3].max(axis=2) / 40, 0, 1); a[..., 3] *= 1 - (1 - f) * (1 - lit); return Image.fromarray(a.round().astype(np.uint8), 'RGBA')
+
+
 def shaded(im, ppu, dx, dy, dark, soft=1.5, room=(4, 5)):
     """Adds a shadow behind a picture, on a slightly bigger sheet of paper. The feet stay where they were."""
     a = np.asarray(im); h, w = a.shape[:2]; W, H = w + round(room[0] * ppu), h + round(room[1] * ppu); al = np.zeros((H, W), np.float32); al[:h, :w] = a[..., 3] / 255; s = cv2.GaussianBlur(cv2.warpAffine(al, np.float32([[1, 0, dx * ppu], [0, 1, dy * ppu]]), (W, H)), (0, 0), soft * ppu) * dark; top = np.zeros((H, W, 3), np.float32); top[:h, :w] = a[..., :3]
@@ -160,6 +167,7 @@ def main():
             if name in puppets:
                 ppu, rays, sets = puppets[name]; w, h, ax, ay, own = size[CALLED.get(name, name)]; jobs = [o for fr in sets.values() for o in fr]
                 with ThreadPoolExecutor(2) as pool: frames = list(pool.map(lambda q: shot(level, exe, name, rays, ppu / own, q[1], 1 + q[0] % 3), enumerate(jobs)))
+                if level == 'quilt': frames = [soft_edges(f, round(6 * ppu)) for f in frames]
                 if name in SHADOW: frames = [shaded(f, ppu, *SHADOW[name]) for f in frames]; w, h = frames[0].width / ppu, frames[0].height / ppu
                 im, meta = pack(frames, w, h, ax, ay, {k: len(v) for k, v in sets.items()})
             else:

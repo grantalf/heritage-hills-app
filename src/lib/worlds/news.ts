@@ -9,7 +9,7 @@ import { CAGE } from './pinata';
 import type { Game } from './session';
 import type { Happening, WorldEvent, WorldId } from './types';
 
-export type News = { key: StringKey; vars?: Record<string, number> };
+export type News = { key: StringKey; vars?: Record<string, string | number> };
 
 /** Lines that belong to one level. */
 const OWN: Record<WorldId, Partial<Record<Happening, StringKey>>> = {
@@ -32,7 +32,9 @@ export function newsFor(id: WorldId, e: WorldEvent, g: Game): News | null {
   if (id === 'anime' && e.kind === 'warn') return { key: e.n ? (e.n > 0 ? 'world.anime.windRight' : 'world.anime.windLeft') : 'world.anime.warn' };
   if (id === 'quilt') {
     // `n` says who: Cotton, Buzz, Thimble, Petunia, Ollie, Dilly.
-    if (e.kind === 'card') return { key: CARDS[e.n ?? 0] ?? CARDS[0] };
+    // The first card comes with the first instruction, so Cotton is introduced once she is on the quilt.
+    if (e.kind === 'card') return e.n ? { key: CARDS[e.n] ?? CARDS[0] } : null;
+    if (e.kind === 'sew') return 'patches' in g && g.patches.length === 1 && !g.undone ? { key: CARDS[0] } : null;
     if (e.kind === 'gift') return { key: e.n === 2 ? 'world.quilt.giftTurtle' : e.n === 4 ? 'world.quilt.giftOllie' : 'world.quilt.giftBuzz' };
     if (e.kind === 'nope') return { key: e.n === 2 ? 'world.quilt.taken' : e.n ? 'world.quilt.resting' : 'world.quilt.poor' };
     if (e.kind === 'part') return { key: 'world.quilt.part', vars: { n: e.n ?? 2 } };
@@ -40,7 +42,7 @@ export function newsFor(id: WorldId, e: WorldEvent, g: Game): News | null {
     if (e.kind === 'back') return { key: 'world.quilt.back' };
   }
   if (id === 'pinata') {
-    if (e.kind === 'stick') return e.n === 2 ? { key: 'world.pinata.two' } : null;
+    if (e.kind === 'stick') return e.n === 2 ? { key: 'world.pinata.two' } : 'tossed' in g && g.board === 0 ? { key: 'world.pinata.goal' } : null;
     if (e.kind === 'drop') return (e.n ?? 0) > 3 ? { key: 'world.pinata.drop', vars: { n: e.n! } } : null;
     if (e.kind === 'bosshit') return e.n ? { key: 'world.pinata.bosshit', vars: { count: e.n } } : null;
     if (e.kind === 'hurt') return { key: 'world.pinata.hurt', vars: { count: g.hero.hearts } };
