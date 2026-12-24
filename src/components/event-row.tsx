@@ -8,6 +8,7 @@ import { clock, dayParts } from '@/lib/dates';
 import { useT } from '@/lib/i18n';
 import { radius, space } from '@/lib/theme';
 
+/** Like RowLink, it has no spoken name of its own, so everything on it is read, tags too. */
 export function EventRow({ event }: { event: CommunityEvent }) {
   const { c, round } = useUI();
   const { t, tl, language } = useT();
@@ -16,7 +17,6 @@ export function EventRow({ event }: { event: CommunityEvent }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[event.canceledAt ? t('events.canceled') : '', `${parts.month} ${parts.day} ${parts.weekday}`, tl(event.title), `${time} · ${tl(event.place)}`, t(`events.category.${event.category}`), event.onlineLink && !event.canceledAt ? t('events.online') : '', event.changedAt && !event.canceledAt ? t('events.changed') : '', event.sample ? t('common.sample') : ''].filter(Boolean).join('. ')}
       onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })}
       style={({ pressed }) => ({
         flexDirection: 'row',
