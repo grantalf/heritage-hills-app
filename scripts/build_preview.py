@@ -4,11 +4,14 @@ everything the app needs, and beside it the pictures of the nine drawn levels, w
 are too large to travel inside.
 Usage:
   EXPO_NO_BUNDLE_SPLITTING=1 npx expo export --platform web --output-dir /tmp/hh-web
-  python3 scripts/build_preview.py /tmp/hh-web /tmp/hh-preview/index.html [start page] [title]
+  python3 scripts/build_preview.py /tmp/hh-web /tmp/hh-preview/index.html [start page] [title] [--last FOLDER]
 The start page defaults to Home ("/"). Example: /brawler opens Critter Rescue.
 Publish or serve the whole folder. It works at any address, also inside another folder.
+--last is the folder of the preview that is online now. When none of its pictures changed, the new
+ones go beside them, and the script lists the few files that have to go up.
 """
 import base64
+import filecmp
 import glob
 import hashlib
 import html
@@ -17,9 +20,15 @@ import re
 import shutil
 import sys
 
-src, out = sys.argv[1], sys.argv[2]
-start = sys.argv[3] if len(sys.argv) > 3 else "/"
-title = sys.argv[4] if len(sys.argv) > 4 else "Heritage Hills app: first draft preview"
+words = sys.argv[1:]
+last = None
+if "--last" in words:
+    at = words.index("--last")
+    last = os.path.abspath(words[at + 1])
+    del words[at : at + 2]
+src, out = words[0], words[1]
+start = words[2] if len(words) > 2 else "/"
+title = words[3] if len(words) > 3 else "Heritage Hills app: first draft preview"
 if not start.startswith("/") or any(ch in start for ch in "\"'<>"):
     sys.exit("start page must be a path like /brawler")
 bundles = glob.glob(os.path.join(src, "_expo/static/js/web/*.js"))
@@ -39,12 +48,25 @@ if not fonts:
     sys.exit("no fonts found in the bundle; the preview would show the wrong lettering")
 
 folder = os.path.dirname(os.path.abspath(out))
+if folder == last:
+    sys.exit("write the new preview to another folder than the last one")
 for old in glob.glob(os.path.join(folder, "p-*")):
     shutil.rmtree(old)
 PICTURE = r'"(/assets/assets/worlds/([a-z]+)/([A-Za-z0-9-]+)\.([0-9a-f]{32})\.webp)"'
 # The pictures sit in a folder named after what is in them. While they stay the same, a new preview
 # only needs a new index.html; when one changes, the folder gets a new name and nobody sees an old copy.
 mark = "p-" + hashlib.sha256("".join(sorted(m[3] for m in re.findall(PICTURE, js))).encode()).hexdigest()[:4]
+if last:
+    [old] = glob.glob(os.path.join(last, "p-*"))
+    now = {f"{m[1]}/{m[2]}.webp": os.path.join(src, m[0].lstrip("/")) for m in re.findall(PICTURE, js)}
+    before = {f"{os.path.basename(d)}/{f}": os.path.join(d, f) for d in glob.glob(os.path.join(old, "*")) for f in os.listdir(d)}
+    if all(k in now and filecmp.cmp(now[k], v, shallow=False) for k, v in before.items()):
+        mark = os.path.basename(old)
+        print(f"every picture of the last preview is unchanged; put these {1 + len(now) - len(before)} files up:\n  index.html")
+        for k in sorted(set(now) - set(before)):
+            print(f"  {mark}/{k}")
+    else:
+        print("a picture changed, so the whole folder has to go up again, and the old one can go")
 pictures = []
 
 
