@@ -18,6 +18,11 @@ export function longDay(iso: string, language: Language): string {
   return capitalize(fmt(language, { weekday: 'long', month: 'long', day: 'numeric', timeZone: AUSTIN_ZONE }, new Date(iso)));
 }
 
+/** The same for the middle of a sentence: Spanish days are lower case. */
+export function longDayInText(iso: string, language: Language): string {
+  return fmt(language, { weekday: 'long', month: 'long', day: 'numeric', timeZone: AUSTIN_ZONE }, new Date(iso));
+}
+
 /** "Thursday", for the middle of a sentence. Spanish days are lower case. */
 export function weekday(iso: string, language: Language): string {
   return fmt(language, { weekday: 'long', timeZone: AUSTIN_ZONE }, new Date(iso));

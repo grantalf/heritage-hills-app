@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, ListChecks, UserRound, Vote } from 'lucide-react-native';
+import { CalendarDays, FileText, ListChecks, NotebookText, UserRound, Vote } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { EventRow } from '@/components/event-row';
@@ -18,7 +18,7 @@ export default function AssociationScreen() {
   const docs = useLoad((r) => r.listDocs());
   const polls = useLoad((r) => r.listPolls());
   const events = useLoad((r) => r.listEvents());
-  const nextMeeting = events?.find((e) => e.category === 'meeting');
+  const nextMeeting = events?.find((e) => e.category === 'meeting' && !e.canceledAt);
 
   return (
     <Screen title={t('association.title')} subtitle={t('association.subtitle')}>
@@ -38,7 +38,10 @@ export default function AssociationScreen() {
       </View>
 
       <SectionTitle>{t('association.decisions')}</SectionTitle>
-      <RowLink icon={ListChecks} title={t('decisions.title')} subtitle={t('decisions.subtitle')} href="/decisions" />
+      <View style={{ gap: space.sm }}>
+        <RowLink icon={ListChecks} title={t('decisions.title')} subtitle={t('decisions.subtitle')} href="/decisions" />
+        <RowLink icon={NotebookText} title={t('minutes.title')} subtitle={t('minutes.subtitle')} href="/minutes" />
+      </View>
 
       <SectionTitle>{t('association.polls')}</SectionTitle>
       {polls?.map((poll) => {

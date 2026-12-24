@@ -17,6 +17,8 @@ export function translate(language: Language, key: StringKey, vars?: Record<stri
   let text = one ?? dictionaries[language][key] ?? en[key] ?? key;
   if (vars) {
     for (const [name, value] of Object.entries(vars)) text = text.split('{' + name + '}').join(String(value));
+    // Spanish times end in "p.m.", so a sentence that ends in one would get two periods.
+    text = text.replace(/([^.])\.\.(?!\.)/g, '$1.');
   }
   return text;
 }

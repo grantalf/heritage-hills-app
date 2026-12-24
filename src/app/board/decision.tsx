@@ -71,7 +71,7 @@ function DecisionForm() {
                 </Txt>
                 <Tag tone={draft.outcome === 'approved' ? 'good' : 'neutral'} label={OUTCOME[draft.outcome][lang]} />
                 {draft.corrects ? <Tag tone="notice" label={translate(lang, 'decisions.fixes', { index: draft.corrects })} /> : null}
-                {only && only !== lang ? <Tag tone="notice" label={translate(lang, `common.onlyIn.${only}`)} /> : null}
+                {only && only !== lang ? <Tag label={translate(lang, `common.onlyIn.${only}`)} /> : null}
               </Card>
             )}
           </BothReaders>

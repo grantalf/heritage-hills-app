@@ -48,7 +48,7 @@ export default function BoardScreen() {
             tone={a.kind}
             title={tl(a.title)}
             subtitle={t('board.comesDownShort', { when: dayAndClock(a.expiresAt, language) })}
-            tags={a.onlyIn ? <Tag tone="notice" label={t(`common.onlyIn.${a.onlyIn}`)} /> : undefined}
+            tags={a.onlyIn ? <Tag label={t(`common.onlyIn.${a.onlyIn}`)} /> : undefined}
             href={{ pathname: '/board/alert', params: { id: a.id } }}
           />
         ))}
@@ -79,7 +79,7 @@ export default function BoardScreen() {
               e.canceledAt || e.onlyIn ? (
                 <>
                   {e.canceledAt ? <Tag tone="urgent" label={t('events.canceled')} /> : null}
-                  {e.onlyIn ? <Tag tone="notice" label={t(`common.onlyIn.${e.onlyIn}`)} /> : null}
+                  {e.onlyIn ? <Tag label={t(`common.onlyIn.${e.onlyIn}`)} /> : null}
                 </>
               ) : undefined
             }

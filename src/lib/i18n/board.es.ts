@@ -42,6 +42,8 @@ export const boardEs: Record<BoardKey, string> = {
   'board.waitingTitle': 'Esperando a otra persona de la mesa',
   'board.waitingNew': 'Este aviso urgente todavía no está publicado. Otra persona de la mesa tiene 72 horas para confirmarlo.',
   'board.waitingFix': 'Esto cambia un aviso que ya está publicado. El texto anterior se queda hasta que otra persona de la mesa confirme. Tiene 72 horas.',
+  'board.secondNew': 'Se publica cuando otra persona de la mesa lo confirme. Tiene 72 horas.',
+  'board.secondFix': 'El texto anterior se queda hasta que otra persona de la mesa confirme el cambio. Tiene 72 horas.',
   'board.waitingHome': 'Un aviso urgente espera a otra persona de la mesa',
   'board.waitingHomeHint': 'Léalo y confírmelo',
   'board.confirmSelf': 'Intentar confirmarlo por mi cuenta',

@@ -402,7 +402,7 @@ export const inLang = (lang?: Lang) => (lang ? { accessibilityLanguage: lang, la
 /** For readers of a language the board has not written yet (R-04). */
 export function OnlyInTag({ only }: { only?: Lang }) {
   const { t, language } = useT();
-  return only && only !== language ? <Tag tone="notice" label={t(`common.onlyIn.${only}`)} /> : null;
+  return only && only !== language ? <Tag label={t(`common.onlyIn.${only}`)} /> : null;
 }
 
 export function Notice({

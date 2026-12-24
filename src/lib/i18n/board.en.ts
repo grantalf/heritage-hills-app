@@ -41,6 +41,8 @@ export const boardEn = {
   'board.waitingTitle': 'Waiting for a second officer',
   'board.waitingNew': 'This urgent alert is not up yet. A different officer has 72 hours to confirm it.',
   'board.waitingFix': 'This changes an alert that is up now. The old words stay up until a different officer confirms. They have 72 hours.',
+  'board.secondNew': 'It goes up after a different officer confirms it. They have 72 hours.',
+  'board.secondFix': 'The old words stay up until a different officer confirms the change. They have 72 hours.',
   'board.waitingHome': 'An urgent alert is waiting for a second officer',
   'board.waitingHomeHint': 'Read it and confirm it',
   'board.confirmSelf': 'Try to confirm it myself',

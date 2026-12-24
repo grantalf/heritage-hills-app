@@ -78,7 +78,7 @@ function MinutesForm({ title, before }: { title: string; before?: Minutes }) {
               <Card>
                 <Txt variant="lead">{draft.meetingAt ? longDay(draft.meetingAt, lang) : ''}</Txt>
                 <Tag tone="notice" label={translate(lang, 'minutes.draft')} />
-                {only && only !== lang ? <Tag tone="notice" label={translate(lang, `common.onlyIn.${only}`)} /> : null}
+                {only && only !== lang ? <Tag label={translate(lang, `common.onlyIn.${only}`)} /> : null}
                 <Txt {...inLang(only ?? lang)}>{filled(draft.summary)[lang]}</Txt>
                 {filled(draft.next)[lang] ? (
                   <>

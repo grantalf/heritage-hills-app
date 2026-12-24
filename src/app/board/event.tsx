@@ -10,7 +10,7 @@ import { Btn, Card, CheckRow, Field, inLang, Notice, Screen, SectionTitle, Tag, 
 import { austinIso, austinParts, type Day } from '@/lib/austin';
 import { blank, eventProblems, filled, LIMITS, onlyIn, unfilled, type EventDraft, type Problem, type Words } from '@/lib/board';
 import type { CommunityEvent, EventCategory } from '@/lib/data/types';
-import { clock, longDay } from '@/lib/dates';
+import { clock, longDay, longDayInText } from '@/lib/dates';
 import { translate, useT, type StringKey } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
@@ -104,7 +104,7 @@ function EventForm({ title, before }: { title: string; before?: CommunityEvent }
             boxes={[
               { label: t('board.eventName'), value: form.title, onChange: (words) => change({ title: words }), most: LIMITS.eventTitle },
               { label: t('board.eventPlace'), otherHint: t('board.eventPlaceSame'), value: form.place, onChange: (words) => change({ place: words }), most: LIMITS.place },
-              { label: t('board.eventDetails'), hint: t('board.eventDetailsHint'), value: form.details, onChange: (words) => change({ details: words }), most: LIMITS.details, tall: 120 },
+              { label: t('board.eventDetails'), hint: t('board.eventDetailsHint'), value: form.details, onChange: (words) => change({ details: words }), most: LIMITS.details, tall: 150 },
             ]}
           />
 
@@ -125,12 +125,12 @@ function EventForm({ title, before }: { title: string; before?: CommunityEvent }
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   <Tag label={translate(lang, `events.category.${draft.category}`)} />
                   {draft.openToAll ? <Tag tone="good" label={translate(lang, 'events.openToAll')} /> : null}
-                  {only && only !== lang ? <Tag tone="notice" label={translate(lang, `common.onlyIn.${only}`)} /> : null}
+                  {only && only !== lang ? <Tag label={translate(lang, `common.onlyIn.${only}`)} /> : null}
                 </View>
                 <Txt variant="lead" {...inLang(only ?? lang)}>
                   {filled(draft.title)[lang]}
                 </Txt>
-                {moved ? <Txt variant="small">{translate(lang, 'events.movedBody', { day: longDay(before.startsAt, lang), time: clock(before.startsAt, lang) })}</Txt> : null}
+                {moved ? <Txt variant="small">{translate(lang, 'events.movedBody', { day: longDayInText(before.startsAt, lang), time: clock(before.startsAt, lang) })}</Txt> : null}
                 <Fact icon={Clock} text={`${longDay(draft.startsAt, lang)}\n${clock(draft.startsAt, lang)} – ${clock(draft.endsAt, lang)}`} />
                 <Fact icon={MapPin} text={filled(draft.place)[lang]} />
                 {filled(draft.details)[lang] ? <Txt {...inLang(only ?? lang)}>{filled(draft.details)[lang]}</Txt> : null}

@@ -1,11 +1,11 @@
 import type { Href } from 'expo-router';
-import { BookOpen, CalendarDays, CircleHelp, Compass, PiggyBank, Wrench, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, CalendarDays, CalendarX2, CircleHelp, Compass, PiggyBank, Wrench, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { EmptyState, Field, RowLink, Screen, Txt } from '@/components/ui';
 import { useLoad } from '@/lib/data/provider';
-import type { L } from '@/lib/data/types';
+import type { CommunityEvent, L, Lang } from '@/lib/data/types';
 import { clock, longDay } from '@/lib/dates';
 import { find, searchWords, type FindItem } from '@/lib/find';
 import { dictionaries, useT, type StringKey } from '@/lib/i18n';
@@ -16,8 +16,9 @@ type Row = FindItem & { href: Href; icon: LucideIcon };
 /** Pages of the app, with words people might use for them. */
 const PAGES: { key: StringKey; hint: StringKey; href: Href; words: string }[] = [
   { key: 'share.title', hint: 'share.subtitle', href: '/share', words: 'borrow lend tool ladder drill saw shovel book toy puzzle pedir prestado prestar herramienta escalera taladro libro juguete' },
-  { key: 'association.title', hint: 'association.subtitle', href: '/association', words: 'board president vote bylaws minutes meeting mesa directiva presidente votar actas reunion' },
-  { key: 'decisions.title', hint: 'decisions.subtitle', href: '/decisions', words: 'vote approved minutes acta aprobado' },
+  { key: 'association.title', hint: 'association.subtitle', href: '/association', words: 'board president vote bylaws meeting mesa directiva presidente votar reunion' },
+  { key: 'minutes.title', hint: 'minutes.subtitle', href: '/minutes', words: 'notes acta junta resumen notas' },
+  { key: 'decisions.title', hint: 'decisions.subtitle', href: '/decisions', words: 'vote approved aprobado votacion' },
   { key: 'resources.title', hint: 'resources.subtitle', href: '/resources', words: 'money save bill electric water solar grant dinero ahorrar recibo luz agua beca' },
   { key: 'garden.title', hint: 'garden.subtitle', href: '/garden', words: 'plot vegetables flowers huerto parcela verduras flores jardin' },
   { key: 'nature.title', hint: 'nature.subtitle', href: '/nature', words: 'creek tree plants wildlife birds arroyo arbol plantas animales aves' },
@@ -30,6 +31,7 @@ const PAGES: { key: StringKey; hint: StringKey; href: Href; words: string }[] = 
   { key: 'settings.title', hint: 'settings.subtitle', href: '/settings', words: 'spanish english bigger letters espanol ingles letra grande' },
   { key: 'alerts.title', hint: 'alerts.subtitle', href: '/alerts', words: 'news warning noticias' },
 ];
+const eventLine = (e: CommunityEvent, lang: Lang) => `${e.canceledAt ? `${dictionaries[lang]['events.canceled']}. ` : ''}${longDay(e.startsAt, lang)}, ${clock(e.startsAt, lang)}`;
 const both = (key: StringKey): L => ({ en: dictionaries.en[key], es: dictionaries.es[key] });
 
 export default function FindScreen() {
@@ -41,7 +43,7 @@ export default function FindScreen() {
     () => [
       ...PAGES.map((p) => ({ id: p.key, title: both(p.key), detail: both(p.hint), words: p.words, href: p.href, icon: Compass })),
       ...(data?.shelf ?? []).map((s) => ({ id: s.id, title: s.title, detail: both(`share.status.${s.status}`), href: { pathname: '/share/[id]', params: { id: s.id } } as Href, icon: Wrench })),
-      ...(data?.events ?? []).map((e) => ({ id: e.id, title: e.title, detail: { en: `${longDay(e.startsAt, 'en')}, ${clock(e.startsAt, 'en')}`, es: `${longDay(e.startsAt, 'es')}, ${clock(e.startsAt, 'es')}` }, words: `${e.summary.en} ${e.summary.es}`, href: { pathname: '/event/[id]', params: { id: e.id } } as Href, icon: CalendarDays })),
+      ...(data?.events ?? []).map((e) => ({ id: e.id, title: e.title, detail: { en: eventLine(e, 'en'), es: eventLine(e, 'es') }, words: `${e.summary.en} ${e.summary.es}`, href: { pathname: '/event/[id]', params: { id: e.id } } as Href, icon: e.canceledAt ? CalendarX2 : CalendarDays })),
       ...(data?.resources ?? []).map((r) => ({ id: r.id, title: r.title, detail: { en: r.provider, es: r.provider }, words: `${r.summary.en} ${r.summary.es}`, href: '/resources' as Href, icon: PiggyBank })),
       ...(data?.articles ?? []).map((a) => ({ id: a.id, title: a.title, detail: a.summary, href: { pathname: '/ecosystem/[id]', params: { id: a.id } } as Href, icon: BookOpen })),
     ],

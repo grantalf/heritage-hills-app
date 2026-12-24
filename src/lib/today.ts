@@ -17,6 +17,11 @@ export function eventToAsk<T extends { startsAt: string; canceledAt?: string }>(
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
 }
 
+/** Events someone said yes or maybe to that were canceled or moved since. */
+export function newsForGuests<T extends { id: string; canceledAt?: string; oldStartsAt?: string }>(events: readonly T[], answer: (id: string) => RsvpAnswer | undefined): T[] {
+  return events.filter((e) => (e.canceledAt || e.oldStartsAt) && ['going', 'maybe'].includes(answer(e.id) ?? 'no'));
+}
+
 /** Whole calendar days from now until then, on Austin's calendar. Today is 0. */
 export function daysAway(iso: string, now: Date): number {
   return daysBetween(austinParts(now), austinParts(new Date(iso)));

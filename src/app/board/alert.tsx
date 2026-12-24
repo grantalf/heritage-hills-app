@@ -8,7 +8,7 @@ import { ALERT_ICON } from '@/components/icons';
 import { Btn, Notice, RowLink, Screen, SectionTitle, Tag, Txt } from '@/components/ui';
 import { ALERT_DAYS, alertEnd, alertProblems, blank, filled, LIMITS, needsSecond, onlyIn, unfilled, type AlertDraft, type Problem } from '@/lib/board';
 import type { Alert, AlertKind, TakeDownReason } from '@/lib/data/types';
-import { clock, longDay } from '@/lib/dates';
+import { clock, longDayInText } from '@/lib/dates';
 import { translate, useT, type StringKey } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
@@ -36,7 +36,7 @@ function AlertForm({ title, before }: { title: string; before?: Alert }) {
   const { draft, kept, change, forget } = useDraft('alert', start, !before);
   const [now] = useState(() => new Date());
   const ends = before && !draft.days ? before.expiresAt : alertEnd(now, draft.days);
-  const comesDown = t('board.comesDown', { day: longDay(ends, language), time: clock(ends, language) });
+  const comesDown = t('board.comesDown', { day: longDayInText(ends, language), time: clock(ends, language) });
   const second = needsSecond(draft.kind, before?.kind);
   const blocked = second && !!repo.board.getPending();
   const only = onlyIn(draft.title, draft.body);
@@ -66,7 +66,7 @@ function AlertForm({ title, before }: { title: string; before?: Alert }) {
           <WordCards
             boxes={[
               { label: t('board.alertTitle'), value: draft.title, onChange: (words) => change({ title: words }), most: LIMITS.alertTitle },
-              { label: t('board.alertBody'), hint: t('board.alertBodyHint'), value: draft.body, onChange: (words) => change({ body: words }), most: LIMITS.alertBody, tall: 120 },
+              { label: t('board.alertBody'), hint: t('board.alertBodyHint'), value: draft.body, onChange: (words) => change({ body: words }), most: LIMITS.alertBody, tall: 150 },
             ]}
           />
           <Pick label={t('board.howLong')} hint={comesDown} value={draft.days} onChange={(days) => change({ days })} options={[...(before ? [{ value: 0, label: t('board.sameEnd') }] : []), ...ALERT_DAYS.map((n) => ({ value: n as number, label: lasts(n) }))]} />
@@ -78,7 +78,7 @@ function AlertForm({ title, before }: { title: string; before?: Alert }) {
             {(lang) => (
               <Notice tone={draft.kind} icon={ALERT_ICON[draft.kind]} title={filled(draft.title)[lang]} body={filled(draft.body)[lang]} lang={only ?? lang}>
                 {draft.kind === 'urgent' ? <Txt variant="small">{translate(lang, 'alerts.emergencyLine')}</Txt> : null}
-                {only && only !== lang ? <Tag tone="notice" label={translate(lang, `common.onlyIn.${only}`)} /> : null}
+                {only && only !== lang ? <Tag label={translate(lang, `common.onlyIn.${only}`)} /> : null}
               </Notice>
             )}
           </BothReaders>
@@ -89,7 +89,7 @@ function AlertForm({ title, before }: { title: string; before?: Alert }) {
               <Btn kind="secondary" label={t('board.seeWaiting')} onPress={() => router.replace('/board')} />
             </Notice>
           ) : second ? (
-            <Notice tone="primary" icon={Users} title={t('board.asked')} body={t(before ? 'board.waitingFix' : 'board.waitingNew')} />
+            <Notice tone="primary" icon={Users} title={t('board.asked')} body={t(before ? 'board.secondFix' : 'board.secondNew')} />
           ) : null}
         </>
       }
