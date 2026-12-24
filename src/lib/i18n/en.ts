@@ -3,6 +3,7 @@ import { rescueEn } from './rescue.en';
 import { questEn } from './quest.en';
 import { cardsEn } from './cards.en';
 import { workshopEn } from './workshop.en';
+import { worldsEn } from './worlds.en';
 
 /**
  * English interface text. Sixth-grade reading level. Buttons are verbs.
@@ -14,6 +15,7 @@ export const en = {
   ...rescueEn,
   ...questEn,
   ...cardsEn,
+  ...worldsEn,
   'draft.banner': 'First draft · Sample data · Nothing is sent',
 
   'common.back': 'Back',

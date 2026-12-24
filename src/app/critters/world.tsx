@@ -27,7 +27,7 @@ import { GROUPS } from '@/lib/game';
 import { useT, type StringKey } from '@/lib/i18n';
 import { WORLD_W, type Pt } from '@/lib/quest/map';
 import { groupView } from '@/lib/quest/map-patterns';
-import { levelLink, RESCUE_IN_APP } from '@/lib/quest/levels';
+import { levelLink, RESCUE_IN_APP, rescueHome, worldLink } from '@/lib/quest/levels';
 import { ZONE, ZONE_EXTRA } from '@/lib/quest/palette';
 import { PLACES, placeById, routeBetween, travelSeconds, type Activity, type Place, type PlaceId } from '@/lib/quest/places';
 import { experience, hostQuest, questById, questStatus, type QuestContext } from '@/lib/quest/quests';
@@ -38,6 +38,8 @@ import { MIN_FOR_PATTERN } from '@/lib/patterns';
 import type { SoundName } from '@/lib/arcade/sound';
 import { useSession } from '@/lib/session';
 import { BODY_FONT, MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
+import { DEMO } from '@/lib/demo';
+import { worldInfo } from '@/lib/worlds/catalog';
 
 /** One critter to stand for each kind of animal on the pattern buttons. */
 const GROUP_FACE: Record<CritterGroup, string> = { mammal: 'armadillo', bird: 'cardinal', reptile: 'anole', amphibian: 'treefrog', insect: 'monarch', other: 'gardenspider' };
@@ -447,7 +449,7 @@ function GroupPanel({ view, onHide }: { view: ReturnType<typeof groupView>; onHi
   );
 }
 
-const ACT_ICON: Record<Activity['kind'], LucideIcon> = { spot: Eye, cases: FileSearch, bingo: Grid3x3, tally: Globe, patterns: ChartColumn, guide: BookOpen, stamps: Stamp, rescue: Swords };
+const ACT_ICON: Record<Activity['kind'], LucideIcon> = { spot: Eye, cases: FileSearch, bingo: Grid3x3, tally: Globe, patterns: ChartColumn, guide: BookOpen, stamps: Stamp, rescue: Swords, world: Swords };
 
 function PlaceCard({
   place,
@@ -505,8 +507,7 @@ function PlaceCard({
       case 'guide':
         return <RowLink key={i} icon={Icon} title={t('act.guide')} subtitle={t('act.guideHint')} onPress={() => go('/critters/guide')} />;
       case 'stamps': {
-        const link = levelLink('frontier-trail');
-        return RESCUE_IN_APP && link.ready ? <RowLink key={i} icon={Icon} title={t('act.stamps')} subtitle={t('act.stampsHint', { count: stamps })} onPress={() => go(link.href as Href)} /> : null;
+        return RESCUE_IN_APP ? <RowLink key={i} icon={Icon} title={t('act.stamps')} subtitle={t('act.stampsHint', { count: stamps })} onPress={() => go(rescueHome(new Date(), DEMO))} /> : null;
       }
       case 'rescue': {
         const link = levelLink(a.level);
@@ -519,6 +520,12 @@ function PlaceCard({
             </Txt>
           </View>
         );
+      }
+      case 'world': {
+        const link = worldLink(a.world, new Date(), DEMO);
+        // A place that is only about its level says it is coming. The others do not mention it until it is out.
+        if (!link.ready) return place.activities.length === 1 ? <Notice key={i} tone="notice" icon={Swords} title={RESCUE_IN_APP ? t('act.rescueSoon') : t('act.rescueElsewhere')} /> : null;
+        return <RowLink key={i} icon={Icon} title={t('act.world', { title: tl(worldInfo(a.world).title) })} subtitle={t('act.worldHint')} tags={link.preview ? <Tag tone="draft" label={t('worlds.notOut')} /> : undefined} onPress={() => go(link.href as Href)} />;
       }
     }
   };

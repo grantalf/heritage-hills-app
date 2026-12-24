@@ -9,6 +9,7 @@ import { rescueEs } from './rescue.es';
 import { questEs } from './quest.es';
 import { cardsEs } from './cards.es';
 import { workshopEs } from './workshop.es';
+import { worldsEs } from './worlds.es';
 
 export const es: Record<StringKey, string> = {
   ...boardEs,
@@ -16,6 +17,7 @@ export const es: Record<StringKey, string> = {
   ...rescueEs,
   ...questEs,
   ...cardsEs,
+  ...worldsEs,
   'draft.banner': 'Primer borrador · Datos de ejemplo · No se envía nada',
 
   'common.back': 'Atrás',

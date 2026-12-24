@@ -36,6 +36,12 @@ export function fromNow(days: number, hour = 9, minute = 0, base: Date = new Dat
   return austinIso(addDays(austinParts(base), days), hour * 60 + minute);
 }
 
+/** For things that already happened: before that hour of the day, it means the day before. */
+export function alreadyPosted(hour: number, minute: number, base: Date): string {
+  const today = fromNow(0, hour, minute, base);
+  return Date.parse(today) <= base.getTime() ? today : fromNow(-1, hour, minute, base);
+}
+
 export function buildAlerts(base = new Date()): Alert[] {
   return [
     {
@@ -46,7 +52,7 @@ export function buildAlerts(base = new Date()): Alert[] {
         en: 'Water is over the low crossing. Please stay off the trail until it reopens. Never walk or drive through moving water.',
         es: 'El agua cubre el cruce bajo. Por favor no use el sendero hasta que vuelva a abrir. Nunca camine ni maneje por agua en movimiento.',
       },
-      postedAt: fromNow(0, 7, 30, base),
+      postedAt: alreadyPosted(7, 30, base),
       expiresAt: fromNow(2, 18, 0, base),
       sample: true,
     },

@@ -8,8 +8,7 @@
  * Rules, art and sounds live in lib/arcade and components/arcade. This file
  * only wires them to the screen.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { BookOpen, ChevronLeft, Eye, Hammer, Home, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform, Pressable, View } from 'react-native';
@@ -24,39 +23,20 @@ import { Stage } from '@/components/arcade/stage';
 import { Bullets, Btn, CheckRow, Choices, Notice, Screen, Txt, useUI } from '@/components/ui';
 import { levelById } from '@/lib/arcade/levels';
 import { MENU } from '@/lib/arcade/menu-colors';
-import { cageCritters, emptyProgress, parseProgress, PROGRESS_KEY, recordWin, stampId, stampsFor, type Progress, type WinResult } from '@/lib/arcade/progress';
+import { cageCritters, recordWin, stampId, stampsFor, type Progress, type WinResult } from '@/lib/arcade/progress';
 import { heroOf, HERO_IDS, type HeroId } from '@/lib/arcade/rules';
 import { buildScene, sheetMeta, VIEW_H } from '@/lib/arcade/scene';
 import { GameSession } from '@/lib/arcade/session';
 import { soundsFor } from '@/lib/arcade/sound';
 import { heroRole, resolveSkins, type SkinRole } from '@/lib/arcade/skins';
+import { useProgress } from '@/lib/arcade/use-progress';
 import { useT } from '@/lib/i18n';
+import { useBackPauses } from '@/lib/use-back-pauses';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
 
 /** The founder picked look D: thick outline, shaded color (D-074). */
 const LOOK: LookId = 'thickShaded';
 const CAST: SkinRole[] = ['shambler', 'lunger', 'tosser', 'boss'];
-
-/** Saved settings and stamps, on this phone only. */
-function useProgress(): [Progress, (next: Progress) => void, boolean] {
-  const [progress, setProgress] = useState<Progress>(emptyProgress);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let live = true;
-    AsyncStorage.getItem(PROGRESS_KEY)
-      .then((raw) => live && setProgress(parseProgress(raw)))
-      .catch(() => undefined)
-      .finally(() => live && setReady(true));
-    return () => {
-      live = false;
-    };
-  }, []);
-  const save = useCallback((next: Progress) => {
-    setProgress(next);
-    AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify(next)).catch(() => undefined);
-  }, []);
-  return [progress, save, ready];
-}
 
 export default function CritterRescueScreen() {
   const params = useLocalSearchParams<{ level?: string }>();
@@ -376,7 +356,8 @@ function PlayView({
     return () => clearTimeout(id);
   }, [w.phase]);
 
-  // Pause when the player leaves the screen or the app.
+  // Pause when the player leaves the screen or the app, or presses back on Android.
+  useBackPauses(paused, useCallback(() => setPaused(true), []));
   useFocusEffect(useCallback(() => () => setPaused(true), []));
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => state !== 'active' && setPaused(true));
@@ -429,6 +410,8 @@ function PlayView({
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      {/* On iPhones a swipe from the left edge goes back a page. The walking thumb is right there, so not while playing. */}
+      <Stack.Screen options={{ gestureEnabled: false }} />
       <View style={{ backgroundColor: c.sample, paddingTop: insets.top }}>
         <Txt variant="label" style={{ color: c.onSample, textAlign: 'center', paddingVertical: 5, fontSize: 13 }}>
           {t('draft.banner')}
