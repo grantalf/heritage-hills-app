@@ -57,7 +57,7 @@ export function createMusic(id: WorldId): Music {
     unlock: () => undefined,
     play: go,
     follow: (seconds) => {
-      if (!player || !playing || Math.abs(seconds - last) < LEAST_BETWEEN) return;
+      if (!SONGS[id].exact || !player || !playing || Math.abs(seconds - last) < LEAST_BETWEEN) return;
       const off = (((player.currentTime - seconds) % length) + length) % length;
       if (Math.min(off, length - off) > SLACK) go(seconds);
       else last = seconds;

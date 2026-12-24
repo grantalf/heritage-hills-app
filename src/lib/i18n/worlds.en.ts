@@ -35,6 +35,7 @@ export const worldsEn = {
   'worlds.crittersTitle': 'Who needs help',
   'worlds.tone': 'Monsters go poof. The critters are never hurt.',
   'worlds.gentleHint': 'Slower monsters. If you fall twice in the same spot, a bridge appears.',
+  'worlds.gentleHintClimb': 'Slower monsters, and the cracked beams hold a little longer.',
   'worlds.classicHint': 'Faster monsters and less help.',
   'worlds.soundLabel': 'Sound and music',
   'worlds.soundAll': 'Both on',

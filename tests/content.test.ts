@@ -105,3 +105,10 @@ test('sample content never uses a real-looking phone number', () => {
     if (e.phone) assert.match(e.phone, /^\d{3}-555-01\d{2}$/, 'sample phone numbers must use the reserved 555-01xx range');
   }
 });
+
+test('no sample alert was posted in the future, not even right after midnight', () => {
+  for (const at of ['2026-12-24T07:40:00Z', '2026-12-24T13:29:00Z', '2026-12-24T13:30:00Z', '2026-07-01T05:00:00Z']) {
+    const now = new Date(at);
+    for (const a of content.buildAlerts(now)) assert.ok(Date.parse(a.postedAt) <= now.getTime(), `${a.id} at ${at}`);
+  }
+});

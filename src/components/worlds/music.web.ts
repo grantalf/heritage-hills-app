@@ -11,7 +11,7 @@ export type Music = {
   unlock: () => void;
   /** Starts, or carries on, at this moment of the game. */
   play: (seconds: number) => void;
-  /** Call it often. Puts the tune back on the beat if the game and the tune drifted apart. */
+  /** Call it often. In a level that keeps the beat, it puts the tune back in step if the two drifted apart. */
   follow: (seconds: number) => void;
   pause: () => void;
   release: () => void;
@@ -20,8 +20,9 @@ export type Music = {
 const LOUD = 0.32;
 /** Quality: 22 thousand numbers a second is plenty for these sounds. */
 const RATE = 22050;
-/** Only a level that keeps the beat needs the tune to match the game this closely. */
+/** How far apart they may drift, in seconds, and how long to wait between corrections. On a phone too slow to keep up, a tune that starts over all the time is worse than one that is late. */
 const SLACK = 0.09;
+const LEAST_BETWEEN = 3;
 
 export function createMusic(id: WorldId): Music {
   const length = songLength(SONGS[id]);
@@ -41,6 +42,7 @@ export function createMusic(id: WorldId): Music {
     }
     return ctx;
   };
+  let last = 0;
   const stop = (slow = 0.05) => {
     if (!on || !ctx) return;
     const { source, gain } = on;
@@ -67,6 +69,7 @@ export function createMusic(id: WorldId): Music {
     const at = seconds % length;
     source.start(c.currentTime + 0.01, at);
     on = { source, gain, zero: c.currentTime + 0.01 - at };
+    last = c.currentTime;
   };
   return {
     unlock: () => {
@@ -75,7 +78,7 @@ export function createMusic(id: WorldId): Music {
     },
     play,
     follow: (seconds) => {
-      if (!on || !ctx || ctx.state !== 'running') return;
+      if (!SONGS[id].exact || !on || !ctx || ctx.state !== 'running' || ctx.currentTime - last < LEAST_BETWEEN) return;
       const off = (((ctx.currentTime - on.zero - seconds) % length) + length) % length;
       if (Math.min(off, length - off) > SLACK) play(seconds);
     },

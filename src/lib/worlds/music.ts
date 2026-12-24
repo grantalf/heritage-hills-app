@@ -14,7 +14,7 @@ import type { WorldId } from './types';
 
 type Voice = 'whistle' | 'pluck' | 'soft' | 'tuba' | 'piano' | 'horn' | 'pulse' | 'thin' | 'chip' | 'bass' | 'guitar' | 'twang' | 'box' | 'kalimba' | 'pad' | 'strings' | 'harp' | 'brass' | 'kick' | 'snare' | 'hat' | 'shaker' | 'wood' | 'tom';
 type Part = { voice: Voice; vol: number; /** Steps in one beat. */ steps: number; notes: string };
-export type Song = { /** Beats a minute. */ tempo: number; beats: number; /** Late off-beats, as in old jazz: 0 is even, 0.33 is a full swing. */ swing?: number; parts: Part[] };
+export type Song = { /** Beats a minute. */ tempo: number; beats: number; /** Late off-beats, as in old jazz: 0 is even, 0.33 is a full swing. */ swing?: number; /** The level itself keeps this beat, so the tune must stay in step with the game. */ exact?: boolean; parts: Part[] };
 
 const times = (n: number, s: string) => Array(n).fill(s).join(' ');
 
@@ -36,6 +36,7 @@ export const SONGS: Record<WorldId, Song> = {
     tempo: 120,
     beats: 32,
     swing: 0.3,
+    exact: true,
     parts: [
       { voice: 'horn', vol: 0.26, steps: 2, notes: 'G4 . G4 Ab4 G4 . Eb4 . | C4 . Eb4 . G4 - - . | Ab4 . Ab4 Bb4 Ab4 . F4 . | C4 . F4 . Ab4 - - . | B4 . B4 C5 B4 . G4 . | F4 . G4 . B4 - D5 . | C5 . G4 Eb4 C4 . Eb4 . | G4 - F#4 - G4 - . .' },
       { voice: 'tuba', vol: 0.34, steps: 1, notes: 'C3 . G2 . | C3 . G2 . | F2 . C3 . | F2 . C3 . | G2 . D3 . | G2 . D3 . | C3 . G2 . | G2 . A2 B2' },

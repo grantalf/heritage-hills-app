@@ -1,15 +1,19 @@
 """
-Packs a one-bundle web export into a single self-contained HTML file for previews.
+Packs a one-bundle web export into a small folder for previews: one HTML file with
+everything the app needs, and beside it the pictures of the seven drawn levels, which
+are too large to travel inside.
 Usage:
   EXPO_NO_BUNDLE_SPLITTING=1 npx expo export --platform web --output-dir /tmp/hh-web
   python3 scripts/build_preview.py /tmp/hh-web /tmp/hh-preview/index.html [start page] [title]
 The start page defaults to Home ("/"). Example: /brawler opens Critter Rescue.
+Publish or serve the whole folder. It works at any address, also inside another folder.
 """
 import base64
 import glob
 import html
 import os
 import re
+import shutil
 import sys
 
 src, out = sys.argv[1], sys.argv[2]
@@ -33,13 +37,30 @@ js, fonts = re.subn(r'"(/assets/[^"]+\.ttf)"', inline_font, js)
 if not fonts:
     sys.exit("no fonts found in the bundle; the preview would show the wrong lettering")
 
+folder = os.path.dirname(os.path.abspath(out))
+shutil.rmtree(os.path.join(folder, "pictures"), ignore_errors=True)
+pictures = []
+
+
+def move_picture(match):
+    """The level pictures sit beside the page. Their names keep a piece of their fingerprint, so a changed picture is never an old copy."""
+    level, name, mark = match.group(2), match.group(3), match.group(4)[:8]
+    path = f"{level}/{name}.{mark}.webp"
+    os.makedirs(os.path.join(folder, "pictures", level), exist_ok=True)
+    shutil.copyfile(os.path.join(src, match.group(1).lstrip("/")), os.path.join(folder, "pictures", path))
+    pictures.append(path)
+    return f'window.__pictures+"{path}"'
+
+
+js = re.sub(r'"(/assets/assets/worlds/([a-z]+)/([A-Za-z0-9-]+)\.([0-9a-f]{32})\.webp)"', move_picture, js)
+
 html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{html.escape(title)}</title>
-<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. A drawing of downtown Austin shows day or night, and the colors change with the season. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering and a critter spotting game. Park-sign look with gold buttons. Also called a community app or neighborhood association app." />
+<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. A drawing of downtown Austin shows day or night, and the colors change with the season. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering a critter spotting game, and seven small rescue games, each drawn in its own art style. Park-sign look with gold buttons. Also called a community app or neighborhood association app." />
 <style>
   html, body {{ height: 100%; margin: 0; }}
   body {{ overflow: hidden; background: #EEF2EF; }}
@@ -51,6 +72,8 @@ html = f"""<!DOCTYPE html>
 <noscript>This preview needs JavaScript.</noscript>
 <div id="root"></div>
 <script>
+  // Where the level pictures are, worked out before the address changes.
+  window.__pictures = new URL("pictures/", document.baseURI).href;
   // Previews are opened at an address the app does not know. Start at the chosen page.
   try {{ history.replaceState(null, "", "{start}"); }} catch (e) {{}}
 </script>
@@ -62,4 +85,5 @@ html = f"""<!DOCTYPE html>
 """
 os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, "w", encoding="utf8").write(html)
-print(out, round(len(html) / 1e6, 2), "MB")
+size = sum(os.path.getsize(os.path.join(folder, "pictures", p)) for p in pictures)
+print(out, round(len(html) / 1e6, 2), "MB, and", len(pictures), "pictures,", round(size / 1e6, 2), "MB")

@@ -124,7 +124,7 @@ export const SOUNDS = {
   crunch: [{ wave: 'noise', from: 1100, to: 300, dur: 0.16, vol: 0.14 }],
   gust: [
     { wave: 'noise', from: 500, to: 1500, dur: 0.5, vol: 0.1 },
-    { wave: 'noise', from: 1500, to: 400, dur: 0.6, vol: 0.09, at: 0.45 },
+    { wave: 'noise', from: 1500, to: 400, dur: 0.5, vol: 0.09, at: 0.42 },
   ],
   lift: [{ wave: 'triangle', from: 330, to: 990, dur: 0.4, vol: 0.12 }],
   zap: [

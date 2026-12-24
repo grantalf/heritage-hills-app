@@ -232,7 +232,7 @@ test('saved progress that is broken or tampered with falls back safely', () => {
 
 test('progress holds no personal information', () => {
   const p = recordWin(emptyProgress(), FRONTIER_TRAIL, won(['squirrel'], 100)).progress;
-  assert.deepEqual(Object.keys(p).sort(), ['best', 'difficulty', 'hero', 'sound', 'stamps']);
+  assert.deepEqual(Object.keys(p).sort(), ['best', 'difficulty', 'hero', 'music', 'sound', 'stamps']);
 });
 
 test('the rescue text is in English and Spanish', () => {

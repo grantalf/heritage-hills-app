@@ -77,7 +77,12 @@ The rules know nothing about drawing. The looks turn the game into a plain list 
 The drawing tools need Python with Playwright and Pillow, and Chrome.
 
 ## Checks run (2026-12-24)
-CHECKS_GO_HERE
+- `npm run check`: type-check, code style and 360 unit tests, 24 of them new (`tests/worlds.test.ts`): switches and dates, words in both languages, map places, recordings that match the rules, no way to lose, the helping bridge in every look, every picture exists at every width, Reduce Motion, screen fit, stamps, tunes.
+- `npm run worlds:robots`: a robot finished every level **40 of 40** times, careful and clumsy, on Gentle and Classic, on narrow and wide screens. Average falls: 0 to 2 on Gentle, 0 to 5 on Classic (Rush Hour is the hardest).
+- `npm run worlds:flash`: at most 1.5 flashes in any second.
+- `scripts/e2e_worlds.py`: 223 checks in a real browser at 360x640 and 430x932, in Spanish with the largest text, and with Reduce Motion. Every level is opened, played by touch (two thumbs at once) and keyboard, paused, finished, and its rescue card read. It also compares the phones' painter with the browser's: the same picture, dot by dot (in the two pixel levels the phones' edges are a little softer). This comparison found a mistake that would have left phones with an empty picture.
+- The tune of Midnight Matinee stays within about a hundredth of a second of the level's beat.
+- Self-review with the project's privacy, accessibility and plain-language checklists. Fixed: two buttons with the same name on the pause screen; spoken lines on iPhones; the iPhone back swipe next to the Run button; Android's back button now pauses first; a wrong note about Gentle on the climb. An independent review has not been done.
 
 ## Not verified. Read before trusting
 - **Never run on a real phone.** The phones' painter shows the same picture as the browser's, dot by dot, when both run in a browser. Speed, touch, sound and memory on a real iPhone and a low-cost Android phone are still to be tried. A level holds 20 to 120 MB of pictures while it is open.

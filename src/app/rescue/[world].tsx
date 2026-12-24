@@ -3,7 +3,7 @@
  * and the level list open it as /rescue/ink, /rescue/cartoon and so on.
  * Which levels neighbors can open is decided in lib/worlds/release.ts.
  */
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Clock } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -81,8 +81,8 @@ function Level({ world, preview }: { world: WorldInfo; preview: boolean }) {
   const list = visibleWorlds(new Date(), DEMO);
   const next = list[list.indexOf(world.id) + 1] ?? null;
 
-  if (mode === 'play')
-    return (
+  const page =
+    mode === 'play' ? (
       <WorldPlay
         world={world}
         session={session}
@@ -104,7 +104,16 @@ function Level({ world, preview }: { world: WorldInfo; preview: boolean }) {
         onPlay={() => start(false)}
         onQuit={() => setMode('title')}
       />
+    ) : mode === 'end' && ending ? (
+      <WorldEnd world={world} ending={ending} next={next} session={session} pictures={pictures} onAgain={() => start(false)} onPlay={() => start(false)} />
+    ) : (
+      <WorldTitle world={world} preview={preview} progress={progress} save={save} onPlay={() => start(false)} onWatch={() => start(true)} />
     );
-  if (mode === 'end' && ending) return <WorldEnd world={world} ending={ending} next={next} session={session} pictures={pictures} onAgain={() => start(false)} onPlay={() => start(false)} />;
-  return <WorldTitle world={world} preview={preview} progress={progress} save={save} onPlay={() => start(false)} onWatch={() => start(true)} />;
+  return (
+    <>
+      {/* On iPhones a swipe from the left edge goes back a page. The Run button is right there, so not while playing. */}
+      <Stack.Screen options={{ gestureEnabled: mode !== 'play' }} />
+      {page}
+    </>
+  );
 }

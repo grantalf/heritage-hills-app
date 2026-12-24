@@ -23,6 +23,7 @@ export type Ending = { found: number; /** Null after "Watch it play": watching e
 
 export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPlay }: { world: WorldInfo; ending: Ending; next: WorldId | null; session: WorldSession; pictures: Pictures | null; onAgain: () => void; onPlay: () => void }) {
   const { t, tl } = useT();
+  const { c } = useUI();
   const { result, found } = ending;
   const after = next ? worldInfo(next) : null;
   return (
@@ -42,7 +43,7 @@ export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPl
       {result ? (
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Star size={24} />
+            <Star size={24} color={c.primary} fill={found >= FINDS ? c.primary : 'none'} />
             <Txt variant="lead" style={{ flex: 1 }}>
               {found >= FINDS ? t('worlds.wonFoundAll') : t('worlds.wonFound', { n: found })}
             </Txt>

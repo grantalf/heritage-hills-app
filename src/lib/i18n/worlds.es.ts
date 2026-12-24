@@ -33,6 +33,7 @@ export const worldsEs: Record<keyof typeof worldsEn, string> = {
   'worlds.crittersTitle': 'Quién necesita ayuda',
   'worlds.tone': 'Los monstruos desaparecen con un puf. Los animalitos nunca salen lastimados.',
   'worlds.gentleHint': 'Monstruos más lentos. Si se cae dos veces en el mismo lugar, aparece un puente.',
+  'worlds.gentleHintClimb': 'Monstruos más lentos, y las vigas agrietadas aguantan un poco más.',
   'worlds.classicHint': 'Monstruos más rápidos y menos ayuda.',
   'worlds.soundLabel': 'Sonido y música',
   'worlds.soundAll': 'Con todo',

@@ -10,6 +10,7 @@ import type { SoundName } from '@/lib/arcade/sound';
 import { DEMO } from '@/lib/demo';
 import { useT } from '@/lib/i18n';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
+import { useBackPauses } from '@/lib/use-back-pauses';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import type { WorldInfo } from '@/lib/worlds/catalog';
 import { fitStage } from '@/lib/worlds/fit';
@@ -113,6 +114,7 @@ export function WorldPlay({
 
   // Pause when the player leaves the screen or the app.
   useFocusEffect(useCallback(() => () => setPaused(true), []));
+  useBackPauses(paused, useCallback(() => setPaused(true), []));
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => state !== 'active' && setPaused(true));
     return () => sub.remove();

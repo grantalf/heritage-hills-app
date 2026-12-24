@@ -75,7 +75,7 @@ export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: 
           ]}
         />
         <Txt variant="small" tone="secondary">
-          {progress.difficulty === 'gentle' ? t('worlds.gentleHint') : t('worlds.classicHint')}
+          {progress.difficulty === 'classic' ? t('worlds.classicHint') : world.id === 'climb' ? t('worlds.gentleHintClimb') : t('worlds.gentleHint')}
         </Txt>
         <Txt variant="lead">{t('worlds.soundLabel')}</Txt>
         <Choices

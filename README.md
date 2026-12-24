@@ -32,7 +32,9 @@ python3 scripts/serve_web.py /tmp/hh-web 8791 &
 python3 scripts/e2e_web.py http://127.0.0.1:8791
 ```
 
-GitHub runs both of these by itself on every pull request and on `main` (`.github/workflows/checks.yml`). A red mark means: do not merge yet.
+The games have their own, slower checks: `e2e_workshop.py`, `e2e_rescue.py`, `e2e_world.py`, `e2e_cards.py` and `e2e_worlds.py` (about 12 minutes). Run them after changing a game.
+
+GitHub runs the first two of these by itself on every pull request and on `main` (`.github/workflows/checks.yml`). A red mark means: do not merge yet.
 
 ## Where things are
 
@@ -47,6 +49,7 @@ GitHub runs both of these by itself on every pull request and on `main` (`.githu
 | `src/lib/theme.ts` | Trailhead colors for each season, sizes and lettering, light and dark. Change a color here and the whole app follows. |
 | `src/lib/sky.ts` | Which season it is, when the sun rises and sets in Austin, and when a weather report is too old to show. |
 | `src/components/skyline.tsx` | The Home picture: downtown Austin, day or night, with weather on top. |
+| `src/lib/worlds/release.ts` | **Which rescue levels neighbors can see, and from what day.** See `docs/WORLDS.md`. |
 | `tests/` | Unit tests for the record, the rules and the content. |
 | `docs/` | Product spec, security design, red-team review and decisions log. |
 

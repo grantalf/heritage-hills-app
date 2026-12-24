@@ -5,7 +5,7 @@ Written 2026-11-17. Plain language first, for the board and the founder. Then th
 ## What it is
 **Critter Rescue** is a short arcade game in the app, in the spirit of early-90s cartoon arcade games. Ghouls have caged the neighborhood's wild critters out in the Shadowlands. You walk the trail, bonk goofy monsters, calm the Iron Triceratops statue, and open the cage. The critters run out cheering "Thank you for rescuing us!" Each one you free gives a stamp and a fact about the real animal.
 
-- **Where to find it:** More > Critter Rescue (two taps). Also from the Game workshop. Block 3's storybook map can open it directly at `/brawler?level=frontier-trail`.
+- **Where to find it:** More > Critter Rescue > The Frontier Trail. Since 2026-12-24 a list of levels comes first (`WORLDS.md`); once the draft switch is off and no other level is released, More opens this level directly. Also from the Game workshop. Block 3's storybook map can open it directly at `/brawler?level=frontier-trail`.
 - **Two heroes.** **Bo** is quick on his feet and swings a pool noodle. **Flor** is tall, reaches further and swings a garden rake. Both are equally tough, so choosing is about how you like to play.
 - **Two settings.** **Gentle** (the default: more health, slower monsters) and **Classic**.
 - **One level, about one to five minutes:** four fights, two watermelon snacks, the Iron Triceratops, three caged critters (armadillo, fox squirrel, cottontail).

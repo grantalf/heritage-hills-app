@@ -242,7 +242,7 @@ with sync_playwright() as p:
             (a, e1), (b, e2) = moments(id, ""), moments(id, "?painter=views")
             off = [float((np.asarray(ImageChops.difference(x, y)).max(axis=2) > 40).mean() * 100) if x.size == y.size else 100 for x, y in zip(a, b)]
             # Levels drawn in big dots have harder edges in the browser, so a few dots differ along every edge.
-            check(f"painters {id}: phones and browsers show the same picture ({max(off):.2f}% of dots differ)", max(off) < (14 if id in ("climb", "finale") else 0.3) and not e1 and not e2)
+            check(f"painters {id}: phones and browsers show the same picture{", apart from softer edges on the big dots" if id in ("climb", "finale") else ""} ({max(off):.2f}% of dots differ)", max(off) < (14 if id in ("climb", "finale") else 0.3) and not e1 and not e2)
     browser.close()
 
 failed = [n for n, ok in results if not ok]
