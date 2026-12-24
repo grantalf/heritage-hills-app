@@ -163,6 +163,7 @@ export default function HomeScreen() {
             {t('home.viewingAs', { role: t(`role.${role}`) })}
           </Txt>
           <Btn kind="quiet" label={t('home.switchRole')} onPress={() => router.push('/more')} />
+          <Btn kind="quiet" label={t('sky.open')} onPress={() => router.push('/sky')} />
         </Card>
       ) : null}
     </Screen>

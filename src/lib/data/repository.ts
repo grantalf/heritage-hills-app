@@ -10,6 +10,7 @@ import type { ArtSpec } from '@/components/critter-art';
 
 import type { DetectiveCase } from '../cases';
 import type { Observations } from '../patterns';
+import type { WeatherReport } from '../sky';
 import type { BingoCard, Critter, GameState, Pet, PetKind, Zone } from './game-types';
 import type { PetCardsRepository } from './petcard-repository';
 import type {
@@ -52,6 +53,8 @@ export interface Repository {
   ready(): Promise<void>;
 
   // Public content: readable by anyone.
+  /** The latest weather for the whole neighborhood, from our own server. Nothing when there is none. */
+  getWeather(): Promise<WeatherReport | undefined>;
   listAlerts(): Promise<Alert[]>;
   /** Events that have not ended yet, soonest first. */
   listEvents(): Promise<CommunityEvent[]>;

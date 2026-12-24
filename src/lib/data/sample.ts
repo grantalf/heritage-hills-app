@@ -134,6 +134,10 @@ export class SampleRepository implements Repository {
   }
 
   // ---- Public content ----
+  /** The draft has no weather feed, so the picture is the plain skyline. */
+  async getWeather() {
+    return undefined;
+  }
   async listAlerts() {
     const now = Date.now();
     return [...this.state.postedAlerts, ...content.buildAlerts(this.startedAt)]

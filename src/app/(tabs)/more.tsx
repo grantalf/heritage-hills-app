@@ -1,4 +1,4 @@
-import { Brush, ChartColumn, Gamepad2, HandHeart, Info, Landmark, Leaf, LifeBuoy, Megaphone, PiggyBank, Settings, ShieldCheck, Sparkles, Sprout, Swords } from 'lucide-react-native';
+import { Brush, ChartColumn, CloudSun, Gamepad2, HandHeart, Info, Landmark, Leaf, LifeBuoy, Megaphone, PiggyBank, Settings, ShieldCheck, Sparkles, Sprout, Swords } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Card, Choices, RowLink, Screen, SectionTitle, Txt } from '@/components/ui';
@@ -47,6 +47,7 @@ export default function MoreScreen() {
         <RowLink icon={Sparkles} title={t('capital.title')} subtitle={t('capital.subtitle')} href="/capital" />
         <RowLink icon={HandHeart} title={t('help.title')} subtitle={t('help.subtitle')} href="/help" />
         <RowLink icon={Swords} title={t('rescue.title')} subtitle={t('rescue.subtitle')} href="/brawler" />
+        {DEMO ? <RowLink icon={CloudSun} title={t('sky.title')} subtitle={t('sky.subtitle')} href="/sky" /> : null}
         {DEMO ? <RowLink icon={Gamepad2} title={t('workshop.title')} subtitle={t('workshop.subtitle')} href="/workshop" /> : null}
       </View>
 

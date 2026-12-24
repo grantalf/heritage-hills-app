@@ -30,11 +30,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Landscape, SignPanel } from '@/components/trail';
+import { Skyline } from '@/components/skyline';
+import { SignPanel } from '@/components/trail';
 import { useT } from '@/lib/i18n';
 import { isSafeLink } from '@/lib/links';
 import { usePrefs } from '@/lib/prefs';
-import { BODY_FONT, dark, fontSize, HEADING_FONT, light, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, trailDark, trailLight, type Palette, type Trail } from '@/lib/theme';
+import { useSky } from '@/lib/sky-provider';
+import { BODY_FONT, fontSize, HEADING_FONT, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space, THEME, type Palette, type Trail } from '@/lib/theme';
 
 /**
  * A part of the app can wear its own colors (the Critter Club game zone does).
@@ -51,22 +53,24 @@ export function useUI(): {
   /** Corner radius adjusted for the chosen look. */
   round: (size: number) => number;
   headingFont: string;
-  /** The Trailhead pieces: sign, main button, landscape. */
+  /** The Trailhead pieces: sign, main button, trees. */
   trail: Trail;
   /** False inside a part that wears its own colors, such as the game zone. */
   isTrail: boolean;
 } {
   const scheme = useColorScheme();
   const { textScale } = usePrefs();
+  const { season } = useSky();
+  const mode = THEME[season][scheme === 'dark' ? 'dark' : 'light'];
   const override = useContext(OverrideCtx);
-  const c = override?.palette ?? (scheme === 'dark' ? dark : light);
+  const c = override?.palette ?? mode.c;
   return {
     c,
     scale: textScale,
     fs: (size) => Math.round(fontSize[size] * textScale),
     round: (size) => Math.round(size * (override?.roundness ?? 1)),
     headingFont: override ? BODY_FONT : HEADING_FONT,
-    trail: scheme === 'dark' ? trailDark : trailLight,
+    trail: mode.trail,
     isTrail: !override,
   };
 }
@@ -129,7 +133,7 @@ export function Screen({
   footer?: ReactNode;
   /** The page draws its own title (a game's title sign). */
   hideTitle?: boolean;
-  /** Show the Hill Country view behind the top of the sign. */
+  /** Show the Austin skyline behind the top of the sign. */
   view?: boolean;
   /** A button at the top right of the view. */
   corner?: ReactNode;
@@ -163,12 +167,6 @@ export function Screen({
           maxWidth: MAX_CONTENT_WIDTH,
           alignSelf: 'center',
         }}>
-        {view ? (
-          <View style={{ height: viewHeight, marginHorizontal: -space.lg, marginTop: -space.lg, marginBottom: -(space.lg + Math.round(viewHeight * 0.32)), padding: space.lg, alignItems: 'flex-end' }}>
-            <Landscape height={viewHeight} />
-            {corner}
-          </View>
-        ) : null}
         {back && (
           <Pressable
             accessibilityRole="button"
@@ -181,6 +179,12 @@ export function Screen({
             </Txt>
           </Pressable>
         )}
+        {view ? (
+          <View style={{ height: viewHeight, marginHorizontal: -space.lg, marginTop: back ? 0 : -space.lg, marginBottom: -(space.lg + Math.round(viewHeight * 0.32)), padding: space.lg, alignItems: 'flex-end' }}>
+            <Skyline height={viewHeight} />
+            {corner}
+          </View>
+        ) : null}
         {hideTitle ? null : isTrail ? (
           <SignPanel>
             {eyebrow ? (

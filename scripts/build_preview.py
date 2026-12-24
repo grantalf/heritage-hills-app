@@ -39,12 +39,12 @@ html = f"""<!DOCTYPE html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{html.escape(title)}</title>
-<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering and a critter spotting game. Dark green park-sign look with yellow buttons. Also called a community app or neighborhood association app." />
+<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. A drawing of downtown Austin shows day or night, and the colors change with the season. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering and a critter spotting game. Park-sign look with gold buttons. Also called a community app or neighborhood association app." />
 <style>
   html, body {{ height: 100%; margin: 0; }}
-  body {{ overflow: hidden; background: #F2F3EC; }}
+  body {{ overflow: hidden; background: #EEF2EF; }}
   #root {{ display: flex; height: 100%; flex: 1; }}
-  @media (prefers-color-scheme: dark) {{ body {{ background: #13170F; }} }}
+  @media (prefers-color-scheme: dark) {{ body {{ background: #0F1618; }} }}
 </style>
 </head>
 <body>
