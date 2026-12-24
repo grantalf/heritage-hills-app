@@ -39,12 +39,12 @@ results = []
 
 COUNT_SOUNDS = """
 (() => {
-  window.__sounds = 0; window.__tunes = 0;
+  window.__sounds = 0; window.__tunes = 0; window.__makers = new Set();
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
   const osc = Ctx.prototype.createOscillator, src = Ctx.prototype.createBufferSource;
-  Ctx.prototype.createOscillator = function () { window.__sounds += 1; return osc.call(this); };
-  Ctx.prototype.createBufferSource = function () { const s = src.call(this); const start = s.start; s.start = function (...a) { if (s.loop) window.__tunes += 1; else window.__sounds += 1; return start.apply(s, a); }; return s; };
+  Ctx.prototype.createOscillator = function () { window.__makers.add(this); window.__sounds += 1; return osc.call(this); };
+  Ctx.prototype.createBufferSource = function () { window.__makers.add(this); const s = src.call(this); const start = s.start; s.start = function (...a) { if (s.loop) window.__tunes += 1; else window.__sounds += 1; return start.apply(s, a); }; return s; };
 })();
 """
 STEP = "(n) => { for (let i = 0; i < n; i++) rescueSession.advance(1 / 60 + 1e-9, 195); }"
@@ -139,7 +139,11 @@ with sync_playwright() as p:
             # 5. The whole level, start to finish, pressing the recorded buttons.
             done = page.evaluate(PLAY_TAPE, [id, TAPES[id]])
             found = page.evaluate("rescueSession.around.hud.found")
+            # A phone call or another app puts the page's sound to sleep. The next tap must wake it.
+            page.evaluate("Promise.all([...window.__makers].filter((c) => c.state === 'running').map((c) => c.suspend()))")
+            asleep = page.evaluate("[...window.__makers].every((c) => c.state !== 'running')")
             press(page, "Keep playing"); wait(1500)
+            check(f"{size} {id}: sound comes back after an interruption", asleep and page.evaluate("[...window.__makers].filter((c) => c.state !== 'closed').every((c) => c.state === 'running')"))
             check(f"{size} {id}: the level can be finished", done == "won" and has("Critters rescued!"))
             check(f"{size} {id}: the rescue card has a fact and a new stamp for each critter", has("Did you know?") and page.get_by_text("New stamp", exact=False).count() >= len(critters) and has(f"You found {found} of 6") or has("You found all 6"))
             check(f"{size} {id}: the rescue card fits the screen width", fits())

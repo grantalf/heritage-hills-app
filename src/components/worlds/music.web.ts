@@ -3,6 +3,7 @@
  * level opens (a tenth of a second or so), so nothing is downloaded. Phones use
  * music.ts.
  */
+import { wakeOnTaps, wakeSound } from '@/components/arcade/wake-sound';
 import { renderSong, SONGS, songLength } from '@/lib/worlds/music';
 import type { WorldId } from '@/lib/worlds/types';
 
@@ -28,6 +29,7 @@ export function createMusic(id: WorldId): Music {
   const length = songLength(SONGS[id]);
   let ctx: AudioContext | null = null;
   let tune: AudioBuffer | null = null;
+  let stopWaking = () => {};
   let on: { source: AudioBufferSourceNode; gain: GainNode; /** The clock time at which the tune's first beat was. */ zero: number } | null = null;
 
   const ready = (): AudioContext | null => {
@@ -37,6 +39,7 @@ export function createMusic(id: WorldId): Music {
     if (!Ctor) return null;
     try {
       ctx = new Ctor();
+      stopWaking = wakeOnTaps(() => ctx);
     } catch {
       ctx = null;
     }
@@ -72,10 +75,7 @@ export function createMusic(id: WorldId): Music {
     last = c.currentTime;
   };
   return {
-    unlock: () => {
-      const c = ready();
-      if (c?.state === 'suspended') c.resume().catch(() => undefined);
-    },
+    unlock: () => wakeSound(ready()),
     play,
     follow: (seconds) => {
       if (!SONGS[id].exact || !on || !ctx || ctx.state !== 'running' || ctx.currentTime - last < LEAST_BETWEEN) return;
@@ -85,6 +85,7 @@ export function createMusic(id: WorldId): Music {
     pause: () => stop(),
     release: () => {
       stop();
+      stopWaking();
       const c = ctx;
       ctx = null;
       // Let the last note fade before the sound system closes.

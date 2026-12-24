@@ -10,8 +10,13 @@ export const addressOf = (id: WorldId, sheet: string): string => (PICTURES[id][s
 
 async function one(address: string): Promise<Sheet> {
   const im = new window.Image();
+  const arrived = new Promise<void>((yes, no) => {
+    im.onload = () => yes();
+    im.onerror = () => no(new Error('no picture'));
+  });
   im.src = address;
-  await im.decode();
+  // Unpacking ahead of time is only for speed. Some phones refuse it for large pictures, and then the picture itself is enough.
+  await Promise.all([arrived, im.decode().catch(() => undefined)]);
   // An unpacked copy paints faster, and can be let go when the level closes.
   return typeof createImageBitmap === 'function' ? createImageBitmap(im).catch(() => im) : im;
 }
