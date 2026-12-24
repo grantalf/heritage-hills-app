@@ -10,6 +10,7 @@ Publish or serve the whole folder. It works at any address, also inside another 
 """
 import base64
 import glob
+import hashlib
 import html
 import os
 import re
@@ -38,21 +39,24 @@ if not fonts:
     sys.exit("no fonts found in the bundle; the preview would show the wrong lettering")
 
 folder = os.path.dirname(os.path.abspath(out))
-shutil.rmtree(os.path.join(folder, "pictures"), ignore_errors=True)
+for old in glob.glob(os.path.join(folder, "p-*")):
+    shutil.rmtree(old)
+PICTURE = r'"(/assets/assets/worlds/([a-z]+)/([A-Za-z0-9-]+)\.([0-9a-f]{32})\.webp)"'
+# The pictures sit in a folder named after what is in them. While they stay the same, a new preview
+# only needs a new index.html; when one changes, the folder gets a new name and nobody sees an old copy.
+mark = "p-" + hashlib.sha256("".join(sorted(m[3] for m in re.findall(PICTURE, js))).encode()).hexdigest()[:4]
 pictures = []
 
 
 def move_picture(match):
-    """The level pictures sit beside the page. Their names keep a piece of their fingerprint, so a changed picture is never an old copy."""
-    level, name, mark = match.group(2), match.group(3), match.group(4)[:8]
-    path = f"{level}/{name}.{mark}.webp"
-    os.makedirs(os.path.join(folder, "pictures", level), exist_ok=True)
-    shutil.copyfile(os.path.join(src, match.group(1).lstrip("/")), os.path.join(folder, "pictures", path))
+    path = f"{match.group(2)}/{match.group(3)}.webp"
+    os.makedirs(os.path.join(folder, mark, match.group(2)), exist_ok=True)
+    shutil.copyfile(os.path.join(src, match.group(1).lstrip("/")), os.path.join(folder, mark, path))
     pictures.append(path)
     return f'window.__pictures+"{path}"'
 
 
-js = re.sub(r'"(/assets/assets/worlds/([a-z]+)/([A-Za-z0-9-]+)\.([0-9a-f]{32})\.webp)"', move_picture, js)
+js = re.sub(PICTURE, move_picture, js)
 
 html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -73,7 +77,7 @@ html = f"""<!DOCTYPE html>
 <div id="root"></div>
 <script>
   // Where the level pictures are, worked out before the address changes.
-  window.__pictures = new URL("pictures/", document.baseURI).href;
+  window.__pictures = new URL("{mark}/", document.baseURI).href;
   // Previews are opened at an address the app does not know. Start at the chosen page.
   try {{ history.replaceState(null, "", "{start}"); }} catch (e) {{}}
 </script>
@@ -85,5 +89,5 @@ html = f"""<!DOCTYPE html>
 """
 os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, "w", encoding="utf8").write(html)
-size = sum(os.path.getsize(os.path.join(folder, "pictures", p)) for p in pictures)
-print(out, round(len(html) / 1e6, 2), "MB, and", len(pictures), "pictures,", round(size / 1e6, 2), "MB")
+size = sum(os.path.getsize(os.path.join(folder, mark, p)) for p in pictures)
+print(out, round(len(html) / 1e6, 2), "MB, and", len(pictures), "pictures in", mark + ",", round(size / 1e6, 2), "MB")
