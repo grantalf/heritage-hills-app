@@ -142,7 +142,7 @@ def pinked(x0, y0, x1, y1, step=2.6, deep=1.25):
 
 
 def card(ppu=4.5, face='#f3e6cc', edge='#d98d7e', dot='#e9cfae'):
-    w, h = 40, 54; hh, ww = round(h * ppu), round(w * ppu); x, y = grid(hh, ww, ppu); m = poly(hh, ww, pinked(2.5, 2.5, w - 2.5, h - 3), ppu); col = np.ones((hh, ww, 3), np.float32) * rgb(face); f = dots(x, y, 4.6, 0.62); col = col * (1 - f[..., None]) + rgb(dot) * f[..., None]
+    w, h = 40, 62; hh, ww = round(h * ppu), round(w * ppu); x, y = grid(hh, ww, ppu); m = poly(hh, ww, pinked(2.5, 2.5, w - 2.5, h - 3), ppu); col = np.ones((hh, ww, 3), np.float32) * rgb(face); f = dots(x, y, 4.6, 0.62); col = col * (1 - f[..., None]) + rgb(dot) * f[..., None]
     d = cv2.distanceTransform((m > 0.5).astype(np.uint8), cv2.DIST_L2, 5) / ppu; hgt = np.clip(d / 0.8, 0, 1) * 0.8 * ppu + (noise(hh, ww, 9 * ppu, 3, 2) - 0.5) * 1.4 * ppu
     weave = np.sin(x * 6.2832 * 1.2) * np.sin(y * 6.2832 * 1.2); col *= (1 + 0.04 * weave)[..., None]; hgt = hgt.astype(np.float32); col = col.astype(np.float32); q = [[5.4, 5.4], [w - 5.4, 5.4], [w - 5.4, h - 6], [5.4, h - 6], [5.4, 5.4]]; stitches(col, hgt, np.concatenate([np.linspace(q[i], q[i + 1], 10) for i in range(4)]), ppu, edge, 2.2, 1.5, 0.5)
     out = light(hgt, col, 1.0, 0.25); s = cv2.GaussianBlur(cv2.warpAffine(m, np.float32([[1, 0, 0.7 * ppu], [0, 1, 1.0 * ppu]]), (ww, hh)), (0, 0), 0.7 * ppu) * 0.5

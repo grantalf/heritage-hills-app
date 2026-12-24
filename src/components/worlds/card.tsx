@@ -15,6 +15,8 @@ const CARDS: Record<WorldId | 'poster-es' | 'frontier-trail', number> = {
   'poster-es': require('../../../assets/worlds/cards/poster-es.webp'),
   paper: require('../../../assets/worlds/cards/paper.webp'),
   anime: require('../../../assets/worlds/cards/anime.webp'),
+  quilt: require('../../../assets/worlds/cards/quilt.webp'),
+  pinata: require('../../../assets/worlds/cards/pinata.webp'),
   finale: require('../../../assets/worlds/cards/finale.webp'),
   'frontier-trail': require('../../../assets/worlds/cards/frontier-trail.webp'),
 };

@@ -5,7 +5,7 @@
  * can be finished (tests/worlds.test.ts).
  */
 import { FLOOR, FLOOR_BACK, type AcrossLevel, type Layer, type Plat } from './core';
-import type { WorldId } from './types';
+import type { RunId } from './types';
 
 type P = AcrossLevel['plats'][number];
 /** A strip of ground, `n` pieces long. */
@@ -124,4 +124,4 @@ const finale: AcrossLevel = {
   bossHp: 3,
 };
 
-export const ACROSS: Record<Exclude<WorldId, 'climb'>, AcrossLevel> = { ink, cartoon, poster, paper, anime, finale };
+export const ACROSS: Record<Exclude<RunId, 'climb'>, AcrossLevel> = { ink, cartoon, poster, paper, anime, finale };

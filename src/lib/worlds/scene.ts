@@ -7,6 +7,7 @@
  * stand (its anchor), and turns and stretches around that point.
  */
 import { ATLAS, type SheetMeta } from './atlas.generated';
+import type { Hand } from './session';
 
 /** One picture. `s` is the sheet, `f` the frame in it. */
 export type Sprite = { k: string; s: string; f: number; x: number; y: number; sx: number; sy: number; r: number; a: number };
@@ -15,8 +16,8 @@ export type Box = { k: string; c: string; x: number; y: number; w: number; h: nu
 export type Item = Sprite | Box;
 /** Things that move together. The whole layer slides; the things in it mostly stay put. That keeps phones fast. */
 export type SceneLayer = { k: string; x: number; y: number; items: Item[]; /** Show only this band of the screen, from the top down. */ clip?: readonly [number, number] };
-/** How much room there is, and how the player likes it. */
-export type View = { w: number; h: number; /** Reduce Motion is on: no shaking, no drifting backgrounds. */ calm: boolean; es: boolean };
+/** How much room there is, how the player likes it, and on the two board levels what the finger is doing. */
+export type View = { w: number; h: number; /** Reduce Motion is on: no shaking, no drifting backgrounds. */ calm: boolean; es: boolean; hand?: Hand };
 export type Scene = { w: number; h: number; back: string; layers: SceneLayer[] };
 
 export const isBox = (i: Item): i is Box => 'c' in i;

@@ -14,7 +14,7 @@ from bench import ROOT, bench  # noqa: E402
 LARGE = 0.10
 bad = False
 with bench() as page:
-    for level in sys.argv[1:] or ['ink', 'cartoon', 'climb', 'poster', 'paper', 'anime', 'finale']:
+    for level in sys.argv[1:] or ['ink', 'cartoon', 'climb', 'poster', 'paper', 'anime', 'quilt', 'pinata', 'finale']:
         page.evaluate('([root, id]) => bench.load(root, id)', [ROOT.as_uri(), level])
         if len(page.evaluate('(id) => bench.flashes(id, true, 0.1, 5)', level)) < 100: sys.exit('This check is broken: it missed a square that flashes five times a second.')
         for calm in (False, True):

@@ -1,12 +1,17 @@
 /**
- * Seven levels, seven art styles (LEVELS.md, D-LEVEL-01). Shared words for all of them.
+ * Nine levels, nine art styles (LEVELS.md, D-LEVEL-01). Shared words for all of them.
  *
  * A "world" is one level with its own look, trick, monster and rescue. Rules
  * live here in lib/worlds with no drawing and no phone code, so a robot can
  * play every level in a test. Drawing lives in components/worlds.
  */
-export type WorldId = 'ink' | 'cartoon' | 'climb' | 'poster' | 'paper' | 'anime' | 'finale';
-export const WORLD_IDS: readonly WorldId[] = ['ink', 'cartoon', 'climb', 'poster', 'paper', 'anime', 'finale'];
+export type WorldId = 'ink' | 'cartoon' | 'climb' | 'poster' | 'paper' | 'anime' | 'quilt' | 'pinata' | 'finale';
+export const WORLD_IDS: readonly WorldId[] = ['ink', 'cartoon', 'climb', 'poster', 'paper', 'anime', 'quilt', 'pinata', 'finale'];
+/** The levels you play with a finger on the picture, not with Run and Jump. */
+export type BoardId = 'quilt' | 'pinata';
+export type RunId = Exclude<WorldId, BoardId>;
+export const isBoardId = (id: WorldId): id is BoardId => id === 'quilt' || id === 'pinata';
+export const RUN_IDS = WORLD_IDS.filter((id): id is RunId => !isBoardId(id));
 export const isWorldId = (id: string | undefined): id is WorldId => !!id && (WORLD_IDS as readonly string[]).includes(id);
 
 /** What the player is pressing right now. */
@@ -22,7 +27,11 @@ export type Happening =
   | 'swing' | 'paint' | 'pull' | 'hop' | 'nope' | 'gap' | 'tab'
   | 'warn' | 'shot' | 'gust' | 'zap' | 'updraft'
   | 'wake' | 'aim' | 'slam' | 'stuck' | 'charge' | 'crash' | 'roar' | 'tired' | 'bosshit' | 'bosspoof'
-  | 'lamp' | 'win' | 'thanks';
+  | 'lamp' | 'win' | 'thanks'
+  /* The Quilting Bee */
+  | 'sew' | 'double' | 'flick' | 'hit' | 'undone' | 'button' | 'gift' | 'loose' | 'zip' | 'hoot' | 'boo' | 'shake' | 'card' | 'part' | 'bunch' | 'lasso' | 'untie' | 'yank' | 'nap'
+  /* Piñata Drop */
+  | 'toss' | 'knock' | 'stick' | 'pop' | 'drop' | 'candy' | 'free' | 'crank' | 'relight' | 'dry' | 'soak' | 'egg' | 'golden' | 'swap' | 'board' | 'cleared' | 'splat' | 'low';
 export type WorldEvent = { kind: Happening; x: number; y: number; n?: number };
 
 /** Short-lived puffs and sparkles. They never change the rules. */

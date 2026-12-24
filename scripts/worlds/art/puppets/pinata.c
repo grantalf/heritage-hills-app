@@ -130,13 +130,25 @@ static void candy(v3 p) { v3 q = rz(p, 0.5f); q = rx(q, 0.2f); if (K < 3) { floa
   else if (K == 3) { v3 r = V(q.x, q.z, q.y - 1.2f); float an = atan2f(q.y - 1.2f, q.x), rad = sqrtf(q.x * q.x + (q.y - 1.2f) * (q.y - 1.2f)); PUT(drum(r, 3.4f, 1.1f, 0.9f), sinf(an * 1 + rad * 2.6f) > 0 ? CANDY[0] : CLEAR); PUT(pill(q, V(0, -2, 0), V(0, -6.4f, 0), 0.5f, 0.5f), CLEAR); } else if (K == 4) PUT(box(q, 3.2f, 1.6f, 1.6f, 0.7f), fmodf(q.x + 10, 2) < 1 ? CANDY[4] : CANDY[2]); else { PUT(egg(q, 2.6f, 2.6f, 2.6f), CANDY[5]); } }
 static void bulb(v3 p) { v3 q = sub(p, V(0, 0, 0)); PUT(drum(sub(q, V(0, 3.6f, 0)), 1.7f, 1.3f, 0.4f), CAP); float d = egg(sub(q, V(0, -0.8f, 0)), 2.9f, 3.9f, 2.9f); PUT(d, A > 0.5f ? BULB[K] : BULBOFF); }
 
+static void hand(v3 p) { /* shows how to aim: a folded paper hand. Its fingertip is at 0,0 */
+  PUT(pill(p, V(0, -3.2f, 0), V(0.6f, -14, 0), 3.0f, 3.6f), CREAM); PUT(egg(sub(p, V(2.6f, -19.5f, 0)), 7.2f, 7.4f, 4.6f), CREAM); PUT(pill(p, V(-2.6f, -20.5f, 1), V(-7.6f, -15.0f, 1.6f), 3.2f, 2.6f), CREAM); for (int i = 0; i < 3; i++) PUT(pill(p, V(4.2f + i * 2.5f, -14.0f - i * 1.2f, 1.6f), V(4.2f + i * 2.2f, -19.2f - i * 0.6f, 3.2f), 2.2f, 2.0f), CREAM);
+  for (int i = 0; i < 3; i++) { v3 c = sub(p, V(2.6f, -27.4f - i * 2.6f, 0)); fringe(egg(c, 7.6f, 3.0f, 5.4f), 12 - c.y, c.x + 40 + i, 3.0f, 1.8f, 1.2f, DILLYC[i], DILLYC[i]); }
+}
+static void star(v3 p) { /* a foil star tied to a piñata with a ribbon. SPIN turns it */
+  v3 q = ry(p, SPIN); float a = atan2f(q.y, q.x) - PI / 2, r = sqrtf(q.x * q.x + q.y * q.y), k = fabsf(fmodf(a + TAU * 2 + TAU / 10, TAU / 5) - TAU / 10), R = 6.0f * cosf(PI / 5) / cosf(k - PI / 5) * 0.62f + (1 - k / (PI / 5)) * 2.2f; float d = smax((r - R) * 0.6f, fabsf(q.z) - 1.1f + r * 0.12f, 0.9f); PUT(d, GOLD);
+}
+static void crank(v3 p) { /* the wheel that lets the beam down. The game turns it */
+  v3 q = V(p.x, p.z, p.y); PUT(ring(q, 8.6f, 1.15f), STEEL); PUT(drum(q, 2.6f, 1.6f, 0.7f), GOLD); for (int i = 0; i < 3; i++) PUT(pill(rz(p, i * TAU / 3), V(0, 0, 0), V(0, 8.4f, 0), 0.9f, 0.8f), STEEL); PUT(pill(p, V(0, 8.6f, 0.5f), V(0, 8.6f, 5.0f), 1.0f, 1.0f), STEEL); PUT(sphere(sub(p, V(0, 8.6f, 5.8f)), 2.2f), SCARFC);
+}
 typedef struct { const char *name; Shape s; float w, h, ax, ay, ppu, tilt, ground, r, cx, cy; } Sheet;
 static const Sheet sheets[] = {
   {"piece", piece, 27, 29, 13.5f, 14.5f, 5, 0.04f, 0, 17, 0, 0}, {"soggy", soggy, 25, 27, 12.5f, 12.5f, 5, 0.04f, 0, 16, 0, -1}, {"cascaron", cascaron, 24, 26, 12, 13, 5, 0.04f, 0, 14, 0, 0}, {"cage", cage, 25, 28, 12.5f, 15, 5, 0.10f, 0, 16, 0, 0},
   {"grackle", grackle, 40, 32, 20, 16, 4.5f, 0.05f, 0, 20, 0, 0}, {"blanket", blanket, 66, 60, 33, 54, 4.2f, 0.12f, 0, 38, 0, 24}, {"dilly", dilly, 44, 56, 22, 50, 4.4f, 0.20f, 0, 32, 0, 21}, {"spoon", spoon, 22, 50, 11, 46, 4.5f, 0.05f, 0, 30, 0, 20}, {"candy", candy, 16, 14, 8, 7, 5, 0.1f, 0, 9, 0, 0}, {"bulb", bulb, 9, 13, 4.5f, 6, 5, 0.05f, 0, 7, 0, 0},
+  {"hand", hand, 26, 40, 11, 3, 4.5f, 0, 0, 26, 0, -17}, {"crank", crank, 24, 24, 12, 12, 4.5f, 0.12f, 0, 16, 0, 0}, {"star", star, 14, 14, 7, 7, 5.5f, 0.05f, 0, 9, 0, 0},
 };
 int main(int argc, char **argv) {
   /* pinata <sheet> <T> <A> <B> <K> <I> <LX> <LY> <MOOD> <SPIN> <aa> <scale> <seed> */
+  if (argc == 2 && !strcmp(argv[1], "list")) { for (size_t i = 0; i < sizeof sheets / sizeof *sheets; i++) printf("%s %g %g %g %g %g\n", sheets[i].name, sheets[i].w, sheets[i].h, sheets[i].ax, sheets[i].ay, sheets[i].ppu); return 0; }
   if (argc < 13) return 2; colors(); const Sheet *q = 0; for (size_t i = 0; i < sizeof sheets / sizeof *sheets; i++) if (!strcmp(sheets[i].name, argv[1])) q = &sheets[i]; if (!q) return 3;
   T = atof(argv[2]); A = atof(argv[3]); B = atof(argv[4]); K = atoi(argv[5]); I = atoi(argv[6]); LX = atof(argv[7]); LY = atof(argv[8]); MOOD = atoi(argv[9]); SPIN = atof(argv[10]); studio(); S.aa = atoi(argv[11]); float z = atof(argv[12]); S.seed = argc > 13 ? atoi(argv[13]) : 1; (void)I; (void)SPIN; (void)wave;
   /* party light: warm lamps from above, pink and blue from the sides */

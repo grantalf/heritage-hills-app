@@ -172,7 +172,35 @@ static void snarl(v3 p) { /* T: breathing. LID: sleepy or tired. OUCH. A: mouth.
 static float SPIN; static void coin(v3 p) { v3 q = ry(sub(p, V(0, 6.5f, 0)), SPIN); button(q, 5.6f, BUTTON[K]); }
 static void star(v3 p) { v3 q = ry(sub(p, V(0, 7, 0)), SPIN); float a = atan2f(q.y, q.x) - PI / 2, r = sqrtf(q.x * q.x + q.y * q.y), k = fabsf(fmodf(a + TAU * 2 + TAU / 10, TAU / 5) - TAU / 10), R = 6.8f * cosf(PI / 5) / cosf(k - PI / 5 + 0.0f) * 0.62f + (1 - k / (PI / 5)) * 2.3f; float d = smax((r - R) * 0.6f, fabsf(q.z) - 1.5f, 1.2f); for (int i = 0; i < 2; i++) d = fmaxf(d, -(len(V(q.x - (i ? 1.3f : -1.3f), q.y, 0)) - 0.62f)); PUT(d, GOLD); }
 static void heart(v3 p) { v3 q = sub(p, V(0, 6, 0)); q.x = fabsf(q.x); float d = pill(q, V(0, -4.0f, 0), V(2.7f, 1.6f, 0), 0.8f, 3.3f); PUT(smax(d, fabsf(q.z) - 1.9f, 1.4f), HEARTC); }
-static void thim(v3 p) { (void)p; }
+/** A strand along a path, with its twist. `f` gives the point at k (0 to 1). */
+static void trail(v3 p, v3 (*f)(float), int n, float r, int c, float upto) { v3 last = f(0); float gone = 0; for (int i = 1; i <= n; i++) { float k = (float)i / n * upto; v3 q = f(k), ba = sub(q, last), pa = sub(p, last); float l = len(ba), h = sat(dot(pa, ba) / fmaxf(1e-6f, l * l)), d = len(sub(pa, mul(ba, h))) - r * mixf(1, 0.72f, k); PUTUV(d, c, (gone + h * l) * 2.1f + (p.y + p.z) * 1.4f, 1.05f); gone += l; last = q; } }
+static v3 unroll(float k) { /* stands up like a ball at first, then lies down flat in loose loops */ float lie = smooth(0.2f, 0.95f, A), a = k * TAU * 2.6f + A * 2.2f, r = 2.5f + (3 + 17 * sqrtf(A)) * powf(k, 0.8f) * (1 + 0.10f * lie * sinf(k * 23)), up = r * sinf(a) * 0.86f; return V(r * cosf(a), 1.4f + (13 * (1 - 0.35f * k) + up) * (1 - lie) + lie * 1.1f * fabsf(sinf(k * 17)), 2 + r * sinf(a) * 1.25f * lie); }
+static void curl(v3 p) { /* a tangle comes undone. A: how far. I: which yarn */
+  int c = YARNS[I]; trail(p, unroll, 46, 1.35f, c, 1); if (A < 0.7f) { int cc[1] = {c}; yarn(sub(p, V(0, 14 * (1 - A * 0.7f) + 1, 0)), 10.5f * (1 - A * 1.25f) + 0.6f, 1.2f, 20, cc, 1); }
+  for (int s = -1; s <= 1; s += 2) { float t = A; v3 e = sub(p, V(s * (4.5f + 13 * t), 17 + 26 * t - 39 * t * t + (s > 0 ? 2 * (1 - t) : 0), 9 + 8 * t)); e = rz(e, s * t * 3); PUT(egg(e, 4.0f, 4.2f, 2.3f), WHITE); PUT(egg(sub(e, V(1.0f, -0.8f, 1.7f)), 1.8f, 2.0f, 1.1f), BLACK); }
+}
+static void zipper(v3 p) { /* the slider at the foot of a strip. T: its tab swings. K 1: running */
+  PUT(smax(box(sub(p, V(0, 0.6f, 0)), 3.9f, 4.4f, 1.7f, 1.2f), -box(sub(p, V(0, -3.4f, 0)), 1.0f, 2.2f, 4, 0.4f), 0.5f), SILVER); PUT(bow(p, V(0, 3.6f, 1.4f), V(0, -2.2f, 1.4f), V(0, 0.8f, 5.6f), 0.95f), STEEL);
+  v3 q = sub(p, V(0, -0.6f, 3.6f)); q = rz(q, (K ? PI : 0) + 0.34f * cy_(0)); PUT(ring(V(q.x, q.z, q.y + 1.6f), 1.7f, 0.6f), STEEL); v3 t = sub(q, V(0, -8.2f, 0.4f)); float d = box(t, 2.5f - 0.10f * t.y, 5.0f, 0.9f, 0.8f); d = fmaxf(d, -(len(V(t.x, t.y - 3.2f, 0)) - 0.95f)); PUT(d, RED); PUT(ring(V(t.x, t.z - 0.9f, (t.y + 1.2f) * 0.62f), 1.35f, 0.24f), CREAM);
+}
+static void teeth(v3 p) { /* a piece of closed zipper, twelve units long. It repeats up and down */
+  float y = p.y - floorf(p.y / 12) * 12; PUT(box(V(p.x, 0, p.z + 1.2f), 6.4f, 9, 0.6f, 0.3f), RED); for (int s = -1; s <= 1; s += 2) PUT(sphere(V(p.x - s * 5.2f, fmodf(y + 0.9f, 2.4f) - 1.2f, p.z + 0.7f), 0.42f), CREAM);
+  float k = y / 1.5f, i = floorf(k), v = (k - i - 0.5f) * 1.5f; int s = ((int)i & 1) ? 1 : -1; PUT(box(V(p.x - s * 0.9f, v, p.z), 2.0f, 0.56f, 1.2f, 0.4f), SILVER);
+}
+static void lasso(v3 p) { /* a loop of yarn from the Big Snarl. K: knots left. T: it tugs */
+  float tug = cy_(0) * 0.5f; v3 q = rx(sub(p, V(0, 13 + tug, 0)), 0.10f); float an = atan2f(q.z, q.x); PUTUV(ring(q, 14.2f - 0.3f * tug, 1.25f), YARNS[2], an * 30, 1.08f); PUTUV(ring(sub(q, V(0, 2.4f, 0)), 13.8f, 1.15f), YARNS[1], an * 30 + 2, 1.05f);
+  PUTUV(strand(p, V(3, 16 + tug, -14), V(0, 27, -14), V(-2, 22, -14), 1.25f), YARNS[2], p.y * 2.4f, 1.05f); PUTUV(sphere(sub(p, V(0, 27, -14)), 2.3f), YARNS[1], p.y * 3 + p.x * 2, 1.1f);
+  for (int i = 0; i < K; i++) { float a = PI / 2 + (i - (K - 1) * 0.5f) * 0.66f; v3 k = sub(q, V(14.4f * cosf(a), 1.2f, 14.4f * sinf(a))); PUTUV(sphere(k, 2.7f), YARNS[1], k.y * 3 + k.x * 2, 1.12f); for (int s = -1; s <= 1; s += 2) PUTUV(strand(k, V(s, 0, 1), V(s * 4.4f, -3.6f, 1.4f), V(s * 4, 3.4f, 2), 0.85f), YARNS[1], k.y * 4, 1.1f); }
+}
+static void cord(v3 p) { /* a piece of the yarn that the loop hangs from, ten units long */ PUTUV(pill(p, V(0, -5.6f, 0), V(0, 5.6f, 0), 1.25f, 1.25f), YARNS[2], p.y * 2.4f + p.x * 1.2f, 1.05f); }
+static void hand(v3 p) { /* shows where to tap: a mitten with a thimble. Its fingertip is at 0,0 */
+  v3 t = V(p.x, -p.y - 5.2f, p.z); float R = mixf(3.4f, 4.3f, sat((t.y + 5) / 10)), rr = sqrtf(t.x * t.x + t.z * t.z), d = smax(rr - R, fabsf(t.y) - 5.2f, 2.2f) * 0.9f; if (d < 1.5f) { float ro = 1.9f, i = floorf(t.y / ro), a = (atan2f(t.z, t.x) / TAU + (((int)i & 1) ? 0.05f : 0)) * 10, u = (a - roundf(a)) * TAU * R / 10, v = t.y - (i + 0.5f) * ro; d += 0.34f * (1 - smooth(0.2f, 0.8f, sqrtf(u * u + v * v))); } PUT(d, SILVER); PUT(ring(sub(t, V(0, 4.9f, 0)), 4.3f, 0.6f), STEEL);
+  PUT(pill(p, V(0, -9, 0), V(0.6f, -17, 0), 3.5f, 3.8f), CREAM); PUT(egg(sub(p, V(2.6f, -22, 0)), 7.4f, 7.6f, 4.6f), CREAM); PUT(pill(p, V(-2.6f, -23, 1), V(-7.4f, -17.4f, 1.6f), 3.3f, 2.8f), CREAM); for (int i = 0; i < 3; i++) PUT(pill(p, V(4.2f + i * 2.5f, -16.4f - i * 1.2f, 1.6f), V(4.2f + i * 2.2f, -21.6f - i * 0.6f, 3.2f), 2.2f, 2.0f), CREAM);
+  { v3 c = sub(p, V(2.6f, -30.6f, 0)); float w = 0.75f + 0.3f * fabsf(sinf(c.x * 2.2f)); PUTUV(box(c, 7.0f, 3.2f, 4.6f, 1.6f) - 0.2f * fabsf(sinf(c.x * 2.2f)), fabsf(c.y) < 1.1f ? KNITA : KNITB, 0, w); }
+}
+static void needle(v3 p) { /* stands on its point at 0,0 and leans */ PUT(pill(p, V(0, 0, 0), V(5.5f, 17, 0), 0.22f, 0.85f), SILVER); PUT(fmaxf(pill(p, V(5.5f, 17, 0), V(6.4f, 19.6f, 0), 1.05f, 0.8f), -(len(V((p.x - 6) * 1.5f, p.y - 18.4f, 0)) - 0.5f)), SILVER); PUTUV(strand(p, V(6, 18.4f, 0.5f), V(15, 5, 0), V(16, 24, 2), 0.42f), RED, p.x * 4, 1); }
+static void pin(v3 p) { /* marks how far the evening has come */ PUT(pill(p, V(0, 0, 0), V(0, 7, 0), 0.25f, 0.5f), STEEL); PUT(sphere(sub(p, V(0, 9.4f, 0)), 3.1f), BUTTON[K]); }
+static void tuft(v3 p) { /* a puff of loose wool. A: how far it has flown */ float r = 2.5f + 9 * A, z = 2.6f * (1 - A * 0.75f) + 0.15f; for (int i = 0; i < 7; i++) { float a = i * TAU / 7 + 0.3f * (i & 1); v3 q = sub(p, V(cosf(a) * r, sinf(a) * r, 0)); PUT(egg(q, z * 1.15f, z * 0.9f, z), i & 1 ? CREAM : WHITE); } if (A < 0.35f) PUT(sphere(p, 4.4f * (1 - A * 2)), WHITE); }
 static void cagef(v3 p) { /* knotted out of yarn. K 1: undone */
   v3 q = sub(p, V(0, 13, 0)); int cc[2] = {YARNS[4], YARNS[5]}; float l = len(q); if (K == 0 || q.y < -4) { for (int i = 0; i < 7; i++) { v3 r = ry(q, i * PI / 7); float d = fabsf(sqrtf(r.x * r.x + r.y * r.y) - 11.4f); d = sqrtf(d * d + r.z * r.z) - 0.85f; if (K && q.y > -5) d = 9; PUTUV(d, cc[i & 1], atan2f(r.y, r.x) * 12, 1); } for (int i = -1; i <= 1; i++) { float y = i * 5.6f, R = sqrtf(11.4f * 11.4f - y * y); if (K && i > -1) continue; PUTUV(ring(sub(q, V(0, y, 0)), R, 0.85f), cc[0], atan2f(q.z, q.x) * 14, 1); } } (void)l;
   if (K == 0) PUTUV(strand(q, V(0, 11, 0), V(0, 19, 0), V(3, 15, 0), 0.9f), cc[1], q.y * 5, 1);
@@ -184,11 +212,13 @@ static const Sheet sheets[] = {
   {"cotton", cotton, 40, 62, 20, 55, 4.5f, 0.42f, 0.5f, 34, 26}, {"buzz", buzz, 52, 50, 26, 44, 4.5f, 0.42f, 0.34f, 30, 18}, {"turtle", turtle, 42, 46, 21, 36, 4.5f, 0.46f, 0.55f, 30, 14}, {"possum", possum, 56, 48, 27, 39, 4.5f, 0.46f, 0.5f, 34, 16}, {"ollie", ollie, 40, 46, 20, 38, 4.5f, 0.42f, 0.5f, 28, 16}, {"dilly", dilly, 44, 52, 22, 43, 4.5f, 0.42f, 0.5f, 32, 20},
   {"tangle", tangle, 46, 44, 23, 36, 4.5f, 0.42f, 0.5f, 28, 16}, {"slip", slip, 40, 42, 20, 35, 4.5f, 0.42f, 0.5f, 26, 15}, {"bundle", bundle, 48, 50, 24, 41, 4.5f, 0.42f, 0.5f, 32, 18}, {"snag", snag, 52, 56, 27, 45, 4.5f, 0.42f, 0.5f, 38, 20}, {"snarl", snarl, 120, 132, 60, 116, 3.6f, 0.38f, 0.5f, 78, 46},
   {"coin", coin, 15, 16, 7.5f, 13, 5, 0.12f, 0, 9, 6}, {"star", star, 18, 18, 9, 15, 5, 0.12f, 0, 11, 7}, {"heart", heart, 16, 16, 8, 13, 5, 0.12f, 0, 10, 6}, {"cage", cagef, 32, 42, 16, 35, 4.5f, 0.42f, 0.4f, 24, 13},
+  {"curl", curl, 60, 48, 30, 36, 4, 0.42f, 0.4f, 42, 14}, {"zipper", zipper, 20, 34, 10, 17, 5, 0.10f, 0, 20, 0}, {"teeth", teeth, 14, 12, 7, 0, 5, 0, 0, 0, 0}, {"lasso", lasso, 42, 40, 21, 33, 4.2f, 0.42f, 0, 40, 14}, {"cord", cord, 6, 14, 3, 7, 4.2f, 0, 0, 9, 0}, {"hand", hand, 26, 40, 11, 2, 4.5f, 0, 0, 30, -17}, {"needle", needle, 22, 26, 3, 23, 5, 0, 0, 24, 11}, {"pin", pin, 10, 16, 5, 14, 5, 0.1f, 0, 12, 7}, {"tuft", tuft, 30, 30, 15, 15, 4, 0, 0, 18, 0},
 };
 int main(int argc, char **argv) {
   /* quilt <sheet> <T> <A> <B> <K> <I> <LID> <OUCH> <DRESS> <SPIN> <aa> <ppu scale> <seed> > raw RGBA, size on stderr */
+  if (argc == 2 && !strcmp(argv[1], "list")) { for (size_t i = 0; i < sizeof sheets / sizeof *sheets; i++) printf("%s %g %g %g %g %g\n", sheets[i].name, sheets[i].w, sheets[i].h, sheets[i].ax, sheets[i].ay, sheets[i].ppu); return 0; }
   if (argc < 13) return 2; colors(); wind(5); const Sheet *q = 0; for (size_t i = 0; i < sizeof sheets / sizeof *sheets; i++) if (!strcmp(sheets[i].name, argv[1])) q = &sheets[i]; if (!q) return 3;
   T = atof(argv[2]); A = atof(argv[3]); B = atof(argv[4]); K = atoi(argv[5]); I = atoi(argv[6]); LID = atof(argv[7]); OUCH = atof(argv[8]); DRESS = atoi(argv[9]); SPIN = atof(argv[10]); studio(); S.aa = atoi(argv[11]); float z = atof(argv[12]); S.seed = argc > 13 ? atoi(argv[13]) : 1;
-  S.w = q->w; S.h = q->h; S.ax = q->ax; S.ay = q->ay; S.ppu = q->ppu * z; S.tilt = q->tilt; S.ground = q->ground; hold = V(0, q->cy, 0); holdr = q->r; (void)thim;
+  S.w = q->w; S.h = q->h; S.ax = q->ax; S.ay = q->ay; S.ppu = q->ppu * z; S.tilt = q->tilt; S.ground = q->ground; hold = V(0, q->cy, 0); holdr = q->r;
   int W = (int)lroundf(S.w * S.ppu), H = (int)lroundf(S.h * S.ppu); uint8_t *o = calloc((size_t)W * H, 4); render(o, W * 4, q->s); fprintf(stderr, "%d %d", W, H); fwrite(o, 4, (size_t)W * H, stdout); free(o); return 0;
 }

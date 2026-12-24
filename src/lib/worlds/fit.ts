@@ -3,17 +3,24 @@ import { ATLAS } from './atlas.generated';
 import { CLIMB_H, CLIMB_W } from './climb';
 import { VIEW_H } from './core';
 import { REPLAY } from './session';
-import type { WorldId } from './types';
+import { isBoardId, type WorldId } from './types';
 
 /** The levels were laid out for a view this wide. Wider screens may show a little more, never less. */
 const LEAST_W = 190;
 const MOST_W = 240;
+
+/** The two board levels are always 200 wide. They need this much height, and show more sky or more shop when there is room. */
+export const BOARD = { w: 200, least: 328, most: 392 };
 
 /** `u` is points per game unit. `w` and `h` are how many units can be seen. */
 export type Fit = { u: number; w: number; h: number };
 
 /** `dots` is how many screen dots make one point (PixelRatio). */
 export function fitStage(id: WorldId, width: number, height: number, dots: number, watch: boolean): Fit {
+  if (isBoardId(id)) {
+    const s = Math.max(1, Math.floor(Math.min(width / BOARD.w, height / BOARD.least) * dots * 4) / 4);
+    return { u: s / dots, w: BOARD.w, h: Math.max(BOARD.least, Math.min(BOARD.most, Math.floor((height * dots) / s))) };
+  }
   const up = id === 'climb';
   const h = up ? CLIMB_H : VIEW_H;
   const need = up ? CLIMB_W : watch ? REPLAY.viewW : LEAST_W;

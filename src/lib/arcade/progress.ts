@@ -20,7 +20,7 @@ export type Progress = {
   hero: HeroId;
   difficulty: Difficulty;
   sound: boolean;
-  /** Tunes in the seven drawn levels. Only heard while `sound` is on too. */
+  /** Tunes in the drawn levels. Only heard while `sound` is on too. */
   music: boolean;
 };
 

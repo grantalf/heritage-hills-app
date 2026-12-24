@@ -82,7 +82,7 @@ export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPl
 }
 
 /** Which part of the picture the photo shows, in game units from the top. */
-const CROP: Record<WorldId, [top: number, height: number]> = { ink: [62, 116], cartoon: [40, 132], climb: [38, 104], poster: [72, 128], paper: [2, 156], anime: [34, 136], finale: [14, 150] };
+const CROP: Record<WorldId, [top: number, height: number]> = { ink: [62, 116], cartoon: [40, 132], climb: [38, 104], poster: [72, 128], paper: [2, 156], anime: [34, 136], quilt: [22, 150], pinata: [186, 142], finale: [14, 150] };
 
 /** A happy moment of the rescue, standing still. */
 function Photo({ world, session, pictures }: { world: WorldInfo; session: WorldSession; pictures: Pictures }) {

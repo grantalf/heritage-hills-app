@@ -52,6 +52,13 @@ def back(ppu=2.0):
     return col * v, None
 
 
+def lit(ppu=2.0):
+    """The same shop once the party is on: every lamp lit, warm and bright."""
+    h, w = 400, W; col, _ = back(ppu); hh, ww = col.shape[:2]; x, y = grid(hh, ww, ppu); grey = col.mean(axis=2, keepdims=True); col = np.clip(grey + (col - grey) * 1.5, 0, 1); lamp = np.exp(-((x - 100) ** 2 / 105 ** 2 + (y - 190) ** 2 / 190 ** 2))[..., None]
+    light_ = rgb('#ff9a3c') * 0.62 * lamp + rgb('#ff4f8e') * 0.26 * np.exp(-((x - 8) ** 2 / 70 ** 2 + (y - 250) ** 2 / 150 ** 2))[..., None] + rgb('#ffd45a') * 0.34 * np.exp(-((x - 100) ** 2 / 60 ** 2 + (y - 120) ** 2 / 90 ** 2))[..., None] + rgb('#ff6a5a') * 0.12
+    return (1 - (1 - np.clip(col * 1.25, 0, 1)) * (1 - np.clip(light_, 0, 0.92))).astype(np.float32), None
+
+
 def beam(ppu=4.0):
     """The wooden beam everything hangs from. It comes down on ropes."""
     h, w = 24, W; hh, ww = round(h * ppu), round(w * ppu); x, y = grid(hh, ww, ppu); g = noise(hh, ww, 4 * ppu, 4, 7); wv = noise(hh, ww, 60 * ppu, 3, 9); lines = 0.5 + 0.5 * np.sin((y * 2.6 + wv * 16) * 2.3); m = ((y > 7) & (y < 19)).astype(np.float32); col = rgb('#8a5230') * (0.70 + 0.34 * lines + 0.30 * g)[..., None]; e = np.clip(np.minimum(y - 7, 19 - y) / 1.6, 0, 1); hgt = np.sqrt(e * (2 - e)) * 1.8 * ppu + lines * 0.8
@@ -101,7 +108,7 @@ def glow(ppu=2.0):
     return np.concatenate(out, 1), np.concatenate(al, 1)
 
 
-MAKE = {'back': back, 'beam': beam, 'flag': flag, 'counter': counter, 'glow': glow}
+MAKE = {'back': back, 'lit': lit, 'beam': beam, 'flag': flag, 'counter': counter, 'glow': glow}
 if __name__ == '__main__':
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); PROGRAM = sys.argv[2]
     for name in sys.argv[3:] or MAKE: c, a = MAKE[name](); save(out / f'{name}.png', c, a); print(name, c.shape)
