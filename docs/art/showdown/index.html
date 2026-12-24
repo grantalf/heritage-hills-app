@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heritage Hills art showdown</title>
+<meta name="claude:search" content="An art direction pitch for a neighborhood app and its games. Four styles draw the same animated scene, storybook map and character card: lit pixel art, cut paper, ink and watercolor, and a screen-printed poster. A slider puts any two side by side, and a scorecard compares them. Also called a style comparison or art pitch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Bowlby+One&family=Gochi+Hand&family=Grandstander:wght@800&family=National+Park:wght@700;800&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#17191c,#f3f4f2);--soft:light-dark(#53585e,#b9bec2);--line:light-dark(#d5d9dc,#363b40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.06;text-wrap:balance}
+canvas{display:block;width:100%;height:auto}
+canvas.px{image-rendering:pixelated}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f86ff;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#ring{padding:28px 0 36px}
+#ring h1{font:800 clamp(38px,9vw,68px)/1 'National Park',sans-serif}
+#ring .lead{margin-top:12px;max-width:38em;color:var(--soft)}
+#stage{position:relative;max-width:1120px;margin:22px auto 0;aspect-ratio:16/9;background:#222;overflow:hidden;touch-action:pan-y}
+#stage canvas{position:absolute;inset:0;height:100%}
+#stage i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;pointer-events:none;box-shadow:0 0 0 1px #0006}
+#stage i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff linear-gradient(#17191c,#17191c) center/2px 16px no-repeat;box-shadow:-7px 0 0 -20px #17191c,0 1px 6px #0007}
+#stage{cursor:ew-resize}#stage input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+#stage input:focus-visible+i{outline:3px solid #2f86ff;outline-offset:3px}
+.corners{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:14px}.corners button{grid-column:1/-1}
+@media(min-width:620px){.corners{grid-template-columns:1fr 1fr auto}.corners button{grid-column:auto;min-width:120px}}
+.corners label{display:block;font-size:14px;color:var(--soft)}
+.corners select{display:block;width:100%;margin-top:4px;min-height:48px;padding:0 10px;font-size:17px;font-weight:700;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.corners button{min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+#ring nav{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding:4px 20px;max-width:1120px;margin-inline:auto}#ring nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:light-dark(#edf0f1,#272b30);color:var(--ink);text-decoration:none;font-size:16px;font-weight:700}
+</style>
+<section id="ring">
+  <div class="wrap">
+    <h1>Art showdown</h1>
+    <p class="lead">Four art styles draw the same eight seconds of play: Dilly the armadillo crosses the Mighty Bridge, bonks a ghoul in a traffic cone, and frees a cottontail. Drag across the picture to compare them.</p>
+  </div>
+  <div id="stage"><canvas id="left"></canvas><canvas id="right"></canvas><input id="split" type="range" min="0" max="100" value="50" aria-label="Slide between the two styles"><i></i></div>
+  <div class="wrap corners">
+    <label>Left<select id="pickL"></select></label>
+    <label>Right<select id="pickR"></select></label>
+    <button id="pause" type="button">Pause</button>
+  </div>
+  <nav aria-label="Jump to"><a href="#golden">Golden Hour</a><a href="#paper">Paper Creek</a><a href="#ink">Wet Ink</a><a href="#poster">Gig Poster</a><a href="#score">Scorecard</a><a href="#call">My call</a></nav>
+</section>
+
+<style>
+.c{padding:48px 0 56px}
+.c h2{font-size:clamp(40px,10vw,76px)}
+.c .pitch{margin-top:12px;max-width:36em;font-size:19px}
+.c .jab{margin-top:16px;font-size:22px;line-height:1.25;max-width:26em}.c .jab small{display:block;font:400 15px/1.4 'Atkinson Hyperlegible Next',system-ui,sans-serif;margin-bottom:2px;opacity:.85}
+.c .play{position:relative;max-width:1120px;margin:24px auto 0}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;padding:5px 10px;background:var(--tagbg);color:var(--tagink);font-size:16px;line-height:1.2;pointer-events:none;border-radius:var(--r)}.hud svg{height:16px;width:auto;display:block}.hud span{display:flex;gap:4px}
+#paper .play canvas,#ink .play canvas{touch-action:pan-y;cursor:grab}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ctl b{flex:1 1 100%;font-size:16px}
+.ctl button{min-height:48px;padding:0 18px;font-weight:700;cursor:pointer;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);color:var(--on)}
+.ctl button[aria-pressed=true]{background:var(--pop);color:var(--onpop);border-color:var(--pop)}
+.ctl input{flex:1 1 220px;height:48px;accent-color:var(--pop)}
+.duo{display:grid;gap:28px;margin-top:32px}
+.map{position:relative}
+.map span{position:absolute;font-size:14px;line-height:1.1;font-weight:700;padding:3px 7px;background:var(--tagbg);color:var(--tagink);white-space:nowrap}
+.map .a{left:9.5%;bottom:4%}.map .b{right:24%;top:3%}.map .d{right:1.5%;top:29%}
+.duo h3{font-size:24px;margin-bottom:12px}
+.card{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:16px;padding:14px;background:var(--card);border:var(--cb);border-radius:var(--r);box-shadow:var(--cs);align-items:center}
+.card h4{margin:0;font-size:27px;line-height:1.05}.card p{font-size:16px;margin-top:6px;line-height:1.4}
+.card em{display:inline-block;margin-top:12px;font-style:normal;font-weight:700;padding:10px 16px;background:var(--pop);color:var(--onpop);border-radius:var(--r);box-shadow:var(--bs)}
+.strip{margin-top:18px}
+.facts{display:grid;gap:18px;margin-top:34px;padding-top:26px;border-top:2px solid var(--edge)}
+.facts dt{font-weight:700;font-size:19px}.facts dd{margin:4px 0 0;max-width:34em}
+@media(min-width:820px){.duo{grid-template-columns:1.25fr 1fr}.facts{grid-template-columns:repeat(3,1fr)}}
+#golden{background:#2a1f4a;color:#ffeccb;--on:#ffeccb;--card:#3d2f66;--edge:#8c68b0;--pop:#ffc85e;--onpop:#2a1a38;--r:0;--cb:4px solid #ffc85e;--cs:inset 0 0 0 4px #231530;--bs:inset -3px -3px 0 #c98436;--tagbg:#231530;--tagink:#ffe9a6}
+#golden h2,#golden h3,#golden h4,#golden em,#golden .jab,#golden .hud,#golden .map span{font-family:'Pixelify Sans',monospace}
+#paper{background:#f6c08a;color:#3a2530;--on:#3a2530;--card:#fff3dc;--edge:#a45a3c;--pop:#c93a37;--onpop:#fff;--r:14px;--cb:0;--cs:0 5px 0 #0002,0 12px 20px #5a2a2055;--bs:0 3px 5px #5a2a2077;--tagbg:#fff3dc;--tagink:#3a2530}
+#paper h2,#paper h3,#paper h4,#paper em,#paper .jab,#paper .hud{font-family:'Grandstander',sans-serif;font-weight:800}#paper .map span{border-radius:5px;box-shadow:0 2px 4px #0005}
+#ink{background:#dff0ee;color:#2b2233;--on:#2b2233;--card:#fffdf6;--edge:#2b2233;--pop:#cf2f45;--onpop:#fff;--r:18px 12px 20px 10px;--cb:2.5px solid #2b2233;--cs:none;--bs:none;--tagbg:#fffdf6;--tagink:#8a1c2c}
+#ink h2,#ink h3,#ink h4,#ink em,#ink .jab,#ink .hud,#ink .map span{font-family:'Gochi Hand',cursive}#ink .map span{border:1.5px solid #2b2233;border-radius:9px 6px 10px 5px;font-size:16px;font-weight:400}
+#poster{background:#ff4b33;color:#1c1638;--on:#1c1638;--card:#ffe3a8;--edge:#1c1638;--pop:#1c1638;--onpop:#ffe3a8;--r:0;--cb:4px solid #1c1638;--cs:7px 7px 0 #1c1638;--bs:none;--tagbg:#1c1638;--tagink:#ffe3a8}
+#poster h2,#poster h3,#poster h4,#poster .jab,#poster .hud{font-family:'Bowlby One',Impact,sans-serif;font-weight:400}#poster h3{font-size:21px}#poster .jab{font-size:19px}#poster .hud{font-size:14px}#poster h4{font-size:24px}
+.play canvas,.map canvas,.card canvas{background:#0002}
+#paper .play canvas,#paper .map canvas{border-radius:10px;box-shadow:0 8px 20px #5a2a2066}
+#ink .play canvas,#ink .map canvas,#ink .card canvas{border:2.5px solid #2b2233;border-radius:14px 9px 16px 8px}
+#poster .play canvas,#poster .map canvas,#poster .card canvas{border:4px solid #1c1638}
+#golden .play canvas,#golden .map canvas,#golden .card canvas{outline:4px solid #ffc85e;outline-offset:0}
+</style>
+<main id="fighters"></main>
+
+<style>
+#score{padding:52px 0}#score h2,#call h2{font:800 clamp(34px,8vw,56px)/1.04 'National Park',sans-serif}
+#score p{margin-top:10px;color:var(--soft);max-width:38em}
+#rows{margin-top:26px;display:grid;gap:26px}
+@media(min-width:820px){#rows{grid-template-columns:1fr 1fr;gap:30px 48px}}
+#rows h3{font-size:20px;margin-bottom:8px}
+#rows div div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;margin-top:5px;font-size:15px}
+#rows u{display:block;background:light-dark(#e8ebed,#2a2f34);text-decoration:none}#rows s{display:block;height:18px;text-decoration:none}
+#call{background:#1b6340;color:#fff;padding:52px 0 64px}
+#call p{margin-top:14px;max-width:38em;font-size:18px}
+#duet{max-width:1120px;margin:26px auto 0;background:#0003}
+#call ol{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:18px;max-width:44em}
+#call li b{display:block;font-size:20px;font-family:'National Park',sans-serif}
+#call a{color:#ffd67a}
+</style>
+<section id="score"><div class="wrap">
+  <h2>Scorecard</h2>
+  <p>My scores out of 5. They’re judgment calls, not test results. Your kids’ reactions should outrank them.</p>
+  <div id="rows"></div>
+</div></section>
+<section id="call">
+  <div class="wrap">
+    <h2>My call: don’t pick one. Pair two.</h2>
+    <p>Wet Ink wins the map. Golden Hour wins the game. You explore a painted storybook, tap a place, and drop into a glowing pixel level. When you free the critters there, the color returns to that part of the map.</p>
+  </div>
+  <canvas id="duet" width="960" height="540" role="img" aria-label="The painted map opens into the pixel game"></canvas>
+  <div class="wrap">
+    <ol>
+      <li><b>Why this pair</b>It fits what you already chose: a painted map, thick-outlined pixel characters, and soft painted portraits for Pet Pals. Nothing gets thrown away.</li>
+      <li><b>What the other two are for</b>Gig Poster is perfect for event flyers, stickers and the results poster. Paper Creek could be a holiday level.</li>
+      <li><b>What stays plain</b>Alerts, forms and board tools keep the simple look with the season’s colors, so they’re easy for everyone to read.</li>
+      <li><b>What you’re looking at</b>Every picture here is original and drawn by code, at no cost. No image tool was used. It’s far past the code-drawn map you saw in November, so we can start with this and add a human illustrator’s key pieces when the budget is there.</li>
+    </ol>
+  </div>
+</section>
+
+<script src="js/core.js"></script>
+<script src="js/golden.js"></script>
+<script src="js/paper.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/poster.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
