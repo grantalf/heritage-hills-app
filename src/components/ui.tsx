@@ -32,6 +32,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Skyline } from '@/components/skyline';
 import { SignPanel } from '@/components/trail';
+import type { Lang } from '@/lib/data/types';
 import { useT } from '@/lib/i18n';
 import { isSafeLink } from '@/lib/links';
 import { usePrefs } from '@/lib/prefs';
@@ -255,7 +256,10 @@ export function IconBubble({ icon: Icon, tone = 'primary', size = 44 }: { icon: 
   );
 }
 
-/** A tappable row that goes somewhere. */
+/**
+ * A tappable row that goes somewhere. It has no spoken name of its own on purpose: phones and
+ * browsers then read every word in it, so a tag such as "Canceled" is never left out (R-15).
+ */
 export function RowLink({
   icon,
   title,
@@ -281,7 +285,6 @@ export function RowLink({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       onPress={onPress ?? (() => href && router.push(href))}
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surfaceStrong : c.surface, borderRadius: round(radius.lg) }]}>
       {icon ? <IconBubble icon={icon} tone={tone} /> : null}
@@ -303,7 +306,7 @@ export function RowLink({
 export function InfoRow({ icon, title, subtitle, right }: { icon?: LucideIcon; title: string; subtitle?: string; right?: ReactNode }) {
   const { c, round } = useUI();
   return (
-    <View accessible accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} style={[styles.row, { backgroundColor: c.surface, borderRadius: round(radius.lg) }]}>
+    <View accessible style={[styles.row, { backgroundColor: c.surface, borderRadius: round(radius.lg) }]}>
       {icon ? <IconBubble icon={icon} tone="neutral" /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="lead">{title}</Txt>
@@ -395,6 +398,15 @@ export function SampleTag() {
   return <Tag tone="sample" label={t('common.sample')} />;
 }
 
+/** Tells a screen reader which language words are in, when it is not the app's own (WCAG 3.1.2). */
+export const inLang = (lang?: Lang) => (lang ? { accessibilityLanguage: lang, lang } : {});
+
+/** For readers of a language the board has not written yet (R-04). */
+export function OnlyInTag({ only }: { only?: Lang }) {
+  const { t, language } = useT();
+  return only && only !== language ? <Tag label={t(`common.onlyIn.${only}`)} /> : null;
+}
+
 export function Notice({
   icon,
   title,
@@ -402,6 +414,7 @@ export function Notice({
   tone = 'notice',
   children,
   announce = false,
+  lang,
 }: {
   icon: LucideIcon;
   title: string;
@@ -410,6 +423,8 @@ export function Notice({
   children?: ReactNode;
   /** Set on notices that appear after an action (sent, saved, reported, deleted), so screen readers say them (WCAG 4.1.3; block 5 review, A-01). */
   announce?: boolean;
+  /** The language of the title and body, when it is not the app's own. */
+  lang?: Lang;
 }) {
   const { c, round } = useUI();
   const spoken = body ? `${title}. ${body}` : title;
@@ -428,11 +443,11 @@ export function Notice({
       style={{ backgroundColor: bg, borderRadius: round(radius.lg), padding: space.lg, gap: space.sm, borderStartWidth: 5, borderStartColor: fg }}>
       <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
         <Icon color={fg} size={24} />
-        <Txt variant="lead" style={{ flex: 1 }}>
+        <Txt variant="lead" style={{ flex: 1 }} {...inLang(lang)}>
           {title}
         </Txt>
       </View>
-      {body ? <Txt>{body}</Txt> : null}
+      {body ? <Txt {...inLang(lang)}>{body}</Txt> : null}
       {children}
     </View>
   );
@@ -610,8 +625,10 @@ const styles = StyleSheet.create({
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     minHeight: MIN_TOUCH,
+    minWidth: MIN_TOUCH,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
     borderRadius: radius.pill,

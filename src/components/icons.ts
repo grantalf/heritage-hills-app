@@ -1,4 +1,5 @@
 import {
+  Baby,
   Bird,
   BookOpen,
   Building2,
@@ -22,9 +23,11 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-import type { AlertKind, Capital, EcoSection, ShareCategory } from '@/lib/data/types';
+import type { AlertKind, Capital, EcoSection, EventCategory, ShareCategory } from '@/lib/data/types';
 
 export const ALERT_ICON: Record<AlertKind, LucideIcon> = { urgent: TriangleAlert, notice: Info, good: PartyPopper };
+
+export const CATEGORY_ICON: Record<EventCategory, LucideIcon> = { meeting: Landmark, community: Users, nature: Leaf, garden: Flower2, family: Baby };
 
 export const ECO_ICON: Record<EcoSection, LucideIcon> = {
   creek: Waves,

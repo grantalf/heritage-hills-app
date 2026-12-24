@@ -30,7 +30,8 @@ def run(p, width, height, tag, motion="no-preference"):
     page.on("pageerror", lambda e: errors.append(str(e)))
     wait = lambda ms=500: page.wait_for_timeout(ms)
     has = lambda text: page.get_by_text(text, exact=False).count() > 0
-    btn = lambda name: page.get_by_role("button", name=name)
+    # Rows are read word by word, with no period between the title and the line below it, so the period is optional.
+    btn = lambda name: page.get_by_role("button", name=re.compile(re.escape(name).replace(r"\.\ ", r"\.?\ "), re.I))
     c = lambda name, cond: check(f"[{tag}] {name}", cond)
 
     page.goto(BASE + "/critters"); wait(1500)
@@ -52,7 +53,7 @@ def run(p, width, height, tag, motion="no-preference"):
         c("the traveler walks along the roads first", has("Walking to The Creek") and not has("Hazel the Heron"))
         wait(2800)
     c("arriving opens the creek card with its host saying hello", has("Hazel the Heron") and has("I am Hazel") and has("What you can do here"))
-    btn("Look around. Animals often seen at the creek").click(); wait(500)
+    btn("Animals often seen at the creek").click(); wait(500)
     seen = page.get_by_role("button", name=re.compile(r"\. Seen (often|sometimes|rarely)"))
     c("look around lists animals seen at the creek", seen.count() >= 3)
     first = seen.first.get_attribute("aria-label").split(".")[0]

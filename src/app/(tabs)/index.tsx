@@ -1,28 +1,28 @@
 import { router } from 'expo-router';
-import { Bell, CalendarDays, Check, Leaf, Search } from 'lucide-react-native';
+import { Bell, CalendarClock, CalendarDays, CalendarX2, Check, Leaf, Megaphone, Search, UserCheck } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { EventRow } from '@/components/event-row';
 import { Emoji } from '@/components/game';
 import { ALERT_ICON } from '@/components/icons';
 import { WarnDiamond } from '@/components/trail';
-import { Btn, Card, IconBubble, Notice, RowLink, SampleTag, Screen, SectionTitle, Txt, useUI } from '@/components/ui';
+import { Btn, Card, IconBubble, inLang, Notice, OnlyInTag, RowLink, SampleTag, Screen, SectionTitle, Tag, Txt, useUI } from '@/components/ui';
 import { useLoad } from '@/lib/data/provider';
 import type { RsvpAnswer } from '@/lib/data/repository';
-import type { Alert, InviteAnswer } from '@/lib/data/types';
-import { clock, longDay, monthName, weekday } from '@/lib/dates';
+import type { Alert, CommunityEvent, InviteAnswer } from '@/lib/data/types';
+import { clock, dayAndClock, longDay, longDayInText, monthName, weekday } from '@/lib/dates';
 import { DEMO } from '@/lib/demo';
 import { useT } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import { useSession } from '@/lib/session';
 import { MIN_TOUCH, radius, space } from '@/lib/theme';
-import { daysAway, eventToAsk, openQuestions } from '@/lib/today';
+import { daysAway, eventToAsk, newsForGuests, openQuestions } from '@/lib/today';
 
 /** Home: what you should know, what is waiting for your answer, then what is coming up (D-UX-02). */
 export default function HomeScreen() {
   const { t, tl, language } = useT();
   const { setLanguage } = usePrefs();
-  const { repo, role, isNeighbor, needNeighbor } = useSession();
+  const { repo, role, isNeighbor, isBoard, needNeighbor } = useSession();
   const { c } = useUI();
   const alerts = useLoad((r) => r.listAlerts());
   const events = useLoad((r) => r.listEvents());
@@ -37,7 +37,9 @@ export default function HomeScreen() {
   const invite = isNeighbor ? [...(invites ?? [])].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] : undefined;
   const inviteAnswer = invite ? repo.getInviteAnswer(invite.id) : undefined;
 
-  const know = alerts?.length ?? 0;
+  // Someone who said yes or maybe must hear that it moved or was canceled.
+  const news = newsForGuests(events ?? [], (id) => repo.getRsvp(id));
+  const know = (alerts?.length ?? 0) + news.length;
   const urgent = (alerts ?? []).filter((a) => a.kind === 'urgent');
   const onHome = urgent.length ? urgent : (alerts ?? []).slice(0, 1);
   const answer = openQuestions(rsvp, !!event, inviteAnswer, !!invite);
@@ -45,7 +47,7 @@ export default function HomeScreen() {
 
   const days = event ? daysAway(event.startsAt, now) : 0;
   const ask = !event ? '' : days === 0 ? t('today.askToday') : days < 7 ? t('today.askDay', { day: weekday(event.startsAt, language) }) : t('today.askDate', { day: longDay(event.startsAt, language) });
-  const upcoming = (events ?? []).filter((e) => e.id !== event?.id).slice(0, 2);
+  const upcoming = (events ?? []).filter((e) => e.id !== event?.id && !e.canceledAt).slice(0, 2);
   const other = language === 'en' ? 'es' : 'en';
 
   return (
@@ -66,11 +68,16 @@ export default function HomeScreen() {
           </Txt>
         </Pressable>
       }>
+      {isBoard && repo.board.getPending() ? <RowLink icon={UserCheck} tone="urgent" title={t('board.waitingHome')} subtitle={t('board.waitingHomeHint')} href="/board" /> : null}
+      {news.map((e) => (
+        <GuestNews key={e.id} event={e} />
+      ))}
       {/* Every urgent alert, or the newest one. The rest are one tap away, so the questions stay near the top. */}
       {onHome.map((alert) => (
         <AlertLine key={alert.id} alert={alert} />
       ))}
-      {know > onHome.length ? <RowLink icon={Bell} title={t('home.allAlerts', { count: know })} href="/alerts" /> : null}
+      {(alerts?.length ?? 0) > onHome.length ? <RowLink icon={Bell} title={t('home.allAlerts', { count: alerts?.length ?? 0 })} href="/alerts" /> : null}
+      {isBoard ? <RowLink icon={Megaphone} title={t('board.title')} subtitle={t('board.subtitle')} href="/board" /> : null}
 
       {event ? (
         <Card style={{ gap: space.md }}>
@@ -171,18 +178,36 @@ export default function HomeScreen() {
 }
 
 function AlertLine({ alert }: { alert: Alert }) {
-  const { t, tl } = useT();
+  const { t, tl, language } = useT();
   return (
     <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start', paddingHorizontal: space.xs }}>
       {alert.kind === 'urgent' ? <WarnDiamond /> : <IconBubble icon={ALERT_ICON[alert.kind]} tone={alert.kind} size={46} />}
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt variant="title">{tl(alert.title)}</Txt>
-        <Txt tone="secondary">{tl(alert.body)}</Txt>
+        <Txt variant="title" {...inLang(alert.onlyIn)}>
+          {tl(alert.title)}
+        </Txt>
+        <Txt tone="secondary" {...inLang(alert.onlyIn)}>
+          {tl(alert.body)}
+        </Txt>
         {alert.kind === 'urgent' ? <Txt variant="small">{t('alerts.emergencyLine')}</Txt> : null}
-        {alert.sample ? <SampleTag /> : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {alert.correctedAt ? <Tag label={t('alerts.corrected', { when: dayAndClock(alert.correctedAt, language) })} /> : null}
+          <OnlyInTag only={alert.onlyIn} />
+          {alert.sample ? <SampleTag /> : null}
+        </View>
       </View>
     </View>
   );
+}
+
+/** For someone who said yes or maybe: it is off, or it moved. Tap for the details. */
+function GuestNews({ event }: { event: CommunityEvent }) {
+  const { t, tl, language } = useT();
+  const off = !!event.canceledAt;
+  const when = off ? event.startsAt : (event.oldStartsAt ?? event.startsAt);
+  const was = t('events.movedBody', { day: longDayInText(when, language), time: clock(when, language) });
+  const now = t('today.movedBody', { day: longDayInText(event.startsAt, language), time: clock(event.startsAt, language) });
+  return <RowLink icon={off ? CalendarX2 : CalendarClock} tone={off ? 'urgent' : 'notice'} title={t(off ? 'today.canceled' : 'today.moved', { title: tl(event.title) })} subtitle={off ? was : `${now} ${was}`} href={{ pathname: '/event/[id]', params: { id: event.id } }} />;
 }
 
 /** Yes, Maybe, No. Wide gaps and tall buttons, for big thumbs and shaky hands. */

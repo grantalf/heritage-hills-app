@@ -4,12 +4,14 @@
  * review it before launch.
  */
 import type { StringKey } from './en';
+import { boardEs } from './board.es';
 import { rescueEs } from './rescue.es';
 import { questEs } from './quest.es';
 import { cardsEs } from './cards.es';
 import { workshopEs } from './workshop.es';
 
 export const es: Record<StringKey, string> = {
+  ...boardEs,
   ...workshopEs,
   ...rescueEs,
   ...questEs,
@@ -36,7 +38,7 @@ export const es: Record<StringKey, string> = {
   'role.board': 'Mesa directiva',
   'role.visitor.can': 'Los visitantes pueden leer todo lo público. No hace falta iniciar sesión.',
   'role.neighbor.can': 'Los vecinos iniciaron sesión y mostraron que viven aquí. Pueden decir que van a los eventos, compartir, ser voluntarios y responder encuestas.',
-  'role.board.can': 'La mesa directiva también puede publicar avisos. Otra persona de la mesa debe confirmarlos.',
+  'role.board.can': 'La mesa directiva también puede publicar avisos, eventos, actas y decisiones. Los avisos urgentes necesitan a otra persona de la mesa.',
 
   'home.title': 'Heritage Hills',
   'home.subtitle': 'Cuidamos nuestro lugar y nos cuidamos entre todos',
@@ -278,7 +280,7 @@ export const es: Record<StringKey, string> = {
   'decisions.intro': 'Cada decisión se agrega a este registro. Las entradas anteriores no se pueden cambiar ni borrar. Cualquiera puede comprobarlo.',
   'decisions.check': 'Comprobar el registro',
   'decisions.okTitle': 'No se cambió ninguna entrada (entradas 1 a {count})',
-  'decisions.okBody': 'Cada entrada todavía coincide con la anterior. Para estar seguro de que no se quitó nada al final, compare este código con el de las últimas actas de la junta:',
+  'decisions.okBody': 'Cada entrada todavía coincide con la anterior.',
   'decisions.brokenTitle': 'El registro no coincide',
   'decisions.brokenBody': 'Se cambió la entrada {index} o una anterior. Por favor avise a la mesa directiva.',
   'decisions.entry': 'Entrada {index}',
@@ -711,26 +713,4 @@ export const es: Record<StringKey, string> = {
   'signIn.householdPrivacy': 'Guardamos solo su cuadra, no el número de su casa.',
   'signIn.doneTitle': 'Bienvenido, vecino',
   'signIn.doneBody': 'Ahora puede confirmar asistencia, compartir, ser voluntario y responder encuestas. Nada sobre usted es visible para otros hasta que usted lo active.',
-
-  'board.title': 'Herramientas de la mesa directiva',
-  'board.subtitle': 'Publique un aviso con otra persona de la mesa',
-  'board.onlyBoard': 'Para la mesa directiva',
-  'board.onlyBoardHint': 'Elija "Mesa directiva" en la página Más para probar esto.',
-  'board.twoTitle': 'Siempre dos personas',
-  'board.twoBody': 'Una persona de la mesa escribe un aviso. Otra persona distinta debe confirmarlo antes de que salga. Nadie puede actuar solo.',
-  'board.newAlert': 'Escribir un aviso',
-  'board.kind': 'Tipo de aviso',
-  'board.alertTitle': 'Título',
-  'board.alertBody': 'Mensaje',
-  'board.alertBodyHint': 'Corto y sencillo. Diga qué hacer.',
-  'board.askSecond': 'Pedir confirmación a otra persona de la mesa',
-  'board.waitingTitle': 'Esperando a otra persona de la mesa',
-  'board.confirmSelf': 'Intentar confirmarlo yo mismo',
-  'board.confirmOther': 'Confirmar como otra persona de la mesa (demostración)',
-  'board.cancelDraft': 'Cancelar este aviso',
-  'board.sameTitle': 'No puede confirmar su propio aviso',
-  'board.sameBody': 'Tiene que hacerlo otra persona de la mesa. Así la aplicación se mantiene segura sin que una sola persona mande.',
-  'board.sentTitle': 'El aviso fue publicado',
-  'board.sentBody': 'Ahora aparece en Inicio y en Avisos.',
-  'board.translateNote': 'En la aplicación final, una persona traductora revisa el español antes de que salga un aviso.',
 };

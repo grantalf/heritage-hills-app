@@ -130,15 +130,16 @@ Each brief has: what to type, what to read, steps, and how to know it is done. "
 - **Type:** `Continue from STATUS.md. Do HANDOVER.md task T-10. Work unattended.`
 - **Model:** Opus. This is the highest-risk build left.
 - **Before starting:** T-09 decided, the association's accounts exist (CHECKLIST.md), and the board has approved the privacy principles.
-- **Steps:** follow SECURITY.md and the backend requirements B-1 to B-23 in `docs/reviews/2026-11-17-security-privacy.md` section 4. Write the access rules first, with a test for each rule that proves the wrong person is refused. Email code sign-in (D-025). Household code verification (D-026). Consent ledger. Export and delete. Two-person rule enforced on the server. Sample data kept out of the store build (D-013): add the real repository in `src/lib/data/provider.tsx`, chosen when `DEMO` is false. Then run T-02's security reviewer again on the backend.
+- **Steps:** follow SECURITY.md and the backend requirements B-1 to B-23 in `docs/reviews/2026-11-17-security-privacy.md` section 4, and the board's rules B-24 to B-33 in `docs/reviews/2026-12-23-board-side.md`. Write the access rules first, with a test for each rule that proves the wrong person is refused. Email code sign-in (D-025). Household code verification (D-026). Consent ledger. Export and delete. Two-person rule enforced on the server. Sample data kept out of the store build (D-013): add the real repository in `src/lib/data/provider.tsx`, chosen when `DEMO` is false. Then run T-02's security reviewer again on the backend.
 - **Done when:** every "needs backend" finding in REVIEW_BLOCK5.md is closed and every rule in SECURITY.md has a passing test.
 - **Stop for the human:** creating accounts, anything that costs money, loading any real resident data.
 
 ### T-11. Wave 1 for real
 - **Type:** `Continue from STATUS.md. Do HANDOVER.md task T-11. Work unattended.`
 - **Model:** Sonnet.
-- **Steps:** replace sample content with board-approved content, add push alerts, publish the web app on the association's domain.
-- **Needs a human:** board-approved content; the domain.
+- **Already built in the draft (2026-12-23):** the board's side (D-WAVE-01), in `src/app/board/`, on sample data: alerts to fix or take down, events, minutes, decisions and the feedback button. The rules are in `src/lib/board.ts`. The screens only need the real data behind `BoardRepository`.
+- **Steps:** replace sample content with board-approved content, set `FEEDBACK_EMAIL` in `src/lib/contacts.ts`, add the switch that hides later-wave features (R-05) and "Add to my calendar" (R-11), add push alerts, publish the web app on the association's domain.
+- **Needs a human:** board-approved content; the domain; the association's email address; at least two officers for urgent alerts.
 
 ### T-12. Store release
 - **Type:** `Continue from STATUS.md. Do HANDOVER.md task T-12.`

@@ -22,7 +22,7 @@ test('the demo switch is read strictly: only an explicit true turns it on', () =
 test('the role picker, the pretend second officer and the workshop sit behind the switch', () => {
   assert.match(read('src/app/(tabs)/more.tsx'), /\{DEMO \? \(\s*<Card>/);
   assert.match(read('src/app/(tabs)/more.tsx'), /\{DEMO \? <RowLink icon=\{Gamepad2\}/);
-  assert.match(read('src/app/board.tsx'), /\{DEMO \? \(\s*<Btn\s+icon=\{BadgeCheck\}\s+label=\{t\('board.confirmOther'\)\}/);
+  assert.match(read('src/app/board/index.tsx'), /\{DEMO \? \(\s*<Btn\s+icon=\{BadgeCheck\}\s+label=\{t\('board.confirmOther'\)\}/);
 });
 
 test('this preview build is a demo build, and says so', () => {
@@ -30,8 +30,15 @@ test('this preview build is a demo build, and says so', () => {
   assert.equal(app.expo.extra.demo, true);
 });
 
+test('a real build must have a real address for the board\'s feedback', () => {
+  const app = JSON.parse(read('app.json')) as { expo: { extra: { demo?: boolean } } };
+  assert.ok(app.expo.extra.demo === true || FEEDBACK_EMAIL, 'set FEEDBACK_EMAIL in src/lib/contacts.ts');
+  if (FEEDBACK_EMAIL) assert.ok(isSafeLink(`mailto:${FEEDBACK_EMAIL}`) && !/example/.test(FEEDBACK_EMAIL));
+});
+
 // ---------- Smaller fixes from the same review ----------
 
+import { FEEDBACK_EMAIL } from '../src/lib/contacts';
 import { isSafeLink } from '../src/lib/links';
 import { activePacks, packIsOn, PACKS } from '../src/lib/arcade/skins';
 import * as content from '../src/lib/data/content';
@@ -63,4 +70,9 @@ test('counts of one read naturally in English and Spanish', () => {
   assert.equal(translate('en', 'events.going', { count: 12 }), '12 neighbors are going');
   assert.equal(translate('es', 'events.going', { count: 1 }), '1 vecino va a ir');
   assert.equal(translate('es', 'cards.noteLeft', { count: 1 }), 'Queda 1 letra');
+});
+
+test('a Spanish sentence that ends in "p.m." has one period, not two', () => {
+  assert.equal(translate('es', 'today.movedBody', { day: 'martes, 29 de diciembre', time: '6:30 p.m.' }), 'Ahora es el martes, 29 de diciembre, 6:30 p.m.');
+  assert.equal(translate('en', 'today.movedBody', { day: 'Tuesday', time: '6:30 PM' }), 'It is now Tuesday at 6:30 PM.');
 });

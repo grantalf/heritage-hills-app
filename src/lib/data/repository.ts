@@ -5,17 +5,17 @@
  * screen has to change.
  */
 import type { RecordEntry, VerifyResult } from '../audit';
-import type { Audience, ConsentField, ConsentRow, PendingAction } from '../rules';
+import type { Audience, ConsentField, ConsentRow } from '../rules';
 import type { ArtSpec } from '@/components/critter-art';
 
 import type { DetectiveCase } from '../cases';
 import type { Observations } from '../patterns';
 import type { WeatherReport } from '../sky';
 import type { BingoCard, Critter, GameState, Pet, PetKind, Zone } from './game-types';
+import type { BoardRepository } from './board-repository';
 import type { PetCardsRepository } from './petcard-repository';
 import type {
   Alert,
-  AlertKind,
   Article,
   AssociationDoc,
   CapitalMeasure,
@@ -28,7 +28,7 @@ import type {
   HelpIdea,
   Invite,
   InviteAnswer,
-  L,
+  Minutes,
   MonthTip,
   Office,
   Opportunity,
@@ -42,9 +42,6 @@ import type {
 
 export type RsvpAnswer = 'going' | 'maybe' | 'no';
 
-export type AlertDraft = { kind: AlertKind; title: L; body: L };
-export type PendingAlert = PendingAction & { draft: AlertDraft };
-
 export type FlowersState = { receiving: boolean; paused: boolean; delivering: boolean };
 
 export interface Repository {
@@ -56,6 +53,8 @@ export interface Repository {
   /** The latest weather for the whole neighborhood, from our own server. Nothing when there is none. */
   getWeather(): Promise<WeatherReport | undefined>;
   listAlerts(): Promise<Alert[]>;
+  /** Alerts that ended or were taken down, newest first. A mistake comes without its words. */
+  listPastAlerts(): Promise<Alert[]>;
   /** Events that have not ended yet, soonest first. */
   listEvents(): Promise<CommunityEvent[]>;
   /** Finds past events too, so an old link still opens. */
@@ -71,6 +70,8 @@ export interface Repository {
   listOffices(): Promise<Office[]>;
   listDocs(): Promise<AssociationDoc[]>;
   listDecisions(): Promise<RecordEntry<DecisionContent>[]>;
+  /** Newest meeting first. */
+  listMinutes(): Promise<Minutes[]>;
   verifyDecisions(): Promise<VerifyResult>;
   listPolls(): Promise<Poll[]>;
 
@@ -148,10 +149,6 @@ export interface Repository {
   /** Pet character cards, stickers, paw notes and portrait requests (docs/PETCARDS.md). */
   readonly cards: PetCardsRepository;
 
-  // Board tools (two-approver rule).
-  getPendingAlert(): PendingAlert | undefined;
-  draftAlert(draft: AlertDraft): Promise<void>;
-  /** In the draft, "second approver" is simulated as a different person. */
-  approvePendingAlert(asSecondPerson: boolean): Promise<boolean>;
-  cancelPendingAlert(): Promise<void>;
+  /** What the board can post, correct and take down. */
+  readonly board: BoardRepository;
 }

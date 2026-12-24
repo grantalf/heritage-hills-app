@@ -53,6 +53,7 @@ test('every piece of content has English and Spanish', () => {
     shareItems: content.shareItems,
     opportunities: content.opportunities,
     decisions: content.sampleDecisions,
+    minutes: content.buildMinutes(now),
     stats: content.statMeasures,
     capital: content.capitalMeasures,
     gardenFacts: content.gardenFacts,

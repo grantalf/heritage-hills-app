@@ -5,8 +5,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { appendEntry, verifyChain, type RecordEntry, type VerifyResult } from '../audit';
-import { canApprove, isHiddenByReports, stillAhead, type Audience, type ConsentField, type ConsentRow, type Report } from '../rules';
+import { isHiddenByReports, stillAhead, type Audience, type ConsentField, type ConsentRow, type Report } from '../rules';
 import { emptyGame } from '../game';
+import { clearKept } from '../kept';
 import * as content from './content';
 import * as game from './game-content';
 import type { ArtSpec } from '@/components/critter-art';
@@ -14,10 +15,10 @@ import type { ArtSpec } from '@/components/critter-art';
 import { addObservation, emptyObservations, sampleObservations } from '../patterns';
 import type { GameState, Pet, PetKind, Zone } from './game-types';
 import { petTextProblems, shareTextProblems } from '../petcards';
+import { BoardStore, emptyBoard, type BoardState } from './board-sample';
 import { emptyPetCards, PetCardStore, type PetCardState } from './petcard-sample';
-import type { AlertDraft, FlowersState, PendingAlert, Repository, RsvpAnswer } from './repository';
+import type { FlowersState, Repository, RsvpAnswer } from './repository';
 import type {
-  Alert,
   DecisionContent,
   DemoRole,
   GardenInterest,
@@ -42,8 +43,7 @@ type State = {
   flowers: FlowersState;
   pollVotes: Record<string, number>;
   consent: ConsentRow[];
-  pendingAlert?: PendingAlert;
-  postedAlerts: Alert[];
+  board: BoardState;
   game: GameState;
   myPets: Pet[];
   pendingStories: Record<string, number>;
@@ -61,7 +61,7 @@ const emptyState = (): State => ({
   flowers: { receiving: false, paused: false, delivering: false },
   pollVotes: {},
   consent: [],
-  postedAlerts: [],
+  board: emptyBoard(),
   game: emptyGame(),
   myPets: [],
   pendingStories: {},
@@ -75,7 +75,7 @@ export class SampleRepository implements Repository {
   private state: State = emptyState();
   private listeners = new Set<() => void>();
   private loaded: Promise<void> | undefined;
-  private decisions: RecordEntry<DecisionContent>[] = [];
+  private readonly sampleRecord: RecordEntry<DecisionContent>[];
   private readonly startedAt = new Date();
   /** Photos are kept in memory only: never saved, never sent. */
   private photos = new Map<string, string>();
@@ -88,12 +88,32 @@ export class SampleRepository implements Repository {
     findCritter: (id) => game.critters.find((c) => c.id === id),
   });
 
+  readonly board = new BoardStore({
+    read: () => this.state.board,
+    write: (board) => this.commit({ ...this.state, board }),
+    role: () => this.state.role,
+    baseAlerts: () => content.buildAlerts(this.startedAt),
+    baseEvents: () => content.buildEvents(this.startedAt),
+    // The sample minutes were written after the first two sample decisions.
+    baseMinutes: () => content.buildMinutes(this.startedAt).map((m) => ({ ...m, record: { count: 2, code: this.sampleRecord[1].hash } })),
+    record: () => this.recordCode(),
+  });
+
   constructor() {
     let chain: RecordEntry<DecisionContent>[] = [];
     for (const d of content.sampleDecisions) {
       chain = appendEntry(chain, d.content, content.fromNow(-d.daysAgo, 19, 0, this.startedAt));
     }
-    this.decisions = chain;
+    this.sampleRecord = chain;
+  }
+
+  /** The sample entries, then whatever the board added, as one chain. */
+  private get decisions(): RecordEntry<DecisionContent>[] {
+    return this.state.board.decisions.reduce((chain, d) => appendEntry(chain, d.content, d.at), this.sampleRecord);
+  }
+  private recordCode() {
+    const chain = this.decisions;
+    return { count: chain.length, code: chain[chain.length - 1]?.hash ?? '' };
   }
 
   subscribe(listener: () => void): () => void {
@@ -109,7 +129,7 @@ export class SampleRepository implements Repository {
         .then((raw) => {
           if (raw) {
             const saved = JSON.parse(raw) as Partial<State>;
-            this.state = { ...emptyState(), ...saved, game: { ...emptyGame(), ...saved.game }, petCards: { ...emptyPetCards(), ...saved.petCards } };
+            this.state = { ...emptyState(), ...saved, game: { ...emptyGame(), ...saved.game }, petCards: { ...emptyPetCards(), ...saved.petCards }, board: { ...emptyBoard(), ...saved.board } };
           }
         })
         .catch(() => {
@@ -139,19 +159,16 @@ export class SampleRepository implements Repository {
     return undefined;
   }
   async listAlerts() {
-    const now = Date.now();
-    return [...this.state.postedAlerts, ...content.buildAlerts(this.startedAt)]
-      .filter((a) => new Date(a.expiresAt).getTime() > now)
-      .sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+    return this.board.currentAlerts();
+  }
+  async listPastAlerts() {
+    return this.board.pastAlerts();
   }
   async listEvents() {
     return stillAhead(await this.allEvents(), new Date());
   }
   private async allEvents() {
-    return content
-      .buildEvents(this.startedAt)
-      .map((e) => ({ ...e, goingCount: e.goingCount + (this.state.rsvps[e.id] === 'going' ? 1 : 0) }))
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return this.board.allEvents().map((e) => ({ ...e, goingCount: e.goingCount + (this.state.rsvps[e.id] === 'going' ? 1 : 0) }));
   }
   async getEvent(id: string) {
     return (await this.allEvents()).find((e) => e.id === id);
@@ -188,6 +205,9 @@ export class SampleRepository implements Repository {
   }
   async listDecisions() {
     return this.decisions;
+  }
+  async listMinutes() {
+    return this.board.allMinutes();
   }
   async verifyDecisions(): Promise<VerifyResult> {
     return verifyChain(this.decisions);
@@ -340,13 +360,14 @@ export class SampleRepository implements Repository {
   }
   async exportMyData() {
     // Only this person's own things: other people's ids and the simulated second report stay out.
-    const { role, postedAlerts: _posted, pendingAlert: _pending, petCards: _cards, reports, ...mine } = this.state;
+    const { role, board: _board, petCards: _cards, reports, ...mine } = this.state;
     return { accessLevel: role, ...mine, reports: reports.filter((r) => r.reporterId === ME).map((r) => ({ itemId: r.itemId })), petCards: this.cards.exportView() };
   }
   deleteMyData() {
     this.photos.clear();
     this.cards.clearMemory();
-    return this.commit({ ...emptyState(), postedAlerts: this.state.postedAlerts });
+    void clearKept();
+    return this.commit({ ...emptyState(), board: this.state.board });
   }
 
   // ---- Critter Club ----
@@ -442,41 +463,5 @@ export class SampleRepository implements Repository {
     const marked = this.state.game.bingo[cardId] ?? [];
     const next = marked.includes(squareId) ? marked.filter((m) => m !== squareId) : [...marked, squareId];
     return this.commit({ ...this.state, game: { ...this.state.game, bingo: { ...this.state.game.bingo, [cardId]: next } } });
-  }
-
-  // ---- Board tools ----
-  getPendingAlert() {
-    return this.state.pendingAlert;
-  }
-  draftAlert(draft: AlertDraft) {
-    const pending: PendingAlert = {
-      id: 'pending-' + Date.now().toString(36),
-      kind: 'send-alert',
-      requestedBy: ME,
-      requestedAt: new Date().toISOString(),
-      draft,
-    };
-    return this.commit({ ...this.state, pendingAlert: pending });
-  }
-  async approvePendingAlert(asSecondPerson: boolean) {
-    const pending = this.state.pendingAlert;
-    if (!pending) return false;
-    const approver = asSecondPerson ? 'second-officer' : ME;
-    if (!canApprove(pending, approver, true, new Date())) return false;
-    const now = new Date();
-    const alert: Alert = {
-      id: 'posted-' + now.getTime().toString(36),
-      kind: pending.draft.kind,
-      title: pending.draft.title,
-      body: pending.draft.body,
-      postedAt: now.toISOString(),
-      expiresAt: content.fromNow(3, 18, 0, now),
-      sample: true,
-    };
-    await this.commit({ ...this.state, pendingAlert: undefined, postedAlerts: [alert, ...this.state.postedAlerts] });
-    return true;
-  }
-  cancelPendingAlert() {
-    return this.commit({ ...this.state, pendingAlert: undefined });
   }
 }

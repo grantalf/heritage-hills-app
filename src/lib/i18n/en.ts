@@ -1,3 +1,4 @@
+import { boardEn } from './board.en';
 import { rescueEn } from './rescue.en';
 import { questEn } from './quest.en';
 import { cardsEn } from './cards.en';
@@ -8,6 +9,7 @@ import { workshopEn } from './workshop.en';
  * Every key here must also exist in es.ts (checked by tests/i18n.test.ts).
  */
 export const en = {
+  ...boardEn,
   ...workshopEn,
   ...rescueEn,
   ...questEn,
@@ -34,7 +36,7 @@ export const en = {
   'role.board': 'Board',
   'role.visitor.can': 'Visitors can read everything public. No sign-in needed.',
   'role.neighbor.can': 'Neighbors have signed in and shown they live here. They can say they are coming to events, share, volunteer and answer polls.',
-  'role.board.can': 'Board members can also post alerts. A second officer must confirm.',
+  'role.board.can': 'Board members can also post alerts, events, minutes and decisions. Urgent alerts need a second officer.',
 
   'home.title': 'Heritage Hills',
   'home.subtitle': 'Caring for our place and for each other',
@@ -276,7 +278,7 @@ export const en = {
   'decisions.intro': 'Every decision is added to this record. Past entries cannot be changed or removed. Anyone can check that.',
   'decisions.check': 'Check the record',
   'decisions.okTitle': 'No entry was changed (entries 1 to {count})',
-  'decisions.okBody': 'Each entry still matches the one before it. To be sure nothing was cut off the end, compare this code with the one in the latest board minutes:',
+  'decisions.okBody': 'Each entry still matches the one before it.',
   'decisions.brokenTitle': 'The record does not match',
   'decisions.brokenBody': 'Entry {index} or an earlier one was changed. Please tell the board.',
   'decisions.entry': 'Entry {index}',
@@ -709,28 +711,6 @@ export const en = {
   'signIn.householdPrivacy': 'We keep only your block, not your house number.',
   'signIn.doneTitle': 'Welcome, neighbor',
   'signIn.doneBody': 'You can now RSVP, share, volunteer and answer polls. Nothing about you is visible to others until you turn it on.',
-
-  'board.title': 'Board tools',
-  'board.subtitle': 'Post an alert with a second officer',
-  'board.onlyBoard': 'For board members',
-  'board.onlyBoardHint': 'Choose "Board" on the More page to try this.',
-  'board.twoTitle': 'Two people, always',
-  'board.twoBody': 'One officer writes an alert. A different officer must confirm it before it goes out. No one can act alone.',
-  'board.newAlert': 'Write an alert',
-  'board.kind': 'Kind of alert',
-  'board.alertTitle': 'Title',
-  'board.alertBody': 'Message',
-  'board.alertBodyHint': 'Short and plain. Say what to do.',
-  'board.askSecond': 'Ask a second officer to confirm',
-  'board.waitingTitle': 'Waiting for a second officer',
-  'board.confirmSelf': 'Try to confirm it myself',
-  'board.confirmOther': 'Confirm as a second officer (demo)',
-  'board.cancelDraft': 'Cancel this alert',
-  'board.sameTitle': 'You cannot confirm your own alert',
-  'board.sameBody': 'A different officer has to do it. This is how the app stays safe without one person in charge.',
-  'board.sentTitle': 'The alert was posted',
-  'board.sentBody': 'It now shows on the Home page and in Alerts.',
-  'board.translateNote': 'In the finished app, a translator checks the Spanish before an alert goes out.',
 } as const;
 
 export type StringKey = keyof typeof en;
