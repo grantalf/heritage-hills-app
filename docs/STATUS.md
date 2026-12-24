@@ -80,7 +80,7 @@ See README.md in the repository. Short version: `npm install`, then `npx expo st
 - Repository instructions for Expo are in AGENTS.md: check the versioned docs, do not trust memory. docs.expo.dev is not reachable from the cloud workspace; check the installed packages' type definitions instead.
 - `npx expo install` cannot reach Expo's servers from the cloud workspace. Use versions from `node_modules/expo/bundledNativeModules.json` with `npm install`.
 - `gh pr create` fails from the cloud workspace. Use `gh api repos/grantalf/heritage-hills-app/pulls --method POST --input pr.json`.
-- To republish a preview: export with `EXPO_NO_BUNDLE_SPLITTING=1`, run `scripts/build_preview.py <export dir> <out file> [start page] [title]`, publish the single file to the same artifact.
+- To republish a preview: export with `EXPO_NO_BUNDLE_SPLITTING=1`, run `scripts/build_preview.py <export dir> <out file> [start page] [title] --last <folder of the preview that is online now>`, then put the files it lists into the same artifact (`index.html`, and new level pictures if there are any).
 - Browser checks: `e2e_web.py`, `e2e_workshop.py`, `e2e_rescue.py`, `e2e_world.py`, `e2e_cards.py`, each with `http://127.0.0.1:8791` after the export and server steps in README.md. `e2e_cards.py` takes about 8 minutes.
 - Photos and uploaded portraits live in memory only in the draft. A full page reload forgets them.
 - Reference pictures the founder shares are for discussion only. Never ship them or feed them to an image service (D-060).

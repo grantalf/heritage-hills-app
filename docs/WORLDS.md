@@ -85,7 +85,7 @@ The rules know nothing about drawing. The looks turn the game into a plain list 
 | `src/lib/worlds/robot.ts` | The robot player for tests and recordings. |
 | `src/components/worlds/` | The screen parts: level card, page, game, buttons, painters, music players. |
 | `src/app/rescue/` | The list and the level page. |
-| `assets/worlds/` | Pictures (13 MB), cards, and tunes for phones (6 MB). |
+| `assets/worlds/` | Pictures (14 MB), cards, and tunes for phones (6 MB). |
 | `scripts/worlds/` | Tools that make and check all this. The drawings themselves are in `scripts/worlds/art/` (see its README). |
 
 ## How to change things
