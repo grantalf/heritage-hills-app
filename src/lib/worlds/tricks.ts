@@ -217,19 +217,22 @@ const WORDS = ['HONK', 'BEEP', 'VROOM', 'HONK', 'TOOT', 'BEEP', 'VROOM', 'HONK',
 /** How each word's letters step up and down. */
 const SHAPES = [[0, 0, 0, 0, 0, 0, 0], [0, -14, 0, -14, 0, -14, 0], [0, -12, -24, -12, 0, 0, 0], [0, 0, -18, -18, 0, 0, 0], [0, -10, -20, -30, -20, -10, 0]];
 export const STREET = 142;
+/** Each letter knows its word and its place in it ("HONK0"), so the picture can say it in any language. */
 function street(s: Across, word: string, gap: number, shape: number[], foe: number, picks: boolean): void {
   const x0 = s.built + gap;
-  [...word].forEach((ch, i) => {
-    const p = addPlat(s, { kind: 'letter', x: x0 + i * LETTER, w: LETTER - 2, y: STREET + shape[i % shape.length], art: ch, group: i === 0 ? 1 : 0 });
+  for (let i = 0; i < word.length; i++) {
+    const p = addPlat(s, { kind: 'letter', x: x0 + i * LETTER, w: LETTER - 2, y: STREET + shape[i % shape.length], art: `${word}${i}`, group: i === 0 ? 1 : 0 });
     if (i === foe) s.foes.push({ id: s.foes.length, x: p.x + p.w / 2, plat: p.id, dir: -1, alive: true, layer: 0, t: 0 });
     if (picks && i === Math.floor(word.length / 2)) s.picks.push({ x: p.x + p.w / 2, y: p.y - 52, got: false, layer: 0 });
-  });
+  }
   s.built = x0 + word.length * LETTER;
 }
-const LIGHT_UP = 62;
+const LIGHT_UP = 52;
+/** The top step of the shouted stairs. The light hangs over it. */
+const LAST = 'BLAT3';
 /** The traffic light that comes next, right after a word that climbs. */
 export const nextLight = (s: Across): { x: number; y: number } | null => {
-  const last = s.plats.filter((p) => p.art === 'T!' && p.x + p.w > s.hero.x - 6).sort((a, b) => a.x - b.x)[0];
+  const last = s.plats.filter((p) => p.art === LAST && p.x + p.w > s.hero.x - 6).sort((a, b) => a.x - b.x)[0];
   return last ? { x: last.x + last.w - 10, y: last.y - LIGHT_UP } : null;
 };
 const ride: TrickRules = {
@@ -259,7 +262,7 @@ const ride: TrickRules = {
       const n = b.n++;
       street(s, WORDS[(n * 5 + 1) % WORDS.length], 44, SHAPES[n % 2], n > 0 ? 2 : -1, false);
       const x0 = s.built + 40;
-      ['B', 'L', 'A', 'T!'].forEach((ch, i) => addPlat(s, { kind: 'letter', x: x0 + i * (LETTER + 4), w: LETTER + 2, y: STREET - 4 - i * 25, art: ch, group: i === 0 ? 1 : 0 }));
+      for (let i = 0; i < 4; i++) addPlat(s, { kind: 'letter', x: x0 + i * (LETTER + 4), w: LETTER + 2, y: STREET - 4 - i * 25, art: `BLAT${i}`, group: i === 0 ? 1 : 0 });
       s.built = x0 + 4 * (LETTER + 4);
     }
     const light = nextLight(s);
@@ -268,8 +271,9 @@ const ride: TrickRules = {
       hitBoss(s, light.x, light.y);
       if (s.boss.hp > 0) mode(s, 'ouch');
       else {
-        const y = STREET;
-        addPlat(s, { kind: 'letter', art: 'GO', x: h.x - 60, w: 520, y });
+        // Every other word falls away, and he lands on one big GO.
+        for (const p of s.plats) p.on = false;
+        addPlat(s, { kind: 'letter', art: 'GO', x: h.x - 60, w: 520, y: STREET });
         s.lv.cage = h.x + 84;
         s.lv.length = h.x + 900;
       }

@@ -15,6 +15,13 @@ export function paintScene(c: CanvasRenderingContext2D, scene: Scene, atlas: Rec
     // Whole dots only, so pieces that touch never show a thin line between them.
     const ox = Math.round(layer.x * scale);
     const oy = Math.round(layer.y * scale);
+    if (layer.clip) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.save();
+      c.beginPath();
+      c.rect(0, layer.clip[0] * scale, c.canvas.width, (layer.clip[1] - layer.clip[0]) * scale);
+      c.clip();
+    }
     for (const i of layer.items) {
       c.globalAlpha = i.a;
       if (isBox(i)) {
@@ -38,5 +45,6 @@ export function paintScene(c: CanvasRenderingContext2D, scene: Scene, atlas: Rec
       c.setTransform(cos * i.sx, sin * i.sx, -sin * i.sy, cos * i.sy, still ? Math.round(x) : x, still ? Math.round(y) : y);
       c.drawImage(picture, (i.f % m.cols) * fw + px, Math.floor(i.f / m.cols) * fh + py, fw - px * 2, fh - py * 2, -m.ax, -m.ay, m.w, m.h);
     }
+    if (layer.clip) c.restore();
   }
 }

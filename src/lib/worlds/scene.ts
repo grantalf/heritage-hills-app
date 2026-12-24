@@ -14,7 +14,7 @@ export type Sprite = { k: string; s: string; f: number; x: number; y: number; sx
 export type Box = { k: string; c: string; x: number; y: number; w: number; h: number; a: number };
 export type Item = Sprite | Box;
 /** Things that move together. The whole layer slides; the things in it mostly stay put. That keeps phones fast. */
-export type SceneLayer = { k: string; x: number; y: number; items: Item[] };
+export type SceneLayer = { k: string; x: number; y: number; items: Item[]; /** Show only this band of the screen, from the top down. */ clip?: readonly [number, number] };
 /** How much room there is, and how the player likes it. */
 export type View = { w: number; h: number; /** Reduce Motion is on: no shaking, no drifting backgrounds. */ calm: boolean; es: boolean };
 export type Scene = { w: number; h: number; back: string; layers: SceneLayer[] };
@@ -27,25 +27,32 @@ type Place = { sx?: number; sy?: number; r?: number; a?: number };
 export class Pen {
   readonly items: Item[] = [];
   private atlas: Record<string, SheetMeta>;
-  constructor(private level: string) {
+  /** `tail` picks one version of every sheet: Rush Hour has each one in three sets of inks ("hero0", "hero1", "hero2"). */
+  constructor(
+    private level: string,
+    private tail = '',
+  ) {
     this.atlas = ATLAS[level];
   }
+  private meta(sheet: string): SheetMeta | undefined {
+    return this.atlas[sheet + this.tail];
+  }
   has(sheet: string, anim?: string): boolean {
-    const m = this.atlas[sheet];
+    const m = this.meta(sheet);
     return !!m && (!anim || !!m.anims[anim]);
   }
   /** How many pictures a set has. */
   count(sheet: string, anim: string): number {
-    return this.atlas[sheet]?.anims[anim]?.[1] ?? 0;
+    return this.meta(sheet)?.anims[anim]?.[1] ?? 0;
   }
   put(k: string, sheet: string, anim: string, i: number, x: number, y: number, o: Place = {}): void {
-    const at = this.atlas[sheet]?.anims[anim];
-    if (!at) throw new Error(`no picture ${this.level}/${sheet}/${anim}`);
+    const at = this.meta(sheet)?.anims[anim];
+    if (!at) throw new Error(`no picture ${this.level}/${sheet}${this.tail}/${anim}`);
     const a = o.a ?? 1;
     if (a <= 0.01) return;
     const n = at[1];
     const f = at[0] + (((Math.floor(i) % n) + n) % n);
-    this.items.push({ k, s: sheet, f, x: tidy(x), y: tidy(y), sx: tidy(o.sx ?? 1), sy: tidy(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
+    this.items.push({ k, s: sheet + this.tail, f, x: tidy(x), y: tidy(y), sx: tidy(o.sx ?? 1), sy: tidy(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
   }
   /** Like put, but the last picture of the set stays instead of starting over. */
   once(k: string, sheet: string, anim: string, i: number, x: number, y: number, o?: Place): void {
@@ -56,11 +63,11 @@ export class Pen {
   }
   /** A strip that repeats sideways. `from` and `to` say which part of the layer can be seen. */
   strip(k: string, sheet: string, anim: string, i: number, y: number, from: number, to: number, o?: Place): void {
-    const w = this.atlas[sheet].w;
+    const w = this.meta(sheet)!.w;
     for (let n = Math.floor(from / w); n * w < to; n++) this.put(`${k}${n}`, sheet, anim, i, n * w, y, o);
   }
-  layer(k: string, x = 0, y = 0): SceneLayer {
-    return { k, x: tidy(x), y: tidy(y), items: this.items };
+  layer(k: string, x = 0, y = 0, clip?: readonly [number, number]): SceneLayer {
+    return { k, x: tidy(x), y: tidy(y), items: this.items, ...(clip ? { clip } : null) };
   }
 }
 /** Rounds to a tenth of a unit, so things that did not really move are not drawn again. */

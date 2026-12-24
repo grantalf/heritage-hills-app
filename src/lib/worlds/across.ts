@@ -329,7 +329,8 @@ function cameraGoal(s: Across): number {
 function camera(s: Across): void {
   const goal = cameraGoal(s);
   s.cam = s.lv.speed && s.phase !== 'rescue' ? goal : s.cam + (goal - s.cam) * Math.min(1, 4.5 * STEP);
-  const up = Math.min(0, s.hero.y - 74);
+  // Rush Hour looks up a little more, so the traffic light stays in the picture.
+  const up = Math.min(0, s.hero.y - (s.lv.speed ? 96 : 74));
   s.camY += (up - s.camY) * Math.min(1, 5 * STEP);
 }
 
