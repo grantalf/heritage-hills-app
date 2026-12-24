@@ -97,6 +97,40 @@ export const SOUNDS = {
     { wave: 'triangle', from: 2093, dur: 0.08, vol: 0.12, at: 0.06 },
     { wave: 'noise', from: 6000, dur: 0.12, vol: 0.05 },
   ],
+  /* The seven rescue levels (lib/worlds/news.ts says when each one plays). */
+  hop: [{ wave: 'triangle', from: 260, to: 560, dur: 0.12, vol: 0.16 }],
+  boing: [
+    { wave: 'triangle', from: 220, to: 880, dur: 0.2, vol: 0.18 },
+    { wave: 'square', from: 440, to: 1320, dur: 0.12, vol: 0.05, at: 0.03 },
+  ],
+  step: [{ wave: 'noise', from: 500, to: 200, dur: 0.05, vol: 0.07 }],
+  coin: [
+    { wave: 'triangle', from: 1047, dur: 0.07, vol: 0.15 },
+    { wave: 'triangle', from: 1568, dur: 0.18, vol: 0.15, at: 0.07 },
+  ],
+  splat: [
+    { wave: 'noise', from: 1800, to: 300, dur: 0.18, vol: 0.14 },
+    { wave: 'triangle', from: 330, to: 660, dur: 0.22, vol: 0.13, at: 0.04 },
+  ],
+  rip: [
+    { wave: 'noise', from: 4200, to: 2400, dur: 0.12, vol: 0.1 },
+    { wave: 'triangle', from: 392, to: 784, dur: 0.16, vol: 0.13, at: 0.1 },
+  ],
+  flip: [
+    { wave: 'noise', from: 3200, to: 5200, dur: 0.1, vol: 0.08 },
+    { wave: 'triangle', from: 494, to: 740, dur: 0.1, vol: 0.12 },
+  ],
+  tick: [{ wave: 'triangle', from: 880, dur: 0.05, vol: 0.1 }],
+  crunch: [{ wave: 'noise', from: 1100, to: 300, dur: 0.16, vol: 0.14 }],
+  gust: [
+    { wave: 'noise', from: 500, to: 1500, dur: 0.5, vol: 0.1 },
+    { wave: 'noise', from: 1500, to: 400, dur: 0.6, vol: 0.09, at: 0.45 },
+  ],
+  lift: [{ wave: 'triangle', from: 330, to: 990, dur: 0.4, vol: 0.12 }],
+  zap: [
+    { wave: 'noise', from: 5000, to: 700, dur: 0.22, vol: 0.14 },
+    { wave: 'sawtooth', from: 900, to: 90, dur: 0.2, vol: 0.09 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export type SoundName = keyof typeof SOUNDS;
