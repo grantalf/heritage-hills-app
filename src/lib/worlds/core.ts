@@ -139,6 +139,9 @@ export type Across = {
   events: WorldEvent[];
   save: { x: number; layer: Layer };
   falls: number;
+  /** Which platform the last fall started from, and how many times in a row. */
+  missAt: number;
+  misses: number;
   boss: Boss;
   won: number;
   /** Pressed on this very step. */
@@ -228,6 +231,35 @@ export function goBack(s: Across, flag: boolean): void {
   s.falls += 1;
   s.shots = [];
   say(s, 'back', h.x, h.y, flag ? 1 : 0);
+  if (!flag && last) lendAHand(s, last);
+}
+
+/** Things that are always there and wide enough to rest on. */
+const isSafe = (p: Plat): boolean => p.kind === 'ground' || p.kind === 'letter' || (p.kind === 'beam' && p.w > 40);
+/**
+ * Fell in the same place again? Then the level helps: the gap gets a little
+ * bridge, or the things in it hold still. Twice on Gentle, four times on Classic.
+ */
+function lendAHand(s: Across, from: Plat): void {
+  s.misses = s.missAt === from.id ? s.misses + 1 : 1;
+  s.missAt = from.id;
+  if (s.misses < (s.gentle ? 2 : 4) || s.phase !== 'play') return;
+  const x0 = from.x + from.w;
+  const next = s.plats.filter((p) => p.layer === from.layer && p.on && isSafe(p) && p.x >= x0 - 2).sort((a, b) => a.x - b.x)[0];
+  if (!next || next.x - x0 < 12) return;
+  s.misses = 0;
+  const ghost = s.ghosts.find((g) => g.k === 0 && g.x0 >= x0 - 4 && g.x1 <= next.x + 4);
+  if (ghost) ghost.k = 0.01;
+  else if (next.x - x0 <= 200) addPlat(s, { kind: 'beam', art: 'help', x: x0 + 3, w: next.x - x0 - 6, y: Math.max(next.y, from.y) - Math.min(30, Math.abs(next.y - from.y) / 2), layer: from.layer });
+  for (const p of s.plats) {
+    if (p.x < x0 - 4 || p.x > next.x) continue;
+    if (p.kind === 'beat') {
+      p.art = 'help';
+      p.on = true;
+      p.k = 1;
+    } else if (p.kind === 'crumble') p.kind = 'beam';
+  }
+  say(s, 'help', x0, from.y);
 }
 
 /** Beats the boss once. The last hit starts the rescue. */

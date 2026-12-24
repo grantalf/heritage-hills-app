@@ -18,7 +18,7 @@ export const STEP = 1 / 60;
 
 /** Things that happen. Sounds, status lines and screen readers all listen to these. */
 export type Happening =
-  | 'jump' | 'highjump' | 'land' | 'spring' | 'bonk' | 'hurt' | 'back' | 'pick' | 'save' | 'crack'
+  | 'jump' | 'highjump' | 'land' | 'spring' | 'bonk' | 'hurt' | 'back' | 'help' | 'pick' | 'save' | 'crack'
   | 'swing' | 'paint' | 'pull' | 'hop' | 'nope' | 'gap' | 'tab'
   | 'warn' | 'shot' | 'gust' | 'zap' | 'updraft'
   | 'wake' | 'aim' | 'slam' | 'stuck' | 'charge' | 'crash' | 'roar' | 'tired' | 'bosshit' | 'bosspoof'

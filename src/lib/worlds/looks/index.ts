@@ -3,6 +3,7 @@ import type { Across } from '../core';
 import type { Scene, SceneLayer, View } from '../scene';
 import { isClimb, type Game } from '../session';
 import type { WorldId } from '../types';
+import { ANIME_BACK, animeScene } from './anime';
 import { CARTOON_BACK, cartoonScene } from './cartoon';
 import { CLIMB_BACK, climbScene } from './climb';
 import { INK_BACK, inkScene } from './ink';
@@ -14,6 +15,7 @@ const ACROSS_LOOKS: Partial<Record<WorldId, [back: string, draw: (s: Across, v: 
   cartoon: [CARTOON_BACK, cartoonScene],
   poster: [POSTER_BACK, posterScene],
   paper: [PAPER_BACK, paperScene],
+  anime: [ANIME_BACK, animeScene],
 };
 
 export function sceneOf(g: Game, v: View): Scene {

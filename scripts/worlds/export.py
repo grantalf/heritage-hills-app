@@ -17,6 +17,14 @@ store = HERE / 'art' / 'atlas.json'
 atlas = json.loads(store.read_text()) if store.exists() else {}
 CHROME = '/usr/bin/google-chrome'
 
+
+def draw(page, name):
+    try:
+        return page.evaluate('(n) => sheetOut(K[n])', name)
+    except Exception as e:
+        sys.exit(f'Could not draw "{name}": {str(e)[:300]}')
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME if Path(CHROME).exists() else None, args=['--no-sandbox', '--allow-file-access-from-files'])
     for level in sys.argv[1:]:
@@ -35,11 +43,11 @@ with sync_playwright() as p:
         total = gpu = 0
         for n in names:
             if only and n not in only: continue
-            r = g.evaluate("(n)=>sheetOut(K[n])", n); im = Image.open(io.BytesIO(base64.b64decode(r['png']))).convert('RGBA')
+            r = draw(g, n); im = Image.open(io.BytesIO(base64.b64decode(r['png']))).convert('RGBA')
             if r['up'] > 1: im = im.resize((im.width * r['up'], im.height * r['up']), Image.NEAREST)
             if im.getextrema()[3][0] == 255: im = im.convert('RGB')
             f = out / f'{n}.webp'; im.save(f, 'WEBP', **({'lossless': True, 'quality': 90, 'method': 6} if r['up'] > 1 else {'quality': r['q'], 'method': 5, 'alpha_quality': 90}))
-            total += f.stat().st_size; gpu += im.width * im.height * 4; atlas[level][n] = r['meta']
+            total += f.stat().st_size; gpu += im.width * im.height * 4; atlas.setdefault(level, {})[n] = r['meta']
             if max(im.size) > 4096: print('  too big for some phones:', n, im.size)
         print(level, len(atlas[level]), 'sheets', round(total / 1e6, 2), 'MB on disk', round(gpu / 1e6), 'MB in memory'); g.close()
     b.close()

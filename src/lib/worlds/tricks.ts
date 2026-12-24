@@ -142,7 +142,7 @@ const beat: TrickRules = {
     if (s.beats === was) return;
     const turn = Math.floor(s.beats / 4) % 2;
     for (const p of s.plats)
-      if (p.kind === 'beat') {
+      if (p.kind === 'beat' && p.art !== 'help') {
         p.on = p.group === turn;
         p.k = p.on ? 1 : s.beats % 4 === 3 ? 0.5 : 0;
       }
@@ -393,8 +393,10 @@ const wind: TrickRules = {
   air(s, keys) {
     const h = s.hero;
     for (const d of s.drafts) {
-      if (!d.on || h.x < d.x0 - 4 || h.x > d.x1 + 4 || h.y < d.top || !keys.jump) continue;
-      if (h.vy > -20) say(s, 'updraft', h.x, h.y);
+      // On Gentle the updraft carries you by itself. On Classic you hold Jump to catch it.
+      if (!d.on || h.x < d.x0 - 4 || h.x > d.x1 + 4 || h.y < d.top || !(keys.jump || s.gentle)) continue;
+      if (s.t - d.t > 0.8) say(s, 'updraft', h.x, h.y);
+      d.t = s.t;
       h.vy += (-150 - h.vy) * Math.min(1, 7 * STEP);
       h.glide = true;
       h.hold = false;
