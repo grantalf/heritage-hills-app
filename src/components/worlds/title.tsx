@@ -9,7 +9,8 @@ import { stampId, type Progress } from '@/lib/arcade/progress';
 import { useT } from '@/lib/i18n';
 import { space } from '@/lib/theme';
 import type { WorldInfo } from '@/lib/worlds/catalog';
-import { bestFinds, isRescued, worldCritters } from '@/lib/worlds/progress';
+import { bestFinds, bestTally, isRescued, worldCritters } from '@/lib/worlds/progress';
+import { isBoardId } from '@/lib/worlds/types';
 
 import { LevelCard } from './card';
 
@@ -21,6 +22,9 @@ export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: 
   const best = bestFinds(progress, world);
   const note = t('worlds.best', { n: best });
   const done = isRescued(progress, world);
+  /** Your best in the two board levels, on the difficulty that is chosen now. */
+  const mark = isBoardId(world.id) ? bestTally(progress, world.id, progress.difficulty === 'gentle') : null;
+  const level = t(`rescue.${progress.difficulty}`);
   const place = t(`place.${world.place}.name`);
   const how =
     world.id === 'quilt'
@@ -97,6 +101,7 @@ export function WorldTitle({ world, preview, progress, save, onPlay, onWatch }: 
         <Txt variant="small" tone="secondary">
           {hint}
         </Txt>
+        {mark === null ? null : <Txt variant="label">{world.id === 'pinata' ? t('worlds.tally.goalTosses', { level, n: mark }) : mark ? t('worlds.tally.goalSlips', { level, count: mark }) : t('worlds.tally.goalClean', { level })}</Txt>}
         <Txt variant="lead">{t('worlds.soundLabel')}</Txt>
         <Choices
           label={t('worlds.soundLabel')}

@@ -26,13 +26,14 @@ export const HELP: Record<HelperId, { cost: number; hp: number; every: number; r
 };
 /** Sew the same critter on its own square again and it is stitched double: gold thread, twice the help. */
 export const mostHp = (p: { kind: HelperId; lv: 1 | 2 }): number => HELP[p.kind].hp * (p.lv === 2 ? (p.kind === 'turtle' ? 2.2 : 1.5) : 1);
-/** Hits before it comes undone, and squares a second. A bundle has a hat (6) and a scarf (4) on top of its own 8. */
+/** Hits before it comes undone, and squares a second. A bundle wears a hat and a scarf that come off first. */
 export const TANGLES: Record<TangleKind, { hp: number; pace: number }> = { tangle: { hp: 7, pace: 0.21 }, slip: { hp: 5, pace: 0.46 }, bundle: { hp: 18, pace: 0.19 }, snag: { hp: 11, pace: 0.29 } };
-export const HAT_AT = 12;
-export const SCARF_AT = 8;
+/** The hat comes off when this much of its yarn is left, and then the scarf. */
+export const HAT_AT = 0.67;
+export const SCARF_AT = 0.45;
 
 export type Patch = { id: number; kind: HelperId; lv: 1 | 2; c: number; r: number; hp: number; t: number; /** Seconds until it does its thing again. */ wait: number; /** Seconds since it last did it. */ act: number; hurt: number };
-export type Tangle = { id: number; kind: TangleKind; c: number; y: number; hp: number; pace: number; sleepy: number; /** The patch it is pulling on, or -1. */ on: number; hurt: number; /** 0 to 1 while a snag swings over somebody. */ vault: number; from: number; to: number; vaulted: boolean; /** Squares it is still being pushed back. */ back: number; /** Seconds it has been pulling. */ pulls: number; t: number };
+export type Tangle = { id: number; kind: TangleKind; c: number; y: number; hp: number; /** How much yarn it came with. More yarn, bigger ball. */ most: number; pace: number; sleepy: number; /** The patch it is pulling on, or -1. */ on: number; hurt: number; /** 0 to 1 while a snag swings over somebody. */ vault: number; from: number; to: number; vaulted: boolean; /** Squares it is still being pushed back. */ back: number; /** Seconds it has been pulling. */ pulls: number; t: number };
 export type Flick = { id: number; c: number; y: number; k: number; cozy: boolean };
 /** A button or a gold star lying on the quilt. `got` counts up once it is picked up. */
 export type Loose = { id: number; x: number; y: number; to: number; t: number; star: boolean; got: number };
@@ -70,6 +71,8 @@ export type QuiltState = {
   events: WorldEvent[];
   falls: number;
   undone: number;
+  /** Tangles that reached the edge in the whole game, zipped up or not. Fewer is better. */
+  slipped: number;
   /** Buttons picked up by hand, so the first hint knows when to stop. */
   picked: number;
   won: number;
@@ -107,7 +110,8 @@ export const PARTS: readonly Part[] = [
   },
 ];
 /** Hits in each third of the Big Snarl. */
-export const SNARL_LIFE = [95, 120, 150];
+const SNARL_LIFE = [95, 120, 150];
+export const snarlLife = (s: Pick<QuiltState, 'gentle'>, third: number): number => (SNARL_LIFE[third] ?? 1) * (s.gentle ? 0.78 : 1);
 const SHELF = 5.4;
 
 export const sayQ = (s: QuiltState, kind: WorldEvent['kind'], x = 2.5, y = 3, n?: number): void => void s.events.push(n === undefined ? { kind, x, y } : { kind, x, y, n });
@@ -122,8 +126,8 @@ export function createQuilt(opt: { gentle: boolean; seed: number }): QuiltState 
   const s: QuiltState = {
     id: 'quilt', gentle: opt.gentle, t: 0, dice: (opt.seed * 2654435761) >>> 0, phase: 'play', hero: { hearts: 3 }, part: 0, clock: 0, cue: 0, buttons: 4, sky: 6,
     cards: [], patches: [], tangles: [], flicks: [], loose: [], zips: Array.from({ length: STRIPS }, (_, c) => ({ c, ready: true, run: -1 })), lasso: null, shake: null,
-    boss: { hp: 3, max: 3, awake: false, mode: 'away', t: 0, x: 2.5, y: -1.6, dir: 1, life: SNARL_LIFE[0], hurt: 0, next: 3, cough: 0 },
-    picks: Array.from({ length: 6 }, () => ({ got: false })), fx: [], events: [], falls: 0, undone: 0, picked: 0, won: 0, ids: 0, save: '',
+    boss: { hp: 3, max: 3, awake: false, mode: 'away', t: 0, x: 2.5, y: -1.6, dir: 1, life: snarlLife(opt, 0), hurt: 0, next: 3, cough: 0 },
+    picks: Array.from({ length: 6 }, () => ({ got: false })), fx: [], events: [], falls: 0, undone: 0, slipped: 0, picked: 0, won: 0, ids: 0, save: '',
   };
   keep(s);
   return s;
@@ -212,9 +216,23 @@ function pickUp(s: QuiltState, b: Loose): void {
 /* ---------- one step ---------- */
 const drop = (s: QuiltState, x: number, y: number, to: number, star = false): void => void s.loose.push({ id: (s.ids += 1), x: clamp(x, 0.35, STRIPS - 0.35), y, to: clamp(to, 0.5, ROWS - 0.2), t: 0, star, got: 0 });
 
+/** How many buttons a second fly up a strip. */
+export const mightOf = (s: QuiltState, c: number): number => s.patches.reduce((n, p) => n + (p.c === c && p.kind === 'cotton' ? (p.lv / HELP.cotton.every) * (touches(s, p, 'buzz') ? 1.4 : 1) : 0), 0);
+/**
+ * A strip that is well defended gets bigger balls of yarn: enough to keep it
+ * busy for about this many seconds, part by part. A strip with few friends gets
+ * the plain ones. So a quick player stays busy and a slow one is not swamped.
+ * On Classic the numbers are smaller, but tangles walk and pull faster, and more come.
+ */
+const BUSY = { gentle: [0, 10, 14, 8], classic: [0, 9, 12, 6] };
+/** But never more than this many times the plain size. */
+const BIGGEST = 7;
+/** Every fresh try is a little easier than the one before. */
+const mercy = (s: QuiltState): number => Math.min(4, s.falls);
 function spawn(s: QuiltState, kind: TangleKind, c: number, y = -0.7): Tangle {
   const k = TANGLES[kind];
-  const made: Tangle = { id: (s.ids += 1), kind, c, y, hp: k.hp, pace: k.pace * (s.gentle ? 0.9 : 1.02) * (0.96 + roll(s) * 0.08), sleepy: 0, on: -1, hurt: 0, vault: 0, from: 0, to: 0, vaulted: false, back: 0, pulls: 0, t: roll(s) };
+  const hp = Math.round(Math.min(k.hp * (kind === 'bundle' ? BIGGEST * 0.6 : BIGGEST), Math.max(k.hp, mightOf(s, c) * (s.gentle ? BUSY.gentle : BUSY.classic)[s.part] * (1 - 0.15 * mercy(s)))));
+  const made: Tangle = { id: (s.ids += 1), kind, c, y, hp, most: hp, pace: k.pace * (s.gentle ? 0.9 : 1.02) * (0.96 + roll(s) * 0.08), sleepy: 0, on: -1, hurt: 0, vault: 0, from: 0, to: 0, vaulted: false, back: 0, pulls: 0, t: roll(s) };
   s.tangles.push(made);
   return made;
 }
@@ -323,9 +341,9 @@ function nextPart(s: QuiltState): void {
 }
 /** Out of hearts: this part starts over, with a few more buttons. */
 function again(s: QuiltState): void {
-  const { events, t, dice, falls, picks, save, undone, picked, ids } = s;
+  const { events, t, dice, falls, picks, save, undone, slipped, picked, ids } = s;
   const old = JSON.parse(save) as QuiltState;
-  Object.assign(s, old, { events, t, dice, falls: falls + 1, picks, save, undone, picked, ids, fx: [], flicks: [] });
+  Object.assign(s, old, { events, t, dice, falls: falls + 1, picks, save, undone, slipped, picked, ids, fx: [], flicks: [] });
   s.buttons += 4 + Math.min(8, s.falls * 2);
   s.hero.hearts = 3;
   for (const z of s.zips) [z.ready, z.run] = [true, -1];
@@ -460,10 +478,12 @@ function tangle(s: QuiltState, g: Tangle): void {
   if (z.ready) {
     z.ready = false;
     z.run = 0;
+    s.slipped += 1;
     return sayQ(s, 'zip', g.c + 0.5, ROWS);
   }
   if (z.run >= 0) return;
   g.y = 99;
+  s.slipped += 1;
   s.hero.hearts -= 1;
   puff(s, 'puff', g.c + 0.5, ROWS);
   sayQ(s, 'hurt', g.c + 0.5, ROWS);
@@ -483,7 +503,7 @@ function zips(s: QuiltState): void {
 /* ---------- the Big Snarl ---------- */
 function hitSnarl(s: QuiltState, much: number): void {
   const b = s.boss;
-  b.life -= much;
+  b.life -= much * (1 + 0.25 * mercy(s));
   b.hurt = 0.3;
   if (b.life > 0) return sayQ(s, 'hit', b.x, b.y);
   b.hp -= 1;
@@ -499,7 +519,7 @@ function hitSnarl(s: QuiltState, much: number): void {
     return sayQ(s, 'bosspoof', b.x, b.y);
   }
   b.mode = 'dizzy';
-  b.life = SNARL_LIFE[3 - b.hp];
+  b.life = snarlLife(s, 3 - b.hp);
   for (let i = 0; i < 4; i++) drop(s, b.x - 1.2 + i * 0.8, b.y - 0.4, 1.6 + roll(s) * 2);
   sayQ(s, 'bosshit', b.x, b.y, b.hp);
 }
@@ -525,14 +545,16 @@ function snarl(s: QuiltState): void {
   b.y = Math.min(2.1, b.y + STEP * (s.gentle ? 0.012 : 0.022));
   b.next -= STEP;
   if (b.next <= 0) {
-    b.next = (s.gentle ? 4.4 : 3.3) - angry * 0.45;
+    // Fewer friends on the quilt, more time between coughs.
+    const might = [0, 1, 2, 3, 4].reduce((n, c) => n + mightOf(s, c), 0) / STRIPS;
+    b.next = ((s.gentle ? 4.4 : 3.6) - angry * 0.45) * (might < 2 ? 1.35 : 1) * (1 + 0.2 * mercy(s));
     b.cough = 0.6;
     const free = [0, 1, 2, 3, 4].filter((c) => Math.abs(c + 0.5 - b.x) < 2.2);
     const kinds: TangleKind[] = angry === 0 ? ['tangle', 'slip'] : angry === 1 ? ['tangle', 'slip', 'bundle'] : ['tangle', 'slip', 'snag', 'bundle'];
     const g = spawn(s, kinds[Math.floor(roll(s) * kinds.length)], free[Math.floor(roll(s) * free.length)], b.y + 0.2);
-    if (g.kind === 'bundle' && s.gentle) g.hp = HAT_AT;
+    if (g.kind === 'bundle' && s.gentle) g.hp = g.most * HAT_AT;
     sayQ(s, 'shot', g.c + 0.5, g.y);
-    if (!s.lasso && s.patches.length > 3 && roll(s) < 0.45) {
+    if (!s.lasso && s.patches.length > 3 && roll(s) < (s.gentle ? 0.45 : 0.4)) {
       // A loop of yarn drops over somebody. Tap it three times and it comes undone.
       const who = s.patches.filter((p) => p.kind !== 'dilly' && p.r > 1);
       const p = who[Math.floor(roll(s) * who.length)];
@@ -560,6 +582,8 @@ function finish(s: QuiltState): void {
   const was = s.won;
   s.won += STEP;
   s.boss.t += STEP;
+  // A button flicked in the very last step would hang in the air.
+  s.flicks = [];
   for (const p of s.patches) p.act += STEP;
   const at = (t: number) => was < t && s.won >= t;
   if (at(1.9)) sayQ(s, 'lamp', 2.5, 2.6);

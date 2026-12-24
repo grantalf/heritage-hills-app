@@ -1,6 +1,6 @@
 """
 Packs a one-bundle web export into a small folder for previews: one HTML file with
-everything the app needs, and beside it the pictures of the seven drawn levels, which
+everything the app needs, and beside it the pictures of the nine drawn levels, which
 are too large to travel inside.
 Usage:
   EXPO_NO_BUNDLE_SPLITTING=1 npx expo export --platform web --output-dir /tmp/hh-web
@@ -64,7 +64,7 @@ html = f"""<!DOCTYPE html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{html.escape(title)}</title>
-<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. A drawing of downtown Austin shows day or night, and the colors change with the season. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering a critter spotting game, and seven small rescue games, each drawn in its own art style. Park-sign look with gold buttons. Also called a community app or neighborhood association app." />
+<meta name="claude:search" content="A clickable draft of a neighborhood phone app with made-up sample data, in English and Spanish. A drawing of downtown Austin shows day or night, and the colors change with the season. It has a home screen with alerts and quick yes, maybe or no answers, events, a share shelf, volunteering, a critter spotting game, and nine small rescue games, each drawn in its own art style. Park-sign look with gold buttons. Also called a community app or neighborhood association app." />
 <style>
   html, body {{ height: 100%; margin: 0; }}
   body {{ overflow: hidden; background: #EEF2EF; }}

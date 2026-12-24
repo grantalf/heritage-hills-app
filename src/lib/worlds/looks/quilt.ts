@@ -6,7 +6,7 @@
  */
 import { clamp01, ease, lerp, Pen, spring, type SceneLayer, type View } from '../scene';
 import { CARD_Y, cardMiddle, newHand } from '../session';
-import { canPay, HAT_AT, HELP, HELPERS, isReady, mostHp, PARTS, patchAt, QUILT_FX, ROWS, SCARF_AT, SNARL_LIFE, STRIPS, TANGLES, canDouble, type HelperId, type Patch, type QuiltState, type Tangle } from '../quilt';
+import { canPay, HAT_AT, HELP, HELPERS, isReady, mostHp, PARTS, patchAt, QUILT_FX, ROWS, SCARF_AT, snarlLife, STRIPS, TANGLES, canDouble, type HelperId, type Patch, type QuiltState, type Tangle } from '../quilt';
 
 export const QUILT_BACK = '#171d45';
 /** One square of the quilt, in game units, and where the first one starts. */
@@ -50,11 +50,13 @@ export function quiltScene(s: QuiltState, v: View): SceneLayer[] {
   const sky = new Pen('quilt');
   sky.put('sky', 'sky', 'all', 0, 0, top + 24, { sx: 1.01 });
   sky.put('dawn', 'dawn', 'all', 0, 0, top + 24, { sx: 1.01, a: day });
-  // The moon hangs to the right of downtown, where there is sky to spare.
-  const moonY = Math.max(17, top * 0.42) + day * 80;
+  // The moon rises on the right and crosses the sky as the night goes by, so you can see how far you are.
+  const night = nightOf(s);
+  const moonX = lerp(178, 24, night);
+  const moonY = Math.max(17, top * (0.5 - Math.sin(night * 3.14) * 0.16)) + day * 80;
   const moon = clamp01((top - 40) / 40) * 0.5 + 1.9;
-  sky.put('moonglow', 'halo', 'moon', 0, 174, moonY, { sx: 0.8, sy: 0.8, a: 1 - day });
-  sky.put('moon', 'coin', 'c4', 0, 174, moonY + 6.5 * moon, { sx: moon, sy: moon });
+  sky.put('moonglow', 'halo', 'moon', 0, moonX, moonY, { sx: 0.8, sy: 0.8, a: 1 - day });
+  sky.put('moon', 'coin', 'c4', 0, moonX, moonY + 6.5 * moon, { sx: moon, sy: moon });
   if (day > 0.02) {
     const y = top + 26 - spring(clamp01((s.won - 1.1) / 1.8)) * 44;
     sky.put('sunglow', 'halo', 'sun', 0, 174, y, { sx: 1.7 + (calm ? 0 : Math.sin(s.t * 1.6) * 0.05), sy: 1.7, a: day });
@@ -62,6 +64,12 @@ export function quiltScene(s: QuiltState, v: View): SceneLayer[] {
   }
   sky.put('far', 'far', 'all', 0, -16, top + 14);
   sky.put('near', 'near', 'all', 0, -22, top + 27);
+  // Fireflies over the hill.
+  if (day < 0.9) for (let i = 0; i < 6; i++) {
+    const t = calm ? i * 2.1 : s.t * 0.5 + i * 2.1;
+    const glow = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.3);
+    sky.put(`fly${i}`, 'halo', 'sun', 0, ((i * 37 + 20 + Math.sin(t * 0.7) * 16) % 196) + 2, top - 6 - (i % 3) * 7 + Math.sin(t * 1.1 + i) * 4, { sx: 0.085, sy: 0.085, a: glow * (1 - day) });
+  }
 
   const w = new Pen('quilt');
   w.put('quilt', 'quilt', 'all', 0, 0, top);
@@ -89,10 +97,11 @@ export function quiltScene(s: QuiltState, v: View): SceneLayer[] {
     const d = Math.hypot(x - s.shake.x, y - s.shake.y) - s.shake.t * 6.5;
     return d > -0.8 && d < 0.8 ? -Math.cos((d / 0.8) * 1.57) * 9 : 0;
   };
-  for (const p of s.patches) all.push({ y: feet(p.r), draw: () => patch(s, w, p, X(p.c + 0.5), feet(p.r) + lift(p.c + 0.5, p.r + 0.8), film, calm, over) });
-  for (const g of s.tangles) if (g.y < 90) all.push({ y: Y(g.y) - 4, draw: () => tangle(s, w, g, X(g.c + 0.5), Y(g.y) - 4 + lift(g.c + 0.5, g.y), film, calm) });
+  for (const p of s.patches) all.push({ y: feet(p.r), draw: () => patch(s, w, p, X(p.c + 0.5), feet(p.r) + lift(p.c + 0.5, p.r + 0.8), calm, over) });
+  for (const g of s.tangles) if (g.y < 90) all.push({ y: Y(g.y) - 4, draw: () => tangle(s, w, g, X(g.c + 0.5), Y(g.y) - 4 + lift(g.c + 0.5, g.y), calm) });
   all.sort((a, b) => a.y - b.y);
   for (const p of s.patches) if (p.lv === 2) w.put(`gold${p.id}`, 'ring', 'gold', 0, X(p.c + 0.5), Y(p.r + 0.5) + 2, { sx: 1.05, sy: 0.98 });
+  if (over) curls(s, w, X, Y, true);
   neighbors(s, w, X, Y);
   for (const d of all) d.draw();
   for (const z of s.zips) if (z.run >= 0) running(s, w, z.c, z.run, top);
@@ -120,6 +129,16 @@ export function quiltScene(s: QuiltState, v: View): SceneLayer[] {
   return [sky.layer('sky'), w.layer('quilt', wx, jolt * Math.cos(s.t * 47)), shade.layer('shade'), table.layer('table'), front.layer('front')];
 }
 
+/** How much of the night has gone by: a quarter for each part, and a quarter for the Big Snarl. */
+export function nightOf(s: QuiltState): number {
+  const done = s.phase === 'play' ? clamp01(s.clock / lastWave(s)) : s.phase === 'boss' ? (s.boss.max - s.boss.hp) / s.boss.max : 1;
+  return clamp01((Math.min(3, s.part) + done) / 4);
+}
+const lastWave = (s: QuiltState): number => {
+  const p = PARTS[Math.min(s.part, PARTS.length - 1)];
+  return Math.max(...(s.gentle ? p.come : [...p.come, ...p.more]).map((q) => q[0])) + 8;
+};
+
 /** A critter at rest, for cards and for the one under your finger. */
 function critter(w: Pen, k: string, who: HelperId, x: number, y: number, film: number, size: number, o: { a?: number; r?: number } = {}): void {
   w.put(k, who, who === 'possum' ? 'nap' : who === 'turtle' ? 'idle0' : 'idle', film, x, y, { sx: size, sy: size, ...o });
@@ -128,7 +147,7 @@ function critter(w: Pen, k: string, who: HelperId, x: number, y: number, film: n
 /* ---------- on the quilt ---------- */
 function tapeMeasure(s: QuiltState, w: Pen, top: number): void {
   const p = PARTS[s.part];
-  const last = Math.max(...(s.gentle ? p.come : [...p.come, ...p.more]).map((q) => q[0])) + 8;
+  const last = lastWave(s);
   const at = (t: number) => 13 + clamp01(t / last) * 174;
   w.put('tape', 'tape', 'all', 0, 100, top + 1);
   w.put('bunch', 'pin', 'all', 0, at(p.bunch), top + 2, { sx: 0.7, sy: 0.7, a: 0.9 });
@@ -152,7 +171,11 @@ function running(s: QuiltState, w: Pen, c: number, k: number, top: number): void
   w.put(`zip${c}`, 'zipper', 'run', s.t * 14, x, y, { a });
 }
 
-function patch(s: QuiltState, w: Pen, p: Patch, x: number, y: number, film: number, calm: boolean, over: boolean): void {
+/** Everyone moves twelve pictures a second, but not all in the same instant. That looks livelier, and gives a phone less to do at once. */
+const filmOf = (s: QuiltState, id: number, fps = FPS): number => Math.floor(s.t * fps + (id % 7) / 7);
+
+function patch(s: QuiltState, w: Pen, p: Patch, x: number, y: number, calm: boolean, over: boolean): void {
+  const film = filmOf(s, p.id);
   const id = `p${p.id}`;
   const mid = y - 12.5;
   const born = clamp01(p.t / 0.4);
@@ -226,12 +249,13 @@ function neighbors(s: QuiltState, w: Pen, X: (x: number) => number, Y: (y: numbe
 }
 const helps = (from: HelperId, to: HelperId): boolean => (from === 'buzz' && (to === 'cotton' || to === 'ollie' || to === 'possum')) || (from === 'turtle' && to !== 'turtle' && to !== 'dilly') || (from === 'ollie' && to === 'cotton');
 
-function tangle(s: QuiltState, w: Pen, g: Tangle, x: number, y: number, film: number, calm: boolean): void {
+function tangle(s: QuiltState, w: Pen, g: Tangle, x: number, y: number, calm: boolean): void {
+  const film = filmOf(s, g.id);
   const id = `g${g.id}`;
-  const most = TANGLES[g.kind].hp;
-  const dress = g.kind !== 'bundle' ? '' : g.hp > HAT_AT ? '2' : g.hp > SCARF_AT ? '1' : '0';
-  // It gets thinner as the yarn comes off.
-  const z = SIZE * (0.8 + 0.2 * clamp01(g.kind === 'bundle' ? Math.min(1, g.hp / SCARF_AT) : g.hp / most));
+  const left = clamp01(g.hp / g.most);
+  const dress = g.kind !== 'bundle' ? '' : left > HAT_AT ? '2' : left > SCARF_AT ? '1' : '0';
+  // More yarn makes a bigger ball, and it gets thinner as the yarn comes off.
+  const z = SIZE * (0.78 + 0.22 * clamp01(g.hp / TANGLES[g.kind].hp) + Math.min(0.42, 0.09 * Math.max(0, g.hp / TANGLES[g.kind].hp - 1)));
   const hit = g.hurt > 0.14;
   const o = { sx: z * (hit ? 1.08 : 1), sy: z * (hit ? 0.92 : 1), r: 0 };
   if (g.vault > 0) {
@@ -245,7 +269,7 @@ function tangle(s: QuiltState, w: Pen, g: Tangle, x: number, y: number, film: nu
   }
   if (g.on >= 0) o.r = calm ? 0 : Math.sin(s.t * 13 + g.id) * 0.1;
   const speed = g.on >= 0 ? FPS * 1.3 : FPS * Math.min(1.5, g.pace / 0.21);
-  w.put(id, g.kind, `walk${dress}`, Math.floor(s.t * speed) + g.id * 3, x, y + (g.on >= 0 && !calm ? Math.abs(Math.sin(s.t * 13)) * 1.5 : 0), o);
+  w.put(id, g.kind, `walk${dress}`, filmOf(s, g.id, speed) + g.id * 3, x, y + (g.on >= 0 && !calm ? Math.abs(Math.sin(s.t * 13)) * 1.5 : 0), o);
   if (g.on >= 0 && film % 5 === g.id % 5) w.put(`${id}t`, 'tuft', 'all', 2, x, y + 6, { sx: 0.5, sy: 0.5, a: 0.8 });
 }
 
@@ -284,7 +308,7 @@ function snarl(s: QuiltState, w: Pen, X: (x: number) => number, Y: (y: number) =
     w.put('snarl', 'snarl', 'ouch', film, x + (calm ? 0 : Math.sin(s.t * 26) * 3 * (1 - k)), y - 30 * (1 - z), { sx: z * (calm ? 1 : Math.cos(s.won * 9) > 0 ? 1 : -1), sy: z, a: clamp01((1.5 - s.won) / 0.2) });
     return;
   }
-  const full = SNARL_LIFE[b.max - b.hp] ?? 1;
+  const full = snarlLife(s, b.max - b.hp);
   const z = 0.9 + 0.12 * clamp01(b.life / full);
   if (b.mode === 'dizzy') {
     w.put('snarl', 'snarl', b.t < 0.5 ? 'ouch' : 'dizzy', b.t < 0.5 ? film : film / 2, x, y - Math.sin(clamp01(b.t / 0.5) * 3.14) * 14, { sx: 0.96, sy: 0.96, r: calm ? 0 : Math.sin(s.t * 3) * 0.07 });
@@ -386,18 +410,26 @@ function pointer(s: QuiltState, w: Pen, v: View, X: (x: number) => number, Y: (y
 }
 
 /* ---------- morning ---------- */
-/** The yarn lies in curls, the cage opens, and the bees fly out over the hills. */
+/** The Big Snarl flies apart into nine curls of yarn. They sail over everyone's heads, then lie down on the quilt under their feet. */
+function curls(s: QuiltState, w: Pen, X: (x: number) => number, Y: (y: number) => number, down: boolean): void {
+  for (let i = 0; i < 9; i++) {
+    const at = 0.1 + i * 0.13;
+    const k = clamp01((s.won - at) / 0.75);
+    if (s.won < at || k >= 1 !== down) continue;
+    // Five in the top squares, four between the strips below them.
+    const to = i % 2 ? { x: (i + 1) / 2, y: 1.62 } : { x: i / 2 + 0.5, y: 0.6 };
+    const x = lerp(X(s.boss.x), X(to.x), ease(k));
+    const y = lerp(Y(s.boss.y) - 6, Y(to.y), ease(k)) - Math.sin(k * 3.14) * 30;
+    w.once(`curl${i}`, 'curl', `y${[2, 0, 1, 3][i % 4]}`, 1 + k * 4, x, y, { sx: 0.8, sy: 0.8 });
+  }
+}
+
+/** The cage opens, and the bees fly out over the hills. */
 function morning(s: QuiltState, w: Pen, X: (x: number) => number, Y: (y: number) => number, film: number, calm: boolean): void {
   const t = s.won;
   const x = X(s.boss.x);
   const y = Y(s.boss.y) - 6;
-  for (let i = 0; i < 9; i++) {
-    const at = 0.1 + i * 0.13;
-    if (t < at) continue;
-    const k = clamp01((t - at) / 0.7);
-    const a = i * 2.4;
-    w.once(`curl${i}`, 'curl', `y${[2, 0, 1, 3][i % 4]}`, 1 + k * 4, x + Math.cos(a) * (12 + 44 * ease(k)), y + Math.sin(a) * (8 + 26 * ease(k)) - Math.sin(k * 3.14) * 24, { sx: 0.8, sy: 0.8, a: 1 - clamp01((t - 4.6) / 0.8) * 0.4 });
-  }
+  curls(s, w, X, Y, false);
   if (t > 0.7) {
     const open = t >= 1.9;
     const z = spring(clamp01((t - 0.7) / 0.4)) * 1.5;

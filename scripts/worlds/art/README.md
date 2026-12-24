@@ -1,4 +1,4 @@
-# How the seven levels are drawn
+# How the nine levels are drawn
 
 Every picture in `assets/worlds/` is drawn by code in this folder, in a browser, and saved as sheets of small pictures. No picture came from the internet or an image service.
 
@@ -19,6 +19,10 @@ Needs Python with Playwright and Pillow, and Chrome.
 | Paper Creek | `pop.js` | `kit-paper.js` |
 | The Blue Norther | `gale.js` | `kit-anime.js` |
 | The Iron Triceratops | `iron.js` | `kit-finale.js` |
+| The Quilting Bee | `puppets/quilt.c`, `quilt_place.py` | `puppets/build.py` |
+| Piñata Drop | `puppets/pinata.c`, `shop.py` | `puppets/build.py` |
+
+The last two are made in another way, described in [`puppets/README.md`](puppets/README.md).
 
 - `core.js`, `golden.js`, `ink.js`, `paper.js` and `poster.js` are shared brushes: washes, cut paper, dot screens and so on. `export.html` is the page they are drawn in. `../export.py` runs it.
 - A kit lists sheets. Each sheet has a size in game units, an anchor (where the feet are), and sets of pictures with names. The looks in `src/lib/worlds/looks/` ask for pictures by those names, and a test fails if one is missing.

@@ -58,6 +58,7 @@
     "worlds:robots": "node --import tsx scripts/worlds/robots.mts",
     "worlds:flash": "python3 scripts/worlds/flash.py",
     "worlds:art": "python3 scripts/worlds/export.py",
+    "worlds:puppets": "python3 scripts/worlds/art/puppets/build.py",
     "worlds:cards": "python3 scripts/worlds/cards.py",
     "critters": "node --import tsx scripts/make_critter_sprites.mts"
   },

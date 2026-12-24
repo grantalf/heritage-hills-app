@@ -62,6 +62,8 @@ export type PinataState = {
   /** Seconds until the next toss is allowed. */
   busy: number;
   tossed: number;
+  /** The most that came down with one toss. */
+  most: number;
   /** Seconds since the last toss. */
   threw: number;
   fly: Flying | null;
@@ -129,7 +131,7 @@ const puff = (s: PinataState, kind: PinataFx['kind'], x: number, y: number, n = 
 export function createPinata(opt: { gentle: boolean; seed: number }): PinataState {
   const max = opt.gentle ? FULL.gentle : FULL.classic;
   const s: PinataState = {
-    id: 'pinata', gentle: opt.gentle, t: 0, dice: (opt.seed * 2654435761) >>> 0, phase: 'play', hero: { hearts: 3 }, board: -1, clock: 0, grid: [], low: 0, slide: 0, lights: max, lightsMax: max, now: 0, next: 0, busy: 0, tossed: 0, threw: 9,
+    id: 'pinata', gentle: opt.gentle, t: 0, dice: (opt.seed * 2654435761) >>> 0, phase: 'play', hero: { hearts: 3 }, board: -1, clock: 0, grid: [], low: 0, slide: 0, lights: max, lightsMax: max, now: 0, next: 0, busy: 0, tossed: 0, most: 0, threw: 9,
     fly: null, pops: [], falls_: [], birds: [], cages: 0, streak: 0, candy: 0, crank: 9, soak: 9, boss: { hp: 3, max: 3, awake: false, x: 0, y: 0, vy: 0, down: -1 },
     picks: Array.from({ length: 6 }, () => ({ got: false })), fx: [], events: [], falls: 0, won: 0, ids: 0, save: '',
   };
@@ -153,6 +155,7 @@ function hang(s: PinataState, n: number): void {
   s.fly = null;
   s.streak = 0;
   s.hero.hearts = 3;
+  if (n > 0 && n < BOARDS.length - HIS) say(s, 'board', 100, 60, n + 1);
   if (n >= BOARDS.length - HIS) {
     s.phase = 'boss';
     if (!s.boss.awake) say(s, 'wake', 100, 60, s.boss.hp);
@@ -452,6 +455,7 @@ function burst(s: PinataState, first: [number, number][], x: number, y: number):
   }
   if (dried) say(s, 'dry', x, y, dried);
   const fell = letGo(s, x, 0.05 * n + 0.12);
+  s.most = Math.max(s.most, n + fell);
   s.streak += 1;
   s.busy = Math.min(0.75, 0.05 * n + 0.18);
   // A match costs nothing on Gentle. Everything that falls lights the lamps again.
@@ -561,8 +565,8 @@ function after(s: PinataState, made: number): void {
 function squash(s: PinataState): void {
   s.hero.hearts -= 1;
   if (s.hero.hearts <= 0) {
-    const { events, t, dice, falls, picks, save, ids, candy } = s;
-    Object.assign(s, JSON.parse(save) as PinataState, { events, t, dice, falls: falls + 1, picks, save, ids, candy });
+    const { events, t, dice, falls, picks, save, ids, candy, tossed, most } = s;
+    Object.assign(s, JSON.parse(save) as PinataState, { events, t, dice, falls: falls + 1, picks, save, ids, candy, tossed, most });
     return say(s, 'back', 100, 120, 1);
   }
   s.low = Math.max(0, s.low - 2);
@@ -637,7 +641,7 @@ function dunk(s: PinataState): void {
 function finish(s: PinataState): void {
   const was = s.won;
   s.won += STEP;
-  s.slide += (-0.6 - s.slide) * STEP * 2;
+  s.slide += (0 - s.slide) * STEP * 3;
   s.lights = Math.min(s.lightsMax, Math.floor(s.won * 6));
   const now = (t: number) => was < t && s.won >= t;
   for (let i = 0; i < 6; i++) if (now(0.5 + i * 0.35) && s.birds.length < 6) {

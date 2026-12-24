@@ -72,6 +72,7 @@ export function WorldPad({ onKeys, buttons, act, idle, height, disabled, aim }: 
   /** How wide the words may be, so a long word gets smaller instead of losing its end. */
   const count = buttons.run ? (buttons.act ? 4 : 3) : 1;
   const room = (Math.min(width, MAX_CONTENT_WIDTH) - 16 - 8 * count) / count - 10;
+  const small = height < 80;
   const run = t(aim ? 'worlds.pad.aim' : 'worlds.pad.run');
   const names: Pulse[] = buttons.run ? ['right', 'left', 'jump', 'jumpRight', 'jumpLeft', ...(buttons.act ? (['act'] as const) : [])] : ['jump'];
 
@@ -102,21 +103,21 @@ export function WorldPad({ onKeys, buttons, act, idle, height, disabled, aim }: 
       onResponderEnd={read}
       onResponderRelease={() => send(NO_KEYS)}
       onResponderTerminate={() => send(NO_KEYS)}
-      style={[{ height, flexDirection: 'row', direction: 'ltr', gap: 8, paddingHorizontal: 8, paddingVertical: 6, opacity: disabled ? 0.4 : 1 }, NO_SELECT]}>
+      style={[{ height, flexDirection: 'row', direction: 'ltr', gap: 8, paddingHorizontal: 8, paddingVertical: small ? 3 : 6, opacity: disabled ? 0.4 : 1 }, NO_SELECT]}>
       {buttons.run ? (
         <>
-          <Key icon={ArrowLeft} word={run} room={room} down={held.x < 0} />
-          <Key icon={ArrowRight} word={run} room={room} down={held.x > 0} />
+          <Key icon={ArrowLeft} word={run} room={room} down={held.x < 0} small={small} />
+          <Key icon={ArrowRight} word={run} room={room} down={held.x > 0} small={small} />
           <View style={{ width: 8 }} />
         </>
       ) : null}
-      {aim ? <Key icon={ArrowLeftRight} word={t('worlds.pad.swap')} room={room} down={held.act} /> : buttons.act ? <Key icon={ACT_ICON[word]} word={t(`worlds.pad.${word}`)} room={room} down={held.act} lit={act !== null && act !== 'swing'} faint={act === null} /> : null}
-      <Key icon={ArrowUp} word={t(aim ? 'worlds.pad.toss' : 'worlds.pad.jump')} room={room} down={held.jump} main />
+      {aim ? <Key icon={ArrowLeftRight} word={t('worlds.pad.swap')} room={room} down={held.act} small={small} /> : buttons.act ? <Key icon={ACT_ICON[word]} word={t(`worlds.pad.${word}`)} room={room} down={held.act} lit={act !== null && act !== 'swing'} faint={act === null} /> : null}
+      <Key icon={ArrowUp} word={t(aim ? 'worlds.pad.toss' : 'worlds.pad.jump')} room={room} down={held.jump} main small={small} />
     </View>
   );
 }
 
-function Key({ icon: Icon, word, room, down, main, lit, faint }: { icon: LucideIcon; word: string; room: number; down: boolean; main?: boolean; /** The button would do something special right now. */ lit?: boolean; faint?: boolean }) {
+function Key({ icon: Icon, word, room, down, main, lit, faint, small }: { icon: LucideIcon; word: string; room: number; /** Little height: a smaller icon, so the word still fits. */ small?: boolean; down: boolean; main?: boolean; /** The button would do something special right now. */ lit?: boolean; faint?: boolean }) {
   const { c, fs, round } = useUI();
   const size = Math.max(11, Math.min(fs('small'), 24, Math.floor(room / (word.length * 0.6))));
   const strong = main || lit;
@@ -125,8 +126,8 @@ function Key({ icon: Icon, word, room, down, main, lit, faint }: { icon: LucideI
   return (
     <View
       pointerEvents="none"
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: round(18), borderWidth: strong ? 3 : 2, borderBottomWidth: down ? 2 : 6, borderStyle: faint ? 'dashed' : 'solid', borderColor: strong ? c.primary : c.border, backgroundColor: bg, transform: [{ translateY: down ? 3 : 0 }] }}>
-      <Icon color={fg} size={34} strokeWidth={2.6} />
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: small ? 0 : 2, borderRadius: round(18), borderWidth: strong ? 3 : 2, borderBottomWidth: down ? 2 : small ? 4 : 6, borderStyle: faint ? 'dashed' : 'solid', borderColor: strong ? c.primary : c.border, backgroundColor: bg, transform: [{ translateY: down ? 3 : 0 }] }}>
+      <Icon color={fg} size={small ? 22 : 34} strokeWidth={2.6} />
       <Txt variant="label" maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: fg, textAlign: 'center', fontSize: size, lineHeight: size * 1.25 }}>
         {word}
       </Txt>

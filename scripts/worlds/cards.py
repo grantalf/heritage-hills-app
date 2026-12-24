@@ -21,8 +21,8 @@ MOMENTS = {
     'poster-es': (30.0, 0.12, 2.7, None),
     'paper': (26.0, 0.45, 2.7, None),
     'anime': (20.0, 0.45, 2.7, None),
-    'quilt': (241.0, 0, 4.8, (6, 118.5)),
-    'pinata': (40.5, 0, 4.8, (50, 162.5)),
+    'quilt': (226.3, 0, 4.8, (12, 124.5)),
+    'pinata': (40.2, 0, 4.8, (50, 162.5)),
     'finale': (10.2, 0.4, 3, None),
 }
 out = ROOT / 'assets/worlds/cards'

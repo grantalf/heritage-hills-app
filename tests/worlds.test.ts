@@ -292,7 +292,7 @@ test('the picture fits the screen, and tiles always meet on a whole dot', () => 
         assert.ok(f.h * f.u <= h + 0.01 || f.u * dots === 1, `${id} ${w}x${h}@${dots} is ${f.h * f.u} tall`);
         assert.ok(id === 'climb' || (f.w >= 190 && f.w <= 240), `${id} shows ${f.w}`);
         if (isBoardId(id)) assert.ok(f.w === BOARD.w && f.h >= BOARD.least[id] && f.h <= BOARD.most, `${id} shows ${f.w} by ${f.h}`);
-        assert.ok(Number.isInteger(Math.round(f.u * dots * 4 * 1e6) / 1e6), `${id} ${f.u * dots}`);
+        assert.ok(isBoardId(id) || Number.isInteger(Math.round(f.u * dots * 4 * 1e6) / 1e6), `${id} ${f.u * dots}`);
       }
   assert.equal(fitStage('ink', 390, 500, 3, true).w, REPLAY.viewW);
 });

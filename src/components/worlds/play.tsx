@@ -15,7 +15,7 @@ import { useBackPauses } from '@/lib/use-back-pauses';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import type { WorldInfo } from '@/lib/worlds/catalog';
 import { fitStage } from '@/lib/worlds/fit';
-import { soundsOf } from '@/lib/worlds/news';
+import { REST, soundsOf } from '@/lib/worlds/news';
 import { canToss, GOLD, LEAN, pathOf } from '@/lib/worlds/pinata';
 import { isPinata, type WorldSession } from '@/lib/worlds/session';
 import type { Act } from '@/lib/worlds/tricks';
@@ -73,13 +73,13 @@ export function WorldPlay({
   const calm = useReduceMotion();
   const [paused, setPaused] = useState(false);
   const [room, setRoom] = useState<{ w: number; h: number } | null>(null);
-  const { hud, line } = useSyncExternalStore(session.subscribe, session.getAround, session.getAround);
+  const { hud, line, picked } = useSyncExternalStore(session.subscribe, session.getAround, session.getAround);
   const { colors, buttons } = world;
   const watching = session.watching;
   /** Room for the longest line at this text size, so the picture never jumps when the words change. */
   const lineSize = Math.min(fs('small'), 24);
   const lineHeight = Math.round(lineSize * 1.3);
-  const captionHeight = lineHeight * (textScale > 1.2 ? 3 : 2) + 12;
+  const captionHeight = lineHeight * (textScale > 1.2 ? 3 : 2) + (tall < 700 ? 6 : 12);
   const fit = room ? fitStage(world.id, room.w, room.h - captionHeight, PixelRatio.get(), watching) : null;
   const viewW = fit?.w ?? 0;
   const ready = !!pictures && viewW > 0;
@@ -97,13 +97,19 @@ export function WorldPlay({
     let handle = 0;
     let last = Date.now();
     let since = 0;
+    const played = new Map<SoundName, number>();
     const loop = () => {
       const now = Date.now();
       const passed = now - last;
       last = now;
       session.advance(passed / 1000, viewW);
       const events = session.takeEvents();
-      if (live.current.sound && events.length) for (const name of soundsOf(world.id, events)) live.current.playSound(name);
+      if (live.current.sound && events.length)
+        for (const name of soundsOf(world.id, events)) {
+          if (now - (played.get(name) ?? 0) < (REST[name] ?? 0)) continue;
+          played.set(name, now);
+          live.current.playSound(name);
+        }
       if (session.game) live.current.music?.follow(session.game.t);
       if (session.game?.phase === 'won' || session.lost) {
         since += passed;
@@ -153,7 +159,7 @@ export function WorldPlay({
   const picture = board ? column * 1.7 : world.id === 'climb' ? column * 1.5 : column * 1.06;
   const spare = tall - insets.top - insets.bottom - BANNER - BAR - captionHeight - picture;
   // The quilt has no buttons at all. In Piñata Drop most people use the picture, so its buttons stay small.
-  const padHeight = board === 'none' ? (watching ? 76 : 0) : Math.round(Math.min(board ? 132 : 208, Math.max(tall < 700 ? (board ? 82 : 108) : board ? 92 : 124, spare)));
+  const padHeight = board === 'none' ? (watching ? 76 : 0) : Math.round(Math.min(board ? 132 : 208, Math.max(tall < 700 ? (board ? 66 : 108) : board ? 92 : 124, spare)));
   const idle: Act = world.id === 'paper' ? 'hop' : 'swing';
 
   const pieceName = (k: number) => t(k === GOLD ? 'worlds.piece.gold' : (`worlds.piece.k${k}` as StringKey));
@@ -188,7 +194,7 @@ export function WorldPlay({
             <View style={{ alignItems: 'center' }}>
               <View>
                 <Stage session={session} sheets={pictures.sheets} fit={fit} calm={calm} es={language === 'es'} label={`${tl(world.title)}. ${t('rescue.stageLabel')}`} />
-                {board && !watching ? <BoardTouch session={session} fit={fit} hud={hud} disabled={paused} /> : null}
+                {board && !watching ? <BoardTouch session={session} fit={fit} hud={hud} picked={picked} disabled={paused} /> : null}
               </View>
               <View pointerEvents="none" style={{ position: 'absolute', top: 6, left: 0, right: 0 }}>
                 <BossBar hud={hud} name={tl(world.monster)} colors={colors} />

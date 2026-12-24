@@ -1,6 +1,6 @@
 /** The rescue card: a last picture of everyone together, what was found, and a fact about each critter. */
 import { router } from 'expo-router';
-import { ArrowRight, BookOpen, List, Play, RotateCcw, Star } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowRight, ArrowUp, BookOpen, List, Play, RotateCcw, Scissors, ShieldCheck, Star, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { PixelRatio, View } from 'react-native';
 
@@ -12,18 +12,17 @@ import { space } from '@/lib/theme';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import { FINDS, worldInfo, type WorldInfo } from '@/lib/worlds/catalog';
 import { fitStage } from '@/lib/worlds/fit';
-import { worldCritters, type RescueResult } from '@/lib/worlds/progress';
+import { worldCritters, type RescueResult, type Tally } from '@/lib/worlds/progress';
 import type { WorldSession } from '@/lib/worlds/session';
 import type { WorldId } from '@/lib/worlds/types';
 
 import type { Pictures } from './pictures';
 import { Stage } from './stage';
 
-export type Ending = { found: number; /** Null after "Watch it play": watching earns no stamps. */ result: RescueResult | null };
+export type Ending = { found: number; /** Null after "Watch it play": watching earns no stamps. */ result: RescueResult | null; /** How well it went, in the two levels that keep a score. */ tally: Tally | null };
 
 export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPlay }: { world: WorldInfo; ending: Ending; next: WorldId | null; session: WorldSession; pictures: Pictures | null; onAgain: () => void; onPlay: () => void }) {
   const { t, tl } = useT();
-  const { c } = useUI();
   const { result, found } = ending;
   const after = next ? worldInfo(next) : null;
   return (
@@ -42,12 +41,8 @@ export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPl
       {pictures && session.game ? <Photo world={world} session={session} pictures={pictures} /> : null}
       {result ? (
         <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Star size={24} color={c.primary} fill={found >= FINDS ? c.primary : 'none'} />
-            <Txt variant="lead" style={{ flex: 1 }}>
-              {found >= FINDS ? t('worlds.wonFoundAll') : t('worlds.wonFound', { n: found })}
-            </Txt>
-          </View>
+          <Line icon={Star} full={found >= FINDS} text={found >= FINDS ? t('worlds.wonFoundAll') : t('worlds.wonFound', { n: found })} />
+          {ending.tally ? <Marks tally={ending.tally} before={result.before} /> : null}
         </Card>
       ) : (
         <Notice icon={Play} tone="primary" title={t('worlds.watched')} />
@@ -81,8 +76,40 @@ export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPl
   );
 }
 
+function Line({ icon: Icon, text, more, full }: { icon: LucideIcon; text: string; more?: string; full?: boolean }) {
+  const { c } = useUI();
+  return (
+    <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Icon size={24} color={c.primary} fill={full ? c.primary : 'none'} />
+      <View style={{ flex: 1 }}>
+        <Txt variant="lead">{text}</Txt>
+        {more ? <Txt tone="secondary">{more}</Txt> : null}
+      </View>
+    </View>
+  );
+}
+
+/** How it went, next to your best. In both levels less is better. */
+function Marks({ tally, before }: { tally: Tally; before: number | null }) {
+  const { t } = useT();
+  const { score, proud } = tally;
+  const clean = tally.id === 'quilt' && score === 0;
+  const more = clean ? undefined : before === null ? t('worlds.tally.first') : score < before ? t('worlds.tally.newBest') : score === before ? t('worlds.tally.same') : t('worlds.tally.best', { n: before });
+  return tally.id === 'quilt' ? (
+    <>
+      <Line icon={ShieldCheck} text={clean ? t('worlds.tally.clean') : t('worlds.tally.slips', { count: score })} more={more} />
+      <Line icon={Scissors} text={t('worlds.tally.undone', { n: proud })} />
+    </>
+  ) : (
+    <>
+      <Line icon={ArrowUp} text={t('worlds.tally.tosses', { count: score })} more={more} />
+      <Line icon={ArrowDownToLine} text={t('worlds.tally.drop', { n: proud })} />
+    </>
+  );
+}
+
 /** Which part of the picture the photo shows, in game units from the top. */
-const CROP: Record<WorldId, [top: number, height: number]> = { ink: [62, 116], cartoon: [40, 132], climb: [38, 104], poster: [72, 128], paper: [2, 156], anime: [34, 136], quilt: [22, 150], pinata: [186, 142], finale: [14, 150] };
+const CROP: Record<WorldId, [top: number, height: number]> = { ink: [62, 116], cartoon: [40, 132], climb: [38, 104], poster: [72, 128], paper: [2, 156], anime: [34, 136], quilt: [26, 158], pinata: [196, 184], finale: [14, 150] };
 
 /** A happy moment of the rescue, standing still. */
 function Photo({ world, session, pictures }: { world: WorldInfo; session: WorldSession; pictures: Pictures }) {

@@ -21,7 +21,7 @@ Critter Club now feels like entering a game. It has its own title screen with a 
 | Frontier Trail | Rescue, made up | none | Opens Critter Rescue (block 2) |
 | The Roaring Wall | Rescue, made up | none | Rush Hour, once it is released; "coming later" until then |
 
-Since 2026-12-24 seven places also hold one of the drawn rescue levels (`WORLDS.md`): the bridge, the creek, the lookout, the signpost, the statue, the Frontier Trail and the Roaring Wall. A place does not mention its level until it is released.
+Since 2026-12-24 seven places also hold one or two of the nine drawn rescue levels (`WORLDS.md`): the bridge, the creek, the lookout, the signpost, the statue, the Frontier Trail and the Roaring Wall. A place does not mention its level until it is released.
 
 4. **Hosts and quests.** Each host critter gives quests: visit places, spot real animals (birds, pollinators, night animals, one of each kind), solve a case, get a bingo line, meet pets, free the Frontier critters. Quests use only what the game already records. Finished quests give points.
 5. **Points and ranks.** The experience bar shows points and rank. Points are the game's existing points plus quest rewards.

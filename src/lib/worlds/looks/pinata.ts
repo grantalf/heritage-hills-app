@@ -46,13 +46,15 @@ export function pinataScene(s: PinataState, v: View): SceneLayer[] {
   const party = over ? ease(clamp01((s.won - 0.7) / 1.6)) : 0;
   const sway = (speed: number, by: number, off = 0) => (calm ? 0 : Math.sin(s.t * speed + off) * by);
   const dark = over ? 0 : 1 - s.lights / s.lightsMax;
+  /** Everything flutters when a lot comes down at once. */
+  const breeze = over ? party : Math.min(1, s.falls_.length / 8);
 
   const back = new Pen('pinata');
   back.put('back', 'back', 'all', 0, 0, v.h, { sx: 1.01 });
   back.box('dim', '#0d0518', 0, 0, v.w, v.h, 0.34 * dark);
   back.put('lit', 'lit', 'all', 0, 0, v.h, { sx: 1.01, a: party });
   back.put('warm', 'warm', 'all', 0, 100, v.h * 0.36, { sx: 1.7, sy: 2.3, a: 0.25 });
-  for (let i = 0; i < 6; i++) back.put(`flag${i}`, 'flag', 'all', i, 14 + i * 34.4, 3 + Math.sin(i * 1.1) * 2.5, { r: sway(1.3 + party * 3, 0.05 + party * 0.05, i * 1.3), sx: 0.94, sy: 0.94 });
+  for (let i = 0; i < 6; i++) back.put(`flag${i}`, 'flag', 'all', i, 14 + i * 34.4, 3 + Math.sin(i * 1.1) * 2.5, { r: sway(1.3, 0.05, i * 1.3) + sway(5.2, 0.09 * breeze, i * 0.9), sx: 0.94, sy: 0.94 });
 
   const lamps = new Pen('pinata');
   const most = s.lightsMax;
@@ -272,7 +274,7 @@ function finale(s: PinataState, w: Pen, v: View, beam: number, by: number, film:
     const at = 1.7 + ((i * 3) % KINDS) * 0.12;
     if (t < at) continue;
     const down = calm ? 1 : spring(clamp01((t - at) / 0.8));
-    const long = (46 + [30, 66, 18, 84, 26, 58, 40][i]) * Math.max(0.05, down);
+    const long = (62 + [30, 82, 16, 104, 26, 70, 44][i]) * Math.max(0.05, down);
     const swing = calm ? 0 : Math.sin(t * 2.6 + i * 0.5) * 0.14;
     const x = 19 + i * 27;
     w.put(`string${i}`, 'rope', 'all', 0, x, by + 6, { sx: 0.3, sy: long / 20, r: swing });

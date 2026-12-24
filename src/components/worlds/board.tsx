@@ -27,7 +27,7 @@ const NO_SELECT = { userSelect: 'none', touchAction: 'none', WebkitTouchCallout:
 const ABOVE = 0.5;
 
 type Spot = { x: number; y: number };
-type Props = { session: WorldSession; fit: Fit; hud: Hud; disabled: boolean };
+type Props = { session: WorldSession; fit: Fit; hud: Hud; picked: HelperId | null; disabled: boolean };
 
 export function BoardTouch(props: Props) {
   return props.hud.desk?.of === 'pinata' ? <AimTouch {...props} /> : <SewTouch {...props} />;
@@ -96,12 +96,12 @@ function AimTouch({ session, fit, disabled }: Props) {
 /* ---------- The Quilting Bee ---------- */
 const nameKey = (who: string): StringKey => `worlds.name.${who.replace('2', '')}` as StringKey;
 
-function SewTouch({ session, fit, hud, disabled }: Props) {
+function SewTouch({ session, fit, hud, picked, disabled }: Props) {
   const { t } = useT();
   const reader = useScreenReader();
   const top = quiltTop(fit.h);
   /** Where this touch began, whether it began on a card, and whether it picked the card up or would put it back. */
-  const touch = useRef<{ from: Spot; card: HelperId | null; back: boolean; moved: boolean; last: Spot }>({ from: { x: 0, y: 0 }, card: null, back: false, moved: false, last: { x: 0, y: 0 } });
+  const touch = useRef<{ from: Spot; card: HelperId | null; back: boolean; /** It is picking up a button or untying a knot, so it must not sew too. */ busy: boolean; moved: boolean; last: Spot }>({ from: { x: 0, y: 0 }, card: null, back: false, busy: false, moved: false, last: { x: 0, y: 0 } });
   const desk = hud.desk?.of === 'quilt' ? hud.desk : null;
 
   const game = () => (session.game && isQuilt(session.game) ? session.game : null);
@@ -139,7 +139,6 @@ function SewTouch({ session, fit, hud, disabled }: Props) {
   const inside = (s: Spot) => s.x >= 0 && s.x < STRIPS && s.y >= -0.2 && s.y < ROWS + 0.15;
 
   useSewingKeys(session, pick, sew, disabled);
-  const picked = session.hand.card;
 
   return (
     <Surface
@@ -148,19 +147,21 @@ function SewTouch({ session, fit, hud, disabled }: Props) {
       onDown={(p) => {
         const card = cardAt(p);
         const had = session.hand.card;
-        touch.current = { from: p, card, back: !!card && card === had, moved: false, last: spot(p) };
-        if (card) return void (card === had ? null : pick(card));
         const s = spot(p);
+        const g = game();
+        const busy = !card && !!g && (g.loose.some((b) => !b.got && Math.hypot(b.x - s.x, b.y - s.y) < 0.45) || (!!g.lasso && g.lasso.c === Math.floor(s.x) && g.lasso.r === Math.floor(s.y)));
+        touch.current = { from: p, card, back: !!card && card === had, busy, moved: false, last: s };
+        if (card) return void (card === had ? null : pick(card));
         session.send({ do: 'tap', x: s.x, y: s.y });
         // With a card in hand, the square under the finger lights up until you let go.
-        if (had && inside(s)) session.point({ held: false, x: s.x, y: Math.max(0, Math.min(ROWS - 0.01, s.y)) });
+        if (had && !busy && inside(s)) session.point({ held: false, x: s.x, y: Math.max(0, Math.min(ROWS - 0.01, s.y)) });
       }}
       onMove={(p) => {
         const w = touch.current;
         if (Math.hypot(p.x - w.from.x, p.y - w.from.y) > 7) w.moved = true;
         if (!w.moved) return;
         const { card } = session.hand;
-        if (card) {
+        if (card && !w.busy) {
           const s = spot(p, w.card ? ABOVE : 0);
           session.point({ held: !!w.card, x: s.x, y: Math.min(s.y, ROWS + 1.4) });
           return;
@@ -174,7 +175,7 @@ function SewTouch({ session, fit, hud, disabled }: Props) {
       onUp={(p) => {
         const w = touch.current;
         const { card } = session.hand;
-        if (!p || !card) return session.point({ held: false });
+        if (!p || !card || w.busy) return session.point({ held: false, x: -9, y: -9 });
         const s = spot(p, w.card && w.moved ? ABOVE : 0);
         if (w.card && !w.moved) return w.back ? session.point({ card: null, held: false }) : undefined;
         if (inside(s)) return sew(card, Math.floor(s.x), Math.max(0, Math.min(ROWS - 1, Math.floor(s.y))));

@@ -13,9 +13,12 @@ import { quiltTop, quiltX, quiltY, toQuilt } from '../src/lib/worlds/looks/quilt
 import { MoveTape, neat, packMoves, type BoardMove } from '../src/lib/worlds/moves';
 import * as P from '../src/lib/worlds/pinata';
 import * as Q from '../src/lib/worlds/quilt';
+import { emptyProgress, parseProgress } from '../src/lib/arcade/progress';
+import { worldInfo } from '../src/lib/worlds/catalog';
+import { bestFinds, bestTally, recordRescue } from '../src/lib/worlds/progress';
 import { REPLAYS } from '../src/lib/worlds/replays.generated';
 import { Pen } from '../src/lib/worlds/scene';
-import { newHand, REPLAY, WorldSession } from '../src/lib/worlds/session';
+import { newHand, REPLAY, tallyOf, WorldSession } from '../src/lib/worlds/session';
 import { NO_KEYS, STEP, type WorldEvent } from '../src/lib/worlds/types';
 
 Pen.strict = true;
@@ -43,7 +46,7 @@ const sew = (s: Q.QuiltState, who: Q.HelperId, c: number, r: number): void => {
   Q.moveQuilt(s, { do: 'sew', who, c, r });
 };
 const yarn = (s: Q.QuiltState, kind: Q.TangleKind, c: number, y: number, o: Partial<Q.Tangle> = {}): Q.Tangle => {
-  const g: Q.Tangle = { id: (s.ids += 1), kind, c, y, hp: Q.TANGLES[kind].hp, pace: Q.TANGLES[kind].pace, sleepy: 0, on: -1, hurt: 0, vault: 0, from: 0, to: 0, vaulted: false, back: 0, pulls: 0, t: 0, ...o };
+  const g: Q.Tangle = { id: (s.ids += 1), kind, c, y, hp: Q.TANGLES[kind].hp, most: Q.TANGLES[kind].hp, pace: Q.TANGLES[kind].pace, sleepy: 0, on: -1, hurt: 0, vault: 0, from: 0, to: 0, vaulted: false, back: 0, pulls: 0, t: 0, ...o };
   s.tangles.push(g);
   return g;
 };
@@ -126,6 +129,8 @@ test('the zipper saves a strip once; the next one costs a heart; no hearts means
   assert.equal(did(last, 'back'), 1);
   assert.equal(s.falls, 1);
   assert.equal(s.hero.hearts, 3);
+  // One zipped up and three that got through. A fresh try does not wipe the count.
+  assert.equal(tallyOf(s)?.score, 4);
   assert.ok(s.zips.every((z) => z.ready));
   assert.ok(s.buttons >= 8, `${s.buttons} buttons for another try`);
 });
@@ -250,6 +255,9 @@ test('two alike stay up, three burst, and whatever hung from them falls', () => 
   const all = tossFor(t, 3, [{ do: 'toss', lean }]);
   assert.ok(did(all, 'pop') >= 3);
   assert.ok(all.some((e) => e.kind === 'drop' && e.n! >= 2));
+  // One toss, and four came down: three stars and the moon that hung from them, or more.
+  assert.equal(t.tossed, 1);
+  assert.ok(t.most >= 4, `${t.most}`);
 });
 
 test('the dots never lie: every toss lands exactly where the path said', () => {
@@ -485,4 +493,30 @@ test('a finger finds the square it is on, on short and tall screens, and squares
     assert.ok(36 * f.u >= 48, `a square is ${(36 * f.u).toFixed(0)} points`);
     assert.ok(27.4 * f.u >= 40, `a card is ${(27.4 * f.u).toFixed(0)} points wide`);
   }
+});
+
+test('both levels remember your best, less is better, and Gentle and Classic are kept apart', () => {
+  const w = worldInfo('pinata');
+  const g = P.createPinata({ gentle: true, seed: 1 });
+  Object.assign(g, { tossed: 42, most: 14 });
+  const tally = tallyOf(g)!;
+  assert.deepEqual(tally, { id: 'pinata', gentle: true, score: 42, proud: 14 });
+  const first = recordRescue(emptyProgress(), w, 6, tally);
+  assert.equal(first.before, null);
+  const worse = recordRescue(first.progress, w, 3, { ...tally, score: 50 });
+  assert.equal(worse.before, 42);
+  assert.equal(bestTally(worse.progress, 'pinata', true), 42);
+  const better = recordRescue(worse.progress, w, 3, { ...tally, score: 38 });
+  assert.equal(bestTally(better.progress, 'pinata', true), 38);
+  assert.equal(bestTally(better.progress, 'pinata', false), null);
+  assert.equal(bestTally(better.progress, 'quilt', true), null);
+  // It does not touch the stars, and it survives being saved.
+  const saved = parseProgress(JSON.stringify(better.progress));
+  assert.equal(bestFinds(saved, w), 6);
+  assert.equal(bestTally(saved, 'pinata', true), 38);
+  // Not one tangle at the edge is the best there is.
+  const clean = recordRescue(saved, worldInfo('quilt'), 6, { id: 'quilt', gentle: false, score: 0, proud: 70 });
+  assert.equal(bestTally(clean.progress, 'quilt', false), 0);
+  // The other levels keep no score.
+  assert.equal(recordRescue(clean.progress, worldInfo('ink'), 6).before, null);
 });

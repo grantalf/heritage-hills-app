@@ -43,6 +43,7 @@ export function newsFor(id: WorldId, e: WorldEvent, g: Game): News | null {
   }
   if (id === 'pinata') {
     if (e.kind === 'stick') return e.n === 2 ? { key: 'world.pinata.two' } : 'tossed' in g && g.board === 0 ? { key: 'world.pinata.goal' } : null;
+    if (e.kind === 'board') return { key: 'world.pinata.board', vars: { n: Math.max(2, e.n ?? 2) } };
     if (e.kind === 'drop') return (e.n ?? 0) > 3 ? { key: 'world.pinata.drop', vars: { n: e.n! } } : null;
     if (e.kind === 'bosshit') return e.n ? { key: 'world.pinata.bosshit', vars: { count: e.n } } : null;
     if (e.kind === 'hurt') return { key: 'world.pinata.hurt', vars: { count: g.hero.hearts } };
@@ -120,6 +121,8 @@ const BOARD_SOUND: Partial<Record<WorldId, Partial<Record<Happening, SoundName>>
   pinata: { toss: 'toss', swap: 'flip', stick: 'stick', drop: 'lift', candy: 'candy', free: 'grackle', crank: 'ratchet', relight: 'coin', dry: 'poof', soak: 'drip', egg: 'confetti', golden: 'gold', cleared: 'cheer', splat: 'plunge', low: 'tick', bosspoof: 'cheer' },
 };
 const POPS: readonly SoundName[] = ['pop0', 'pop1', 'pop2', 'pop3', 'pop4', 'pop5', 'pop6', 'pop7'];
+/** Sounds that would come many times a second in a full game wait this long before they play again, in milliseconds. */
+export const REST: Partial<Record<SoundName, number>> = { flick: 170, pat: 150, unwind: 110, step: 400, candy: 50, button: 70 };
 /** Which sounds one step makes. Three at most, never the same one twice. */
 export function soundsOf(id: WorldId, events: readonly WorldEvent[]): SoundName[] {
   const out: SoundName[] = [];

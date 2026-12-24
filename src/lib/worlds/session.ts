@@ -10,6 +10,7 @@ import { MoveTape, type BoardMove } from './moves';
 import { newsFor, startNews, type News } from './news';
 import { bestToss, canToss, copyPinata, createPinata, LEAN, stepPinata, type PinataMove, type PinataState } from './pinata';
 import { canPay, copyQuilt, createQuilt, isReady, STRIPS, stepQuilt, type HelperId, type QuiltMove, type QuiltState } from './quilt';
+import type { Tally } from './progress';
 import { REPLAYS } from './replays.generated';
 import { TRICKS, type Act } from './tricks';
 import { isBoardId, NO_KEYS, STEP, type Keys, type RunId, type WorldEvent, type WorldId } from './types';
@@ -22,6 +23,9 @@ export const isClimb = (g: Game): g is ClimbState => g.id === 'climb';
 export const isQuilt = (g: Game): g is QuiltState => g.id === 'quilt';
 export const isPinata = (g: Game): g is PinataState => g.id === 'pinata';
 export const isBoard = (g: Game): g is BoardGame => g.id === 'quilt' || g.id === 'pinata';
+
+/** How well it went, for the two levels that keep a score. */
+export const tallyOf = (g: Game): Tally | null => (isQuilt(g) ? { id: g.id, gentle: g.gentle, score: g.slipped, proud: g.undone } : isPinata(g) ? { id: g.id, gentle: g.gentle, score: g.tossed, proud: g.most } : null);
 
 /** The recordings were made with this seed, on Gentle, at this width. "Watch it play" must match them exactly. */
 export const REPLAY = { seed: 1, gentle: true, viewW: 195 } as const;
@@ -127,7 +131,7 @@ export function* unpackKeys(text: string): Generator<Keys> {
   }
 }
 
-export type Around = { hud: Hud; line: News | null };
+export type Around = { hud: Hud; line: News | null; /** The card that was picked on the quilt. */ picked: HelperId | null };
 
 export class WorldSession {
   game: Game | null = null;
@@ -159,12 +163,12 @@ export class WorldSession {
   };
   getFrame = (): number => this.frame;
   /** Everything around the picture. It stays the same object until something in it changes, so the screen only redraws then. */
-  around: Around = { hud: { hearts: 0, found: 0, phase: 'play', boss: 0, bossMax: 0, act: null, desk: null }, line: null };
+  around: Around = { hud: { hearts: 0, found: 0, phase: 'play', boss: 0, bossMax: 0, act: null, desk: null }, line: null, picked: null };
   getAround = (): Around => this.around;
   private aroundKey = '';
   private changed() {
     this.frame += 1;
-    const next: Around = { hud: this.game ? hudOf(this.game) : this.around.hud, line: this.line };
+    const next: Around = { hud: this.game ? hudOf(this.game) : this.around.hud, line: this.line, picked: this.hand.card };
     const key = JSON.stringify(next);
     if (key !== this.aroundKey) {
       this.aroundKey = key;
