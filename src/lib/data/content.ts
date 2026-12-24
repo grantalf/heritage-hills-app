@@ -9,6 +9,7 @@
  *
  * No real resident data belongs in this file.
  */
+import { addDays, austinIso, austinParts } from '../austin';
 import type {
   Alert,
   Article,
@@ -20,6 +21,7 @@ import type {
   GardenStep,
   HelpIdea,
   Invite,
+  Minutes,
   MonthTip,
   Office,
   Opportunity,
@@ -29,12 +31,9 @@ import type {
   StatMeasure,
 } from './types';
 
-/** A date some days from now at a set hour, so the draft never looks stale. */
+/** A date some days from now at a set hour in Austin, so the draft never looks stale. */
 export function fromNow(days: number, hour = 9, minute = 0, base: Date = new Date()): string {
-  const d = new Date(base);
-  d.setDate(d.getDate() + days);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
+  return austinIso(addDays(austinParts(base), days), hour * 60 + minute);
 }
 
 export function buildAlerts(base = new Date()): Alert[] {
@@ -629,6 +628,23 @@ export const sampleDecisions: { daysAgo: number; content: DecisionContent }[] = 
   },
 ];
 
+export function buildMinutes(base = new Date()): Omit<Minutes, 'record'>[] {
+  return [
+    {
+      id: 'm-fall',
+      meetingAt: fromNow(-52, 12, 0, base),
+      summary: {
+        en: 'About thirty neighbors came. We heard an update on the garden plan and voted to send a letter of support. Neighbors asked for more shade along the creek trail.',
+        es: 'Vinieron unos treinta vecinos. Escuchamos las novedades del plan del huerto y votamos por enviar una carta de apoyo. Los vecinos pidieron más sombra en el sendero del arroyo.',
+      },
+      next: { en: 'Find a nonprofit sponsor for the garden. Ask the City about trees for the trail.', es: 'Encontrar una organización patrocinadora para el huerto. Preguntar a la Ciudad sobre árboles para el sendero.' },
+      status: 'approved',
+      postedAt: fromNow(-50, 10, 0, base),
+      sample: true,
+    },
+  ];
+}
+
 export function buildPolls(base = new Date()): Poll[] {
   return [
     {
@@ -736,7 +752,6 @@ export const offices: Office[] = [
 
 export const associationDocs: AssociationDoc[] = [
   { id: 'd-bylaws', title: { en: 'Bylaws', es: 'Estatutos' }, available: false },
-  { id: 'd-minutes', title: { en: 'Meeting minutes', es: 'Actas de reuniones' }, available: false },
   { id: 'd-guidelines', title: { en: 'Community guidelines', es: 'Normas de la comunidad' }, available: false },
   { id: 'd-privacy', title: { en: 'Privacy policy', es: 'Política de privacidad' }, available: false },
 ];

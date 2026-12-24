@@ -1,5 +1,6 @@
 /** Text in every supported language. Adding Arabic later means adding one key here. */
 export type L = { en: string; es: string };
+export type Lang = keyof L;
 
 export type Capital = 'natural' | 'social' | 'human' | 'cultural' | 'built' | 'financial' | 'civic';
 
@@ -11,8 +12,14 @@ export type Alert = {
   body: L;
   postedAt: string;
   expiresAt: string;
+  /** Written in one language so far. Readers of the other one are told. */
+  onlyIn?: Lang;
+  correctedAt?: string;
+  /** Taken down by the board. A mistake is kept without its words. */
+  takenDown?: { at: string; why: TakeDownReason };
   sample: boolean;
 };
+export type TakeDownReason = 'over' | 'mistake';
 
 export type EventCategory = 'community' | 'meeting' | 'nature' | 'garden' | 'family';
 export type CommunityEvent = {
@@ -29,6 +36,24 @@ export type CommunityEvent = {
   openToAll: boolean;
   capital: Capital[];
   goingCount: number;
+  onlyIn?: Lang;
+  changedAt?: string;
+  /** Stays on the list, marked, so people who planned to come find out. */
+  canceledAt?: string;
+  sample: boolean;
+};
+
+/** What happened at a meeting. Can be fixed until the members approve it. */
+export type Minutes = {
+  id: string;
+  meetingAt: string;
+  summary: L;
+  next?: L;
+  onlyIn?: Lang;
+  status: 'draft' | 'approved';
+  postedAt: string;
+  /** The decision record's check code when the minutes were saved, so a cut-off record can be noticed (S-14). */
+  record: { count: number; code: string };
   sample: boolean;
 };
 
@@ -97,7 +122,8 @@ export type Invite = {
   sample: boolean;
 };
 
-export type DecisionContent = { summary: L; outcome: L };
+/** `corrects` is the number of an earlier entry this one fixes. Entries themselves never change. */
+export type DecisionContent = { summary: L; outcome: L; corrects?: number; onlyIn?: Lang };
 
 export type Poll = {
   id: string;
