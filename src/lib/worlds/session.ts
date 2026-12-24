@@ -2,7 +2,7 @@
  * One level in progress, whatever its rules are. The screen subscribes to it
  * and repaints when the frame number changes. No React and no phone code.
  */
-import { createAcross, stepAcross } from './across';
+import { copyAcross, createAcross, stepAcross } from './across';
 import { ACROSS } from './across-levels';
 import { createClimb, stepClimb, type ClimbState } from './climb';
 import type { Across } from './core';
@@ -16,6 +16,8 @@ export const isClimb = (g: Game): g is ClimbState => g.id === 'climb';
 
 /** The recordings were made with this seed, on Gentle, at this width. "Watch it play" must match them exactly. */
 export const REPLAY = { seed: 1, gentle: true, viewW: 195 } as const;
+/** When in the rescue the photo for the card is taken, in seconds: everyone is out, and someone is in the air. */
+const PHOTO_AT: Record<WorldId, number> = { ink: 3.4, cartoon: 3.1, climb: 5.2, poster: 3, paper: 4.2, anime: 3.4, finale: 3.5 };
 /** Never catch up more than this many steps in one frame. A slow phone slows the game; it does not skip it. */
 const MAX_STEPS = 5;
 
@@ -67,6 +69,8 @@ export class WorldSession {
   game: Game | null = null;
   /** What the line under the picture says. Screen readers read it out loud. */
   line: News | null = null;
+  /** One happy moment of the rescue, kept for the card at the end. */
+  photo: Game | null = null;
   private keys: Keys = NO_KEYS;
   private tape: Generator<Keys> | null = null;
   private frame = 0;
@@ -99,6 +103,7 @@ export class WorldSession {
     this.game = newGame(id, opt.watch ? { ...opt, seed: REPLAY.seed, gentle: REPLAY.gentle, viewW: REPLAY.viewW } : opt);
     this.tape = opt.watch ? unpackKeys(REPLAYS[id]) : null;
     this.keys = NO_KEYS;
+    this.photo = null;
     this.line = startNews(id);
     this.events = [];
     this.late = 0;
@@ -136,6 +141,7 @@ export class WorldSession {
         this.line = newsFor(g.id, e, g) ?? this.line;
       }
       g.events = [];
+      if (!this.photo && g.won >= PHOTO_AT[g.id]) this.photo = isClimb(g) ? (JSON.parse(JSON.stringify(g)) as ClimbState) : { ...copyAcross(g), fx: g.fx.map((f) => ({ ...f })) };
       this.owed -= STEP;
       steps += 1;
     }

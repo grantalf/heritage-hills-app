@@ -80,10 +80,10 @@ export function WorldEnd({ world, ending, next, session, pictures, onAgain, onPl
   );
 }
 
-/** Which part of the last moment to show, in game units from the top. */
-const CROP: Record<WorldId, [top: number, height: number]> = { ink: [56, 124], cartoon: [56, 124], climb: [40, 112], poster: [56, 124], paper: [40, 134], anime: [56, 124], finale: [44, 134] };
+/** Which part of the picture the photo shows, in game units from the top. */
+const CROP: Record<WorldId, [top: number, height: number]> = { ink: [62, 116], cartoon: [40, 132], climb: [38, 104], poster: [72, 128], paper: [2, 156], anime: [34, 136], finale: [14, 150] };
 
-/** The end of the level, standing still, like a photo. */
+/** A happy moment of the rescue, standing still. */
 function Photo({ world, session, pictures }: { world: WorldInfo; session: WorldSession; pictures: Pictures }) {
   const { t, language } = useT();
   const { round } = useUI();
@@ -95,7 +95,7 @@ function Photo({ world, session, pictures }: { world: WorldInfo; session: WorldS
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ borderRadius: round(14), overflow: 'hidden', backgroundColor: world.colors.bar, alignItems: 'center', height: fit ? Math.round(height * fit.u) : 180 }}>
       {fit ? (
         <View style={{ marginTop: -Math.round(top * fit.u) }}>
-          <Stage session={session} sheets={pictures.sheets} fit={fit} calm={calm} es={language === 'es'} label={t('worlds.picture')} />
+          <Stage session={session} still={session.photo ?? undefined} sheets={pictures.sheets} fit={fit} calm={calm} es={language === 'es'} label={t('worlds.picture')} />
         </View>
       ) : null}
     </View>

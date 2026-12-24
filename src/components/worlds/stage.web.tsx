@@ -23,7 +23,7 @@ export function Stage(props: StageProps<Sheet>) {
   return <CanvasStage {...props} />;
 }
 
-function CanvasStage({ session, sheets, fit, calm, es, label }: StageProps<Sheet>) {
+function CanvasStage({ session, still, sheets, fit, calm, es, label }: StageProps<Sheet>) {
   const ref = useRef<HTMLCanvasElement>(null);
   const s = fit.u * PixelRatio.get();
   const { w, h, u } = fit;
@@ -31,13 +31,13 @@ function CanvasStage({ session, sheets, fit, calm, es, label }: StageProps<Sheet
     const c = ref.current?.getContext('2d', { alpha: false });
     if (!c) return;
     const paint = () => {
-      const g = session.game;
+      const g = still ?? session.game;
       if (!g) return;
       c.imageSmoothingEnabled = !DOTTY.has(g.id);
       paintScene(c, sceneOf(g, { w, h, calm, es }), ATLAS[g.id], sheets, s);
     };
     paint();
-    return session.subscribe(paint);
-  }, [session, sheets, w, h, s, calm, es]);
+    return still ? undefined : session.subscribe(paint);
+  }, [session, still, sheets, w, h, s, calm, es]);
   return <canvas ref={ref} role="img" aria-label={label} width={Math.round(w * s)} height={Math.round(h * s)} style={{ width: w * u, height: h * u, display: 'block' }} />;
 }

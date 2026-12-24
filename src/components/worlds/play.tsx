@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Btn, Txt, useUI } from '@/components/ui';
 import type { SoundName } from '@/lib/arcade/sound';
+import { DEMO } from '@/lib/demo';
 import { useT } from '@/lib/i18n';
 import { MAX_CONTENT_WIDTH, MIN_TOUCH, space } from '@/lib/theme';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
@@ -124,6 +125,11 @@ export function WorldPlay({
     return () => tune.pause();
   }, [running, tune, session]);
 
+  // Draft builds in a browser let the checks step through a level moment by moment (scripts/e2e_worlds.py).
+  useEffect(() => {
+    if (DEMO && Platform.OS === 'web') (window as unknown as { rescueSession?: WorldSession }).rescueSession = session;
+  }, [session]);
+
   // A thumb that was down when the game paused is not down any more.
   useEffect(() => {
     if (!running) session.press(NO_KEYS);
@@ -148,9 +154,9 @@ export function WorldPlay({
       </View>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingBottom: insets.bottom }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 }}>
-          <BarButton icon={paused ? Play : Pause} label={paused ? t('rescue.resume') : t('rescue.pause')} short={t('rescue.pause')} color={colors.on} onPress={() => setPaused((p) => !p)} />
+          <BarButton icon={Pause} label={t('rescue.pause')} color={colors.on} disabled={paused} onPress={() => setPaused(true)} />
           <HeartsAndFinds hud={hud} colors={colors} />
-          <BarButton icon={sound ? Volume2 : VolumeX} label={t('rescue.soundToggle')} short={t('rescue.soundToggle')} color={colors.on} state={sound} onPress={() => setSound(!sound)} />
+          <BarButton icon={sound ? Volume2 : VolumeX} label={t('rescue.soundToggle')} color={colors.on} state={sound} onPress={() => setSound(!sound)} />
         </View>
 
         <View onLayout={(e) => setRoom({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -209,17 +215,18 @@ export function WorldPlay({
 }
 
 /** Icon over word, so the row fits a small phone with large text. */
-function BarButton({ icon: Icon, label, short, color, state, onPress }: { icon: LucideIcon; label: string; short: string; color: string; state?: boolean; onPress: () => void }) {
+function BarButton({ icon: Icon, label, color, state, disabled, onPress }: { icon: LucideIcon; label: string; color: string; state?: boolean; disabled?: boolean; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole={state === undefined ? 'button' : 'switch'}
-      accessibilityState={state === undefined ? undefined : { checked: state }}
+      accessibilityState={state === undefined ? { disabled: !!disabled } : { checked: state }}
       accessibilityLabel={label}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({ minWidth: 64, minHeight: MIN_TOUCH + 4, alignItems: 'center', justifyContent: 'center', gap: 1, opacity: pressed ? 0.6 : 1 })}>
+      style={({ pressed }) => ({ minWidth: 64, minHeight: MIN_TOUCH + 4, alignItems: 'center', justifyContent: 'center', gap: 1, opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}>
       <Icon color={color} size={22} strokeWidth={2.4} />
       <Txt variant="label" maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color, fontSize: 13, lineHeight: 16 }}>
-        {short}
+        {label}
       </Txt>
     </Pressable>
   );

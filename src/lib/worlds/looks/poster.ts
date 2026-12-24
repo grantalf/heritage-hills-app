@@ -79,6 +79,11 @@ function print(s: Across, v: View, set: number, id: string): SceneLayer[] {
   truck(s, w);
   if (free) critters(s, w);
   s.plats.forEach((p) => {
+    if (p.art === 'help' && seen(s, p.x, p.w)) {
+      // The helping bridge is a dash between two words.
+      w.box(`h${p.id}`, SETS[set].ink, p.x, p.y, p.w, 16);
+      w.box(`i${p.id}`, SETS[set].a, p.x + 3, p.y + 3, p.w - 6, 8);
+    }
     if (p.kind === 'letter' && seen(s, p.x, p.w) && (p.on || s.won < 1)) letter(s, p, w, v.es);
   });
   const light = s.phase === 'boss' || free ? lightNow(s) : null;
