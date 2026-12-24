@@ -176,7 +176,7 @@ export const boardEs: Record<BoardKey, string> = {
   'board.cancelYes': 'Sí, cancelarlo',
   'board.cancelNo': 'No, dejarlo',
   'board.canceledTitle': 'El evento está cancelado',
-  'board.canceledBody': 'Desde aquí puede volver a ponerlo si los planes cambian otra vez.',
+  'board.canceledBody': 'Si los planes cambian otra vez, ábralo en las herramientas de la mesa directiva y vuelva a ponerlo.',
   'board.bringBack': 'Volver a ponerlo',
   'board.isBack': 'El evento sigue en pie',
   'board.isBackBody': 'Los vecinos ya no lo ven como cancelado.',

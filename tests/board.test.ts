@@ -152,6 +152,9 @@ test('an urgent alert waits for a different officer (D-037)', async () => {
   const repo = await board();
   assert.equal(await repo.board.submitAlert(alert({ kind: 'urgent' })), 'waiting');
   assert.equal(await alertBy(repo, both.en), undefined, 'not up yet');
+  await repo.setRole('neighbor');
+  assert.equal(repo.board.getPending(), undefined, 'only the board can see that one is waiting');
+  await repo.setRole('board');
   assert.equal(await repo.board.approvePending(false), false, 'not by the same person');
   await assert.rejects(repo.board.submitAlert(alert({ kind: 'urgent' })), /already waiting/);
   assert.equal(await repo.board.submitAlert(alert({ title: w('Lost keys found') })), 'posted', 'a notice does not have to wait for it');
@@ -211,6 +214,7 @@ test('confirming a change does not bring back an alert that was taken down while
   const repo = await board();
   assert.equal(await repo.board.submitAlert(alert({ kind: 'urgent', days: 0 }), 'a-trail'), 'waiting');
   await repo.board.takeDownAlert('a-trail', 'mistake');
+  assert.equal(repo.board.getPending(), undefined, 'the waiting change goes with it');
   assert.equal(await repo.board.approvePending(true), false);
   assert.ok(!(await repo.listAlerts()).some((a) => a.id === 'a-trail'));
 });

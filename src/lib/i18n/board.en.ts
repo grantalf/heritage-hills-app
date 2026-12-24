@@ -175,7 +175,7 @@ export const boardEn = {
   'board.cancelYes': 'Yes, cancel it',
   'board.cancelNo': 'No, keep it',
   'board.canceledTitle': 'The event is canceled',
-  'board.canceledBody': 'You can bring it back from here if plans change again.',
+  'board.canceledBody': 'If plans change again, open it in Board tools and bring it back.',
   'board.bringBack': 'Bring it back',
   'board.isBack': 'The event is back on',
   'board.isBackBody': 'Neighbors no longer see it as canceled.',

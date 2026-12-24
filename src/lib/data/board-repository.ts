@@ -7,11 +7,11 @@ export type PendingAlert = PendingAction & { draft: AlertDraft; alertId?: string
 
 /** Everything the board can do. Every method refuses anyone who is not on the board. */
 export interface BoardRepository {
-  /** Nothing once 72 hours have passed. */
+  /** Nothing once 72 hours have passed, and nothing for anyone who is not on the board. */
   getPending(): PendingAlert | undefined;
   /** Posts right away, or answers "waiting" when a second officer must confirm. Give an id to correct a posted alert. */
   submitAlert(draft: AlertDraft, alertId?: string): Promise<'posted' | 'waiting'>;
-  /** In the draft, "second person" is simulated. False when the same person tries. */
+  /** In the draft, "second person" is simulated. False when the same person tries, or when the alert to change is no longer up. */
   approvePending(asSecondPerson: boolean): Promise<boolean>;
   cancelPending(): Promise<void>;
   /** One person can do this, so a false alarm stops fast. It stays in the list of earlier alerts. */

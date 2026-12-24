@@ -81,7 +81,7 @@ export class BoardStore implements BoardRepository {
 
   // ---- Alerts ----
   getPending() {
-    const p = this.host.read().pending;
+    const p = this.host.role() === 'board' ? this.host.read().pending : undefined;
     return p && Date.now() - Date.parse(p.requestedAt) <= PENDING_HOURS * 3_600_000 ? p : undefined;
   }
   async submitAlert(draft: AlertDraft, alertId?: string) {
@@ -133,7 +133,9 @@ export class BoardStore implements BoardRepository {
     this.mustBeBoard();
     if (!this.currentAlerts().some((a) => a.id === id)) throw new Error('no such alert');
     const s = this.host.read();
-    await this.host.write({ ...s, alertEdits: { ...s.alertEdits, [id]: { ...s.alertEdits[id], takenDown: { at: new Date().toISOString(), why } } } });
+    // A change to it that still waits for a second officer goes with it.
+    const pending = s.pending?.alertId === id ? undefined : s.pending;
+    await this.host.write({ ...s, pending, alertEdits: { ...s.alertEdits, [id]: { ...s.alertEdits[id], takenDown: { at: new Date().toISOString(), why } } } });
   }
 
   // ---- Events ----

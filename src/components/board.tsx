@@ -144,11 +144,12 @@ export function KeptWords({ onStartOver }: { onStartOver: () => void }) {
 }
 
 /** What is still missing, in plain words, next to the button that was pressed. */
-export function FixFirst({ problems }: { problems: StringKey[] }) {
+export function FixFirst({ problems, tries }: { problems: StringKey[]; tries: number }) {
   const { t } = useT();
   if (problems.length === 0) return null;
   const words = [...new Set(problems)].map((p) => t(p)).join('\n');
-  return <Notice key={words} announce tone="urgent" icon={ListChecks} title={t('board.fixFirst')} body={words} />;
+  // A new key each time, so a screen reader says it again when the button is pressed again.
+  return <Notice key={tries} announce tone="urgent" icon={ListChecks} title={t('board.fixFirst')} body={words} />;
 }
 
 // ---- Words in two languages ----
@@ -377,7 +378,7 @@ export function BoardForm({
 }) {
   const { t } = useT();
   const [step, setStep] = useState<'write' | 'check' | Done>('write');
-  const [found, setFound] = useState<StringKey[]>([]);
+  const [found, setFound] = useState<{ problems: StringKey[]; tries: number }>({ problems: [], tries: 0 });
   const save = useSave();
   const act: Act = (work) => void save.run(async () => setStep(await work()));
 
@@ -416,13 +417,13 @@ export function BoardForm({
       {top?.(act, save.busy)}
       {save.failed}
       {fields}
-      <FixFirst problems={found} />
+      <FixFirst {...found} />
       <Btn
         icon={Eye}
         label={t('board.check')}
         onPress={() => {
           const missing = problems();
-          setFound(missing);
+          setFound(({ tries }) => ({ problems: missing, tries: tries + 1 }));
           if (missing.length === 0) setStep('check');
         }}
       />

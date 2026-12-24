@@ -97,9 +97,16 @@ export default function BoardScreen() {
 function Waiting({ pending }: { pending?: PendingAlert }) {
   const { t, language } = useT();
   const { repo } = useSession();
-  const [message, setMessage] = useState<'none' | 'samePerson' | 'sent'>('none');
-  const confirm = (asSecondPerson: boolean) => void repo.board.approvePending(asSecondPerson).then((ok) => setMessage(ok ? 'sent' : 'samePerson'));
-  if (!pending) return message === 'sent' ? <Notice announce tone="good" icon={BadgeCheck} title={t('board.sentTitle')} body={t('board.sentBody')} /> : null;
+  const [message, setMessage] = useState<'none' | 'samePerson' | 'sent' | 'gone' | 'failed'>('none');
+  const confirm = (asSecondPerson: boolean) =>
+    void repo.board
+      .approvePending(asSecondPerson)
+      .then((ok) => setMessage(ok ? 'sent' : asSecondPerson ? 'gone' : 'samePerson'))
+      .catch(() => setMessage('failed'));
+  if (!pending) {
+    if (message === 'sent') return <Notice announce tone="good" icon={BadgeCheck} title={t('board.sentTitle')} body={t('board.sentBody')} />;
+    return message === 'gone' ? <Notice announce tone="urgent" icon={TriangleAlert} title={t('board.gone')} /> : null;
+  }
   const { draft } = pending;
   const only = onlyIn(draft.title, draft.body);
   return (
@@ -110,6 +117,7 @@ function Waiting({ pending }: { pending?: PendingAlert }) {
         <OnlyInTag only={only} />
       </Notice>
       {message === 'samePerson' ? <Notice announce tone="urgent" icon={TriangleAlert} title={t('board.sameTitle')} body={t('board.sameBody')} /> : null}
+      {message === 'failed' ? <Notice announce tone="urgent" icon={TriangleAlert} title={t('board.failedTitle')} body={t('board.failedBody')} /> : null}
       <Btn kind="secondary" label={t('board.confirmSelf')} onPress={() => confirm(false)} />
       {/* A pretend second officer, for the draft only. The real server checks the second person (B-4). */}
       {DEMO ? (
