@@ -4,7 +4,7 @@
  * back when the Blot goes.
  */
 import { FLOOR, type Across, type Plat } from '../core';
-import { clamp01, ease, Pen, spring, type SceneLayer, type View } from '../scene';
+import { clamp01, ease, fill, Pen, spring, type SceneLayer, type View } from '../scene';
 import { drawFlags, drawFoes, drawFx, drawHero, drawPicks, drawRescue, seen, shake } from './across-look';
 
 export const INK_BACK = '#fffaf0';
@@ -18,7 +18,7 @@ export function inkScene(s: Across, v: View): SceneLayer[] {
   const wet = s.phase === 'boss' ? 1 - s.drain : 1;
   /* paper, then color soaking in, then the pen lines on top */
   const paper = new Pen('ink');
-  paper.put('paper', 'paper', 'all', 0, 0, 0, { sx: v.w / 220 });
+  paper.put('paper', 'paper', 'all', 0, 0, 0, fill(v));
   const far = new Pen('ink');
   const from = s.cam * slide;
   // The wet edge sits where Dilly has been, on the bridge and in the hills alike.

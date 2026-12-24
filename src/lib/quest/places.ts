@@ -4,6 +4,7 @@
  * Tap a place and the hero token travels there along the roads on its own.
  * Gentle places open Critter Club activities. Rescue places open a
  * side-scrolling rescue level. Landmarks only show a short note.
+ * Seven places also hold one of the drawn worlds (LEVELS.md, D-LEVEL-01).
  *
  * Rules (STYLE_BRIEF.md, D-073):
  *  - No fights at the school, at homes or at the garden.
@@ -11,6 +12,7 @@
  *  - The hero is a made-up traveler. The game never uses the phone's location.
  */
 import type { Zone } from '../data/game-types';
+import type { WorldId } from '../worlds/types';
 import { nearestNode, pathLength, roadGraph, shortestPath, toWorld, type Pt } from './map';
 
 export type PlaceKind = 'gentle' | 'rescue' | 'landmark';
@@ -27,7 +29,9 @@ export type Activity =
   | { kind: 'patterns' }
   | { kind: 'guide' }
   | { kind: 'stamps' }
-  | { kind: 'rescue'; level: string };
+  | { kind: 'rescue'; level: string }
+  /** One of the seven drawn worlds. It shows only once it is released (lib/worlds/release.ts). */
+  | { kind: 'world'; world: WorldId };
 
 export type PlaceId = 'creek' | 'garden' | 'bridge' | 'statue' | 'lookout' | 'signpost' | 'school' | 'frontier' | 'roaringwall';
 
@@ -44,15 +48,15 @@ export type Place = {
 };
 
 export const PLACES: Place[] = [
-  { id: 'statue', kind: 'gentle', real: true, at: [955, 1080], host: 'armadillo', activities: [{ kind: 'stamps' }] },
-  { id: 'creek', kind: 'gentle', real: true, at: [600, 250], host: 'heron', activities: [{ kind: 'spot', zone: 'creek' }, { kind: 'patterns' }] },
+  { id: 'statue', kind: 'gentle', real: true, at: [955, 1080], host: 'armadillo', activities: [{ kind: 'stamps' }, { kind: 'world', world: 'finale' }] },
+  { id: 'creek', kind: 'gentle', real: true, at: [600, 250], host: 'heron', activities: [{ kind: 'spot', zone: 'creek' }, { kind: 'patterns' }, { kind: 'world', world: 'paper' }] },
   { id: 'garden', kind: 'gentle', real: true, at: [1050, 304], host: 'bumblebee', activities: [{ kind: 'spot', zone: 'garden' }, { kind: 'bingo' }] },
-  { id: 'bridge', kind: 'gentle', real: true, at: [1172, 228], host: 'mockingbird', activities: [{ kind: 'cases' }, { kind: 'tally' }, { kind: 'spot', zone: 'sky' }] },
-  { id: 'lookout', kind: 'gentle', real: false, at: [150, 105], host: 'owl', activities: [{ kind: 'patterns' }, { kind: 'guide' }] },
-  { id: 'signpost', kind: 'gentle', real: false, at: [548, 1960], host: 'cottontail', activities: [{ kind: 'spot', zone: 'street' }, { kind: 'tally' }] },
+  { id: 'bridge', kind: 'gentle', real: true, at: [1172, 228], host: 'mockingbird', activities: [{ kind: 'cases' }, { kind: 'tally' }, { kind: 'spot', zone: 'sky' }, { kind: 'world', world: 'ink' }] },
+  { id: 'lookout', kind: 'gentle', real: false, at: [150, 105], host: 'owl', activities: [{ kind: 'patterns' }, { kind: 'guide' }, { kind: 'world', world: 'anime' }] },
+  { id: 'signpost', kind: 'gentle', real: false, at: [548, 1960], host: 'cottontail', activities: [{ kind: 'spot', zone: 'street' }, { kind: 'tally' }, { kind: 'world', world: 'climb' }] },
   { id: 'school', kind: 'landmark', real: true, at: [1450, 1410], activities: [] },
-  { id: 'frontier', kind: 'rescue', real: false, at: [1640, 990], activities: [{ kind: 'rescue', level: 'frontier-trail' }] },
-  { id: 'roaringwall', kind: 'rescue', real: false, at: [-90, 980], activities: [{ kind: 'rescue', level: 'roaring-wall' }] },
+  { id: 'frontier', kind: 'rescue', real: false, at: [1640, 990], activities: [{ kind: 'rescue', level: 'frontier-trail' }, { kind: 'world', world: 'cartoon' }] },
+  { id: 'roaringwall', kind: 'rescue', real: false, at: [-90, 980], activities: [{ kind: 'world', world: 'poster' }] },
 ];
 
 export const PLACE_IDS = PLACES.map((p) => p.id);

@@ -4,7 +4,7 @@
  * picture comes in three lights and one fades into the next.
  */
 import { FLOOR, type Across, type Plat } from '../core';
-import { clamp01, ease, lerp, Pen, speck, type SceneLayer, type View } from '../scene';
+import { clamp01, ease, fill, lerp, Pen, speck, type SceneLayer, type View } from '../scene';
 import { STATUE } from '../tricks';
 import { drawFlags, drawFoes, drawFx, drawHero, drawPicks, heroPose, seen, shake } from './across-look';
 
@@ -21,7 +21,7 @@ export function finaleScene(s: Across, v: View): SceneLayer[] {
   const night = from === 0 ? k : 1 - k;
 
   const still = pen();
-  still.put('sky', 'sky', 'all', 0, 0, 0, { sx: v.w / 220 });
+  still.put('sky', 'sky', 'all', 0, 0, 0, fill(v));
   const far = pen();
   const f1 = calm ? 0 : s.cam * 0.07;
   far.strip('far', 'far', 'all', 0, 52, f1 + 60, f1 + 60 + v.w);

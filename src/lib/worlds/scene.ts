@@ -25,6 +25,8 @@ export const isSprite = (i: Item): i is Sprite => 's' in i;
 type Place = { sx?: number; sy?: number; r?: number; a?: number };
 /** Collects the pictures of one layer. Every picture needs a name that stays the same from frame to frame. */
 export class Pen {
+  /** Tests and the test bench stop on a picture that does not exist. In the app it is only left out: a missing leaf must never end a game. */
+  static strict = false;
   readonly items: Item[] = [];
   private atlas: Record<string, SheetMeta>;
   /**
@@ -41,7 +43,9 @@ export class Pen {
     this.atlas = ATLAS[level];
   }
   private name(sheet: string, tail = this.tail): string {
-    return this.atlas[sheet + tail] ? sheet + tail : sheet;
+    if (this.atlas[sheet + tail]) return sheet + tail;
+    // Some things were only drawn in the first set, because the others never show them.
+    return this.atlas[sheet] || !tail ? sheet : sheet + '0';
   }
   private meta(sheet: string): SheetMeta | undefined {
     return this.atlas[this.name(sheet)];
@@ -60,14 +64,14 @@ export class Pen {
     const first = this.one(k, this.name(sheet), anim, i, x, y, o, a);
     const name = this.over && this.name(sheet, this.over.tail);
     const second = name && name !== this.name(sheet) && this.one(`${k}~`, name, anim, i, x, y, o, first ? a * this.over!.a : a);
-    if (!first && !second) throw new Error(`no picture ${this.level}/${sheet}${this.tail}/${anim}`);
+    if (!first && !second && Pen.strict) throw new Error(`no picture ${this.level}/${sheet}${this.tail}/${anim}`);
   }
   private one(k: string, s: string, anim: string, i: number, x: number, y: number, o: Place, a: number): boolean {
     const at = this.atlas[s]?.anims[anim];
     if (!at) return false;
     const n = at[1];
     const f = at[0] + (((Math.floor(i) % n) + n) % n);
-    if (a > 0.01) this.items.push({ k, s, f, x: tidy(x), y: tidy(y), sx: tidy(o.sx ?? 1), sy: tidy(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
+    if (a > 0.01) this.items.push({ k, s, f, x: tidy(x), y: tidy(y), sx: fine(o.sx ?? 1), sy: fine(o.sy ?? 1), r: Math.round((o.r ?? 0) * 200) / 200, a: Math.round(Math.min(1, a) * 50) / 50 });
     return true;
   }
   /** Like put, but the last picture of the set stays instead of starting over. */
@@ -86,8 +90,11 @@ export class Pen {
     return { k, x: tidy(x), y: tidy(y), items: this.items, ...(clip ? { clip } : null) };
   }
 }
-/** Rounds to a tenth of a unit, so things that did not really move are not drawn again. */
+/** Rounds to a twentieth of a unit, so things that did not really move are not drawn again. */
 const tidy = (v: number): number => Math.round(v * 20) / 20;
+const fine = (v: number): number => Math.round(v * 200) / 200;
+/** Stretches a background to fill the view, and a hair more, so no rounding ever leaves a gap at the edge. */
+export const fill = (v: View, width = 220): Place => ({ sx: Math.ceil((v.w / width) * 100 + 0.5) / 100 });
 
 export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));

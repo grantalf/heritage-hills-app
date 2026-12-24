@@ -54,6 +54,9 @@
     "sprites": "node --import tsx scripts/make_sprites.mts",
     "check": "npm run typecheck && npm run lint && npm test",
     "sounds": "node --import tsx scripts/make_sounds.mts",
+    "worlds:record": "node --import tsx scripts/worlds/record.mts",
+    "worlds:art": "python3 scripts/worlds/export.py",
+    "worlds:cards": "python3 scripts/worlds/cards.py",
     "critters": "node --import tsx scripts/make_critter_sprites.mts"
   },
   "private": true

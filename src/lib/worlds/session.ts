@@ -6,7 +6,9 @@ import { createAcross, stepAcross } from './across';
 import { ACROSS } from './across-levels';
 import { createClimb, stepClimb, type ClimbState } from './climb';
 import type { Across } from './core';
+import { newsFor, startNews, type News } from './news';
 import { REPLAYS } from './replays.generated';
+import { TRICKS, type Act } from './tricks';
 import { NO_KEYS, STEP, type Keys, type WorldEvent, type WorldId } from './types';
 
 export type Game = Across | ClimbState;
@@ -21,6 +23,13 @@ export function newGame(id: WorldId, opt: { viewW: number; gentle: boolean; seed
   return id === 'climb' ? createClimb(opt) : createAcross(ACROSS[id], opt);
 }
 export const stepGame = (g: Game, keys: Keys): void => (isClimb(g) ? stepClimb(g, keys) : stepAcross(g, keys));
+
+/** The few numbers and words around the picture. */
+export type Hud = { hearts: number; found: number; phase: Game['phase']; /** Hits left to give, once the monster is awake. */ boss: number; bossMax: number; act: Act | null };
+export function hudOf(g: Game): Hud {
+  const awake = g.phase === 'boss' && g.boss.awake;
+  return { hearts: g.hero.hearts, found: g.picks.filter((p) => p.got).length, phase: g.phase, boss: awake ? g.boss.hp : 0, bossMax: g.boss.max, act: isClimb(g) ? null : (TRICKS[g.lv.trick].canAct?.(g) ?? null) };
+}
 
 /**
  * A recording is a list of [steps, keys] pairs packed as text: "a12b3" means
@@ -52,14 +61,17 @@ export function* unpackKeys(text: string): Generator<Keys> {
   }
 }
 
+export type Around = { hud: Hud; line: News | null };
+
 export class WorldSession {
   game: Game | null = null;
-  /** The last thing worth saying out loud, for the status line. */
-  news: WorldEvent | null = null;
+  /** What the line under the picture says. Screen readers read it out loud. */
+  line: News | null = null;
   private keys: Keys = NO_KEYS;
   private tape: Generator<Keys> | null = null;
   private frame = 0;
   private owed = 0;
+  private late = 0;
   private events: WorldEvent[] = [];
   private listeners = new Set<() => void>();
 
@@ -68,8 +80,18 @@ export class WorldSession {
     return () => this.listeners.delete(listener);
   };
   getFrame = (): number => this.frame;
+  /** Everything around the picture. It stays the same object until something in it changes, so the screen only redraws then. */
+  around: Around = { hud: { hearts: 0, found: 0, phase: 'play', boss: 0, bossMax: 0, act: null }, line: null };
+  getAround = (): Around => this.around;
+  private aroundKey = '';
   private changed() {
     this.frame += 1;
+    const next: Around = { hud: this.game ? hudOf(this.game) : this.around.hud, line: this.line };
+    const key = JSON.stringify(next);
+    if (key !== this.aroundKey) {
+      this.aroundKey = key;
+      this.around = next;
+    }
     for (const listener of this.listeners) listener();
   }
 
@@ -77,13 +99,18 @@ export class WorldSession {
     this.game = newGame(id, opt.watch ? { ...opt, seed: REPLAY.seed, gentle: REPLAY.gentle, viewW: REPLAY.viewW } : opt);
     this.tape = opt.watch ? unpackKeys(REPLAYS[id]) : null;
     this.keys = NO_KEYS;
-    this.news = null;
+    this.line = startNews(id);
     this.events = [];
+    this.late = 0;
     this.owed = 0;
     this.changed();
   }
   get watching(): boolean {
     return !!this.tape;
+  }
+  /** The recording ran out before the rescue. It never should, but a phone that rounds numbers its own way must not leave Dilly standing there for good. */
+  get lost(): boolean {
+    return this.late > 4 / STEP;
   }
   press(keys: Keys) {
     this.keys = keys;
@@ -101,10 +128,12 @@ export class WorldSession {
     let steps = 0;
     while (this.owed >= STEP && steps < MAX_STEPS) {
       if (!isClimb(g) && !this.tape) g.viewW = viewW;
-      stepGame(g, this.tape ? ((this.tape.next().value as Keys | undefined) ?? NO_KEYS) : this.keys);
+      const taped = this.tape?.next();
+      if (taped?.done && (g.phase === 'play' || g.phase === 'boss')) this.late += 1;
+      stepGame(g, taped ? (taped.done ? NO_KEYS : taped.value) : this.keys);
       for (const e of g.events) {
         if (this.events.length < 64) this.events.push(e);
-        this.news = e;
+        this.line = newsFor(g.id, e, g) ?? this.line;
       }
       g.events = [];
       this.owed -= STEP;

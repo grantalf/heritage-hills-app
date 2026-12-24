@@ -20,9 +20,11 @@ export type Progress = {
   hero: HeroId;
   difficulty: Difficulty;
   sound: boolean;
+  /** Tunes in the seven drawn levels. Only heard while `sound` is on too. */
+  music: boolean;
 };
 
-export const emptyProgress = (): Progress => ({ stamps: [], best: {}, hero: 'bo', difficulty: 'gentle', sound: true });
+export const emptyProgress = (): Progress => ({ stamps: [], best: {}, hero: 'bo', difficulty: 'gentle', sound: true, music: true });
 
 /** Reads saved progress. Anything broken or unknown falls back to a safe default. */
 export function parseProgress(raw: string | null | undefined): Progress {
@@ -39,6 +41,7 @@ export function parseProgress(raw: string | null | undefined): Progress {
       hero: v.hero === 'flor' ? 'flor' : 'bo',
       difficulty: v.difficulty === 'classic' ? 'classic' : 'gentle',
       sound: v.sound !== false,
+      music: v.music !== false,
     };
   } catch {
     return base;

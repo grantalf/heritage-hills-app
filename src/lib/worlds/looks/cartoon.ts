@@ -4,7 +4,7 @@
  * needs to hear the music to play.
  */
 import { FLOOR, type Across, type Plat } from '../core';
-import { clamp01, lerp, Pen, spring, type SceneLayer, type View } from '../scene';
+import { clamp01, fill, lerp, Pen, spring, type SceneLayer, type View } from '../scene';
 import { drawFlags, drawFoes, drawFx, drawHero, drawPicks, drawRescue, heroPose, seen, shake } from './across-look';
 
 export const CARTOON_BACK = '#cfc6b0';
@@ -17,7 +17,7 @@ export function cartoonScene(s: Across, v: View): SceneLayer[] {
   /** Where we are in two beats, 0 to 8. */
   const step = (s.t % 1) * 8;
   const still = new Pen('cartoon');
-  still.put('sky', 'sky', 'all', 0, 0, 0, { sx: v.w / 220 });
+  still.put('sky', 'sky', 'all', 0, 0, 0, fill(v));
   const wink = s.phase === 'won' && s.won < 6.4;
   still.put('moon', 'moon', wink ? 'wink' : 'all', calm ? 0 : step % 4, v.w * 0.77, 36);
 
@@ -48,7 +48,7 @@ export function cartoonScene(s: Across, v: View): SceneLayer[] {
   const f3 = calm ? s.cam : s.cam * 1.3;
   near.strip('leaf', 'front', 'all', 0, v.h + 8, f3, f3 + v.w);
   const glass = new Pen('cartoon');
-  glass.put('dark', 'dark', 'all', 0, 0, 0, { sx: v.w / 220 });
+  glass.put('dark', 'dark', 'all', 0, 0, 0, fill(v));
   for (let i = 0; i < 4; i++) glass.put(`b${i}`, 'bulb', s.beats % 4 === i ? 'on' : 'off', 0, v.w / 2 + (i - 1.5) * 13, 11, { sx: s.beats % 4 === i ? 1.25 - s.beatT * 0.3 : 1, sy: s.beats % 4 === i ? 1.25 - s.beatT * 0.3 : 1 });
   return [still.layer('still'), far.layer('far', -f1), mid.layer('mid', -f2, -s.camY * 0.3), w.layer('world', -s.cam + qx, -s.camY + qy), near.layer('near', -f3, -s.camY * 1.3), glass.layer('glass')];
 }

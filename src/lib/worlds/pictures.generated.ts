@@ -1,7 +1,6 @@
 // Made by scripts/worlds/export.py. Do not edit by hand.
-import type { ImageSourcePropType } from 'react-native';
-
-export const PICTURES: Record<string, Record<string, ImageSourcePropType>> = {
+// A picture is a number on phones and { uri, width, height } in the browser.
+export const PICTURES: Record<string, Record<string, number>> = {
   ink: {
     paper: require('../../../assets/worlds/ink/paper.webp'),
     soak: require('../../../assets/worlds/ink/soak.webp'),

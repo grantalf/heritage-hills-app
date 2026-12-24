@@ -1,0 +1,91 @@
+/**
+ * Plays a level's tune in the browser. The notes are worked out here when the
+ * level opens (a tenth of a second or so), so nothing is downloaded. Phones use
+ * music.ts.
+ */
+import { renderSong, SONGS, songLength } from '@/lib/worlds/music';
+import type { WorldId } from '@/lib/worlds/types';
+
+export type Music = {
+  /** Call it from a tap: browsers only allow sound after one. */
+  unlock: () => void;
+  /** Starts, or carries on, at this moment of the game. */
+  play: (seconds: number) => void;
+  /** Call it often. Puts the tune back on the beat if the game and the tune drifted apart. */
+  follow: (seconds: number) => void;
+  pause: () => void;
+  release: () => void;
+};
+
+const LOUD = 0.32;
+/** Quality: 22 thousand numbers a second is plenty for these sounds. */
+const RATE = 22050;
+/** Only a level that keeps the beat needs the tune to match the game this closely. */
+const SLACK = 0.09;
+
+export function createMusic(id: WorldId): Music {
+  const length = songLength(SONGS[id]);
+  let ctx: AudioContext | null = null;
+  let tune: AudioBuffer | null = null;
+  let on: { source: AudioBufferSourceNode; gain: GainNode; /** The clock time at which the tune's first beat was. */ zero: number } | null = null;
+
+  const ready = (): AudioContext | null => {
+    if (ctx) return ctx;
+    const w = window as unknown as { AudioContext?: new () => AudioContext; webkitAudioContext?: new () => AudioContext };
+    const Ctor = w.AudioContext ?? w.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      ctx = new Ctor();
+    } catch {
+      ctx = null;
+    }
+    return ctx;
+  };
+  const stop = (slow = 0.05) => {
+    if (!on || !ctx) return;
+    const { source, gain } = on;
+    gain.gain.setTargetAtTime(0, ctx.currentTime, slow);
+    source.stop(ctx.currentTime + slow * 6);
+    on = null;
+  };
+  const play = (seconds: number) => {
+    const c = ready();
+    if (!c) return;
+    if (!tune) {
+      const notes = renderSong(id, RATE);
+      tune = c.createBuffer(1, notes.length, RATE);
+      tune.getChannelData(0).set(notes);
+    }
+    stop();
+    const source = c.createBufferSource();
+    source.buffer = tune;
+    source.loop = true;
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0, c.currentTime);
+    gain.gain.linearRampToValueAtTime(LOUD, c.currentTime + 0.12);
+    source.connect(gain).connect(c.destination);
+    const at = seconds % length;
+    source.start(c.currentTime + 0.01, at);
+    on = { source, gain, zero: c.currentTime + 0.01 - at };
+  };
+  return {
+    unlock: () => {
+      const c = ready();
+      if (c?.state === 'suspended') c.resume().catch(() => undefined);
+    },
+    play,
+    follow: (seconds) => {
+      if (!on || !ctx || ctx.state !== 'running') return;
+      const off = (((ctx.currentTime - on.zero - seconds) % length) + length) % length;
+      if (Math.min(off, length - off) > SLACK) play(seconds);
+    },
+    pause: () => stop(),
+    release: () => {
+      stop();
+      const c = ctx;
+      ctx = null;
+      // Let the last note fade before the sound system closes.
+      if (c) setTimeout(() => c.close().catch(() => undefined), 400);
+    },
+  };
+}

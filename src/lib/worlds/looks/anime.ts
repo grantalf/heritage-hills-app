@@ -6,7 +6,7 @@
  * fades over the other.
  */
 import { FLOOR, type Across, type Plat } from '../core';
-import { clamp01, ease, lerp, Pen, speck, spring, type SceneLayer, type View } from '../scene';
+import { clamp01, ease, fill, lerp, Pen, speck, spring, type SceneLayer, type View } from '../scene';
 import { drawFlags, drawFoes, drawFx, drawHero, drawPicks, heroPose, seen, shake } from './across-look';
 
 export const ANIME_BACK = '#25408a';
@@ -19,7 +19,7 @@ export function animeScene(s: Across, v: View): SceneLayer[] {
   const dark = free ? 1 - ease(clamp01(s.won / 1.3)) : s.phase === 'boss' ? 1 : ease(clamp01((s.hero.x - 420) / 900));
 
   const still = new Pen('anime');
-  const wide = { sx: v.w / 220 };
+  const wide = fill(v);
   if (dark < 0.99 && bright < 0.99) still.put('warm', 'warm', 'all', 0, 0, 0, wide);
   if (bright < 0.99) still.put('storm', 'storm', 'all', 0, 0, 0, { ...wide, a: bright > 0 ? 1 : dark });
   still.put('clear', 'clear', 'all', 0, 0, 0, { ...wide, a: bright });

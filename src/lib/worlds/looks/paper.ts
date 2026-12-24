@@ -4,7 +4,7 @@
  * Pull his tab three times and he unfolds: there was a heron inside.
  */
 import { FLOOR, floorOf, type Across, type Layer, type Plat } from '../core';
-import { clamp01, ease, lerp, Pen, spring, type SceneLayer, type View } from '../scene';
+import { clamp01, ease, fill, lerp, Pen, spring, type SceneLayer, type View } from '../scene';
 import { TELLER_TAB } from '../tricks';
 import { drawFlags, drawFx, drawHero, heroPose, seen, shake } from './across-look';
 
@@ -18,7 +18,7 @@ export function paperScene(s: Across, v: View): SceneLayer[] {
   const [qx, qy] = shake(s, v);
   const sway = (speed: number, by: number, off = 0) => (calm ? 0 : Math.sin(s.t * speed + off) * by);
   const still = new Pen('paper');
-  still.put('sky', 'sky', 'all', 0, 0, 0, { sx: v.w / 220 });
+  still.put('sky', 'sky', 'all', 0, 0, 0, fill(v));
   const slow = calm ? 0 : s.cam * 0.07;
   [36, 128, 250].forEach((x, i) => still.put(`cl${i}`, 'cloud', 'all', i, ((x - slow + 400) % 330) - 60, -16 + (i % 2) * 12, { r: sway(1.1, 0.05, i * 1.4) }));
   const hills = new Pen('paper');

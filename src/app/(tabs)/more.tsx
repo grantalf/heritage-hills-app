@@ -5,6 +5,7 @@ import { Card, Choices, RowLink, Screen, SectionTitle, Txt } from '@/components/
 import type { DemoRole } from '@/lib/data/types';
 import { DEMO } from '@/lib/demo';
 import { useT } from '@/lib/i18n';
+import { rescueHome } from '@/lib/quest/levels';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 
@@ -46,7 +47,7 @@ export default function MoreScreen() {
         <RowLink icon={ChartColumn} title={t('numbers.title')} subtitle={t('numbers.subtitle')} href="/numbers" />
         <RowLink icon={Sparkles} title={t('capital.title')} subtitle={t('capital.subtitle')} href="/capital" />
         <RowLink icon={HandHeart} title={t('help.title')} subtitle={t('help.subtitle')} href="/help" />
-        <RowLink icon={Swords} title={t('rescue.title')} subtitle={t('rescue.subtitle')} href="/brawler" />
+        <RowLink icon={Swords} title={t('rescue.title')} subtitle={t('rescue.subtitle')} href={rescueHome(new Date(), DEMO)} />
         {DEMO ? <RowLink icon={CloudSun} title={t('sky.title')} subtitle={t('sky.subtitle')} href="/sky" /> : null}
         {DEMO ? <RowLink icon={Gamepad2} title={t('workshop.title')} subtitle={t('workshop.subtitle')} href="/workshop" /> : null}
       </View>
