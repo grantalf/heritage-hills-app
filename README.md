@@ -44,7 +44,9 @@ GitHub runs both of these by itself on every pull request and on `main` (`.githu
 | `src/lib/data/` | The single doorway to data (`repository.ts`), the sample adapter (`sample.ts`) and first-draft content (`content.ts`). |
 | `src/lib/audit.ts` | Tamper-evident decision record (hash chain). |
 | `src/lib/rules.ts` | Safety rules: two reports hide an item, two-approver rule, consent ledger, small-count hiding. |
-| `src/lib/theme.ts` | Trailhead (Live oak) colors, sizes and lettering, light and dark. Change a color here and the whole app follows. |
+| `src/lib/theme.ts` | Trailhead colors for each season, sizes and lettering, light and dark. Change a color here and the whole app follows. |
+| `src/lib/sky.ts` | Which season it is, when the sun rises and sets in Austin, and when a weather report is too old to show. |
+| `src/components/skyline.tsx` | The Home picture: downtown Austin, day or night, with weather on top. |
 | `tests/` | Unit tests for the record, the rules and the content. |
 | `docs/` | Product spec, security design, red-team review and decisions log. |
 

@@ -7,7 +7,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RepoProvider } from '@/lib/data/provider';
 import { FONTS } from '@/lib/fonts';
 import { PrefsProvider } from '@/lib/prefs';
-import { dark, light } from '@/lib/theme';
+import { SkyProvider, useSky } from '@/lib/sky-provider';
+import { THEME } from '@/lib/theme';
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts(FONTS);
@@ -17,7 +18,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <PrefsProvider>
         <RepoProvider>
-          <Navigator />
+          <SkyProvider>
+            <Navigator />
+          </SkyProvider>
         </RepoProvider>
       </PrefsProvider>
     </SafeAreaProvider>
@@ -26,7 +29,8 @@ export default function RootLayout() {
 
 function Navigator() {
   const scheme = useColorScheme();
-  const c = scheme === 'dark' ? dark : light;
+  const { season } = useSky();
+  const { c } = THEME[season][scheme === 'dark' ? 'dark' : 'light'];
   return (
     <>
       {/* The draft banner at the top is dark in light mode and light in dark mode. */}

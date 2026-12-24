@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { dark, light, trailDark, trailLight, type Palette } from '../src/lib/theme';
-
-const MODES = { light, dark };
+import { SEASONS, THEME, type Palette } from '../src/lib/theme';
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -52,8 +50,9 @@ const UI_PAIRS: [keyof Palette, keyof Palette][] = [
   ['border', 'surface'],
 ];
 
-for (const mode of ['light', 'dark'] as const) {
-  const p = MODES[mode];
+for (const mode of SEASONS.flatMap((season) => [`${season} light`, `${season} dark`])) {
+  const [season, side] = mode.split(' ') as [(typeof SEASONS)[number], 'light' | 'dark'];
+  const { c: p, trail } = THEME[season][side];
   test(`${mode}: text contrast is at least 4.5 to 1`, () => {
     for (const [fg, bg] of TEXT_PAIRS) {
       const ratio = contrast(p[fg], p[bg]);
@@ -67,7 +66,6 @@ for (const mode of ['light', 'dark'] as const) {
     }
   });
   test(`${mode}: the sign, main button and menu bar are readable`, () => {
-    const trail = mode === 'dark' ? trailDark : trailLight;
     assert.ok(contrast(trail.onSign, trail.sign) >= 7, 'words on the sign');
     assert.ok(contrast(trail.onAccent, trail.accent) >= 7, 'words on the main button and chosen tab');
     assert.ok(contrast(trail.accent, trail.sign) >= 3, 'the chosen tab and the sign line');

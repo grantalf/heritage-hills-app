@@ -1,9 +1,9 @@
 /**
- * The app's look: Trailhead, in Live oak colors (decision D-UX-03).
- * A painted park sign over a Hill Country view, with big, sturdy buttons.
+ * The app's look: Trailhead, in the colors of the season (decisions D-UX-03, D-UX-07).
+ * A painted park sign over the downtown Austin skyline, with big, sturdy buttons.
  *
- * To change the look, change this file, src/components/ui.tsx and
- * src/components/trail.tsx. Screens never choose their own colors.
+ * To change the look, change this file, src/components/ui.tsx,
+ * src/components/trail.tsx (sign) and src/components/skyline.tsx (picture). Screens never choose their own colors.
  * Every text and background pair used below is checked in tests/contrast.test.ts.
  */
 export type Palette = {
@@ -31,82 +31,70 @@ export type Trail = {
   /** The painted sign and the bottom menu bar. */
   sign: string;
   onSign: string;
-  /** The routed line on the sign, the main button and the chosen tab. */
+  /** The routed line on the sign, the main button and the chosen tab. The same gold in every season. */
   accent: string;
   onAccent: string;
   accentEdge: string;
-  /** The landscape. Decoration only, never behind text. */
-  sky: string;
-  sun: string;
-  hills: [string, string, string];
-  water: string;
-  tree: string;
+  /** The trees along the lake in the Home picture. Decoration only, never behind text. */
+  trees: string;
 };
 
-export const light: Palette = {
-  background: '#F2F3EC',
-  surface: '#FFFFFF',
-  surfaceStrong: '#E2E6D6',
-  border: '#6F7767',
-  text: '#20261A',
-  textSecondary: '#50584A',
-  primary: '#33491F',
-  onPrimary: '#FFFFFF',
-  primarySoft: '#E3EACF',
-  urgent: '#9B1C1C',
-  urgentSoft: '#FBE4E4',
-  notice: '#704500',
-  noticeSoft: '#FCEFD3',
-  good: '#2B5A1D',
-  goodSoft: '#DFECD0',
-  sample: '#3B2A6B',
-  onSample: '#FFFFFF',
-};
+/** Seasons change the colors (D-UX-07). Buttons, layout and lettering never change. */
+export type Season = 'spring' | 'summer' | 'fall' | 'winter';
+export const SEASONS: Season[] = ['spring', 'summer', 'fall', 'winter'];
 
-export const dark: Palette = {
-  background: '#13170F',
-  surface: '#1F251A',
-  surfaceStrong: '#2F3727',
-  border: '#8B9380',
-  text: '#F1F4E9',
-  textSecondary: '#C7CEBB',
-  primary: '#C3DB95',
-  onPrimary: '#1A2A0B',
-  primarySoft: '#2E3C1B',
-  urgent: '#FFB4AB',
-  urgentSoft: '#4A1C1C',
-  notice: '#F5CF7A',
-  noticeSoft: '#3D2E0C',
-  good: '#AED78F',
-  goodSoft: '#263A19',
-  sample: '#CDBDFF',
-  onSample: '#1E1440',
-};
+type Mode = { c: Palette; trail: Trail };
 
-export const trailLight: Trail = {
-  sign: '#33491F',
-  onSign: '#FFFFFF',
-  accent: '#F4C542',
-  onAccent: '#20261A',
-  accentEdge: '#A67C10',
-  sky: '#F6E3C4',
-  sun: '#F0A04B',
-  hills: ['#C9C98F', '#8FA35A', '#5A7836'],
-  water: '#8FBDB8',
-  tree: '#3C5723',
-};
+// The same in every season, so a warning always looks like a warning.
+const SHARED_LIGHT = { surface: '#FFFFFF', onPrimary: '#FFFFFF', urgent: '#9B1C1C', urgentSoft: '#FBE4E4', notice: '#704500', noticeSoft: '#FCEFD3', sample: '#3B2A6B', onSample: '#FFFFFF' } as const;
+const SHARED_DARK = { urgent: '#FFB4AB', urgentSoft: '#4A1C1C', notice: '#F5CF7A', noticeSoft: '#3D2E0C', sample: '#CDBDFF', onSample: '#1E1440' } as const;
+const GOLD = { onSign: '#FFFFFF', accent: '#F7B83E', onAccent: '#22201A', accentEdge: '#B06F12' } as const;
 
-export const trailDark: Trail = {
-  sign: '#2C4019',
-  onSign: '#FFFFFF',
-  accent: '#F4C542',
-  onAccent: '#20261A',
-  accentEdge: '#A67C10',
-  sky: '#1C2738',
-  sun: '#F3E3B3',
-  hills: ['#2D3B3A', '#2A3E27', '#24361A'],
-  water: '#47707A',
-  tree: '#15200D',
+export const THEME: Record<Season, { light: Mode; dark: Mode }> = {
+  /** Bluebonnet blue. */
+  spring: {
+    light: {
+      c: { ...SHARED_LIGHT, background: '#F1F2F8', surfaceStrong: '#DFE2F0', border: '#6C718F', text: '#1B1F3A', textSecondary: '#4C5170', primary: '#2D3A86', primarySoft: '#DDE2F6', good: '#2B5A3A', goodSoft: '#DDEEDD' },
+      trail: { ...GOLD, sign: '#2D3A86', trees: '#4E9A55' },
+    },
+    dark: {
+      c: { ...SHARED_DARK, background: '#12131C', surface: '#1D1F2C', surfaceStrong: '#2C2F42', border: '#8A8EA8', text: '#F2F3FA', textSecondary: '#C7CADB', primary: '#B4BEFF', onPrimary: '#151D57', primarySoft: '#272E62', good: '#A5D6A4', goodSoft: '#21391F' },
+      trail: { ...GOLD, sign: '#2D3A86', trees: '#4E9A55' },
+    },
+  },
+  /** Deep summer green on warm cream, with teal. */
+  summer: {
+    light: {
+      c: { ...SHARED_LIGHT, background: '#FBF4E4', surfaceStrong: '#EFE3C8', border: '#7D6E52', text: '#2E2317', textSecondary: '#5E4F3C', primary: '#0E6266', primarySoft: '#D2EAE6', good: '#1E5F3C', goodSoft: '#DDEFD6' },
+      trail: { ...GOLD, sign: '#1B6340', trees: '#2F7A45' },
+    },
+    dark: {
+      c: { ...SHARED_DARK, background: '#101712', surface: '#1B241D', surfaceStrong: '#2A362C', border: '#86947F', text: '#F1F5EE', textSecondary: '#C5D0C3', primary: '#8ED3CB', onPrimary: '#062B2A', primarySoft: '#173A38', good: '#9ED8A6', goodSoft: '#1B3B25' },
+      trail: { ...GOLD, sign: '#1B5C3C', trees: '#2F7A45' },
+    },
+  },
+  /** Rust and turning leaves. */
+  fall: {
+    light: {
+      c: { ...SHARED_LIGHT, background: '#FBF1E6', surfaceStrong: '#F0DFCB', border: '#836B55', text: '#2E1D14', textSecondary: '#604838', primary: '#7D3315', primarySoft: '#F6DFCF', good: '#3C5A1F', goodSoft: '#E6ECD2' },
+      trail: { ...GOLD, sign: '#7D3315', trees: '#C27A2C' },
+    },
+    dark: {
+      c: { ...SHARED_DARK, background: '#19130F', surface: '#261D17', surfaceStrong: '#382B22', border: '#9A8675', text: '#F8F0E9', textSecondary: '#D5C5B7', primary: '#F3B08C', onPrimary: '#431803', primarySoft: '#4C2815', good: '#BBD48F', goodSoft: '#2C381A' },
+      trail: { ...GOLD, sign: '#753013', trees: '#C27A2C' },
+    },
+  },
+  /** Creek teal under a pale sky. */
+  winter: {
+    light: {
+      c: { ...SHARED_LIGHT, background: '#EEF2EF', surfaceStrong: '#DAE5E3', border: '#647778', text: '#16282A', textSecondary: '#43585A', primary: '#0F4A50', primarySoft: '#D3E6E5', good: '#1F5C3F', goodSoft: '#D9ECE0' },
+      trail: { ...GOLD, sign: '#0F4A50', trees: '#6E8574' },
+    },
+    dark: {
+      c: { ...SHARED_DARK, background: '#0F1618', surface: '#192326', surfaceStrong: '#27353A', border: '#82939A', text: '#EFF5F6', textSecondary: '#C0CED2', primary: '#8CCFD6', onPrimary: '#062C31', primarySoft: '#15393E', good: '#9BD6B1', goodSoft: '#1A3A2A' },
+      trail: { ...GOLD, sign: '#10474D', trees: '#6E8574' },
+    },
+  },
 };
 
 /** Bundled with the app, so no font service is ever contacted. Licenses are in assets/fonts. */

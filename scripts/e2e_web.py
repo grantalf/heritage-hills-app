@@ -49,6 +49,21 @@ with sync_playwright() as p:
     page.get_by_role("tab", name="More").click(); wait()
     page.get_by_role("button", name="Nature").click(); wait()
     check("nature opens from More", has("We are stewards of this place"))
+    # 2a. The season sets the colors, the Austin sun sets day or night, and no weather feed means a plain skyline.
+    picture = lambda pg: pg.locator("[data-testid^=skyline]").last.get_attribute("data-testid")
+    for moment, want in [("2026-12-23T18:00:00Z", "skyline-winter-day-plain"), ("2027-04-10T04:00:00Z", "skyline-spring-night-plain"), ("2027-07-04T18:00:00Z", "skyline-summer-day-plain"), ("2027-10-30T03:00:00Z", "skyline-fall-night-plain")]:
+        # The phone is far away on purpose: the picture is always Austin's sky.
+        other = browser.new_context(viewport={"width": 360, "height": 740}, timezone_id="Asia/Tokyo").new_page()
+        other.on("pageerror", lambda e: errors.append(str(e)))
+        other.clock.set_fixed_time(moment); other.goto(BASE + "/"); other.wait_for_timeout(1200)
+        check(f"the picture fits the moment: {want}", picture(other) == want)
+        other.context.close()
+    page.goto(BASE + "/sky"); wait(800)
+    for choice in ["Fall", "Night", "Storm"]:
+        page.get_by_role("radio", name=choice, exact=True).click()
+    wait()
+    check("the draft page can try any season, time and weather", picture(page) == "skyline-fall-night-storm")
+
     page.goto(BASE + "/"); wait(800)
     page.get_by_role("tab", name="Events").click(); wait()
     check("events tab opens", has("Gatherings and association meetings"))
