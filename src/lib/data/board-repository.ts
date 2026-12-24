@@ -22,6 +22,6 @@ export interface BoardRepository {
   saveMinutes(draft: MinutesDraft, minutesId?: string): Promise<void>;
   /** After this the minutes cannot be changed. */
   approveMinutes(minutesId: string): Promise<void>;
-  /** Adds to the permanent record. There is no way to change or remove an entry. */
-  addDecision(draft: DecisionDraft): Promise<void>;
+  /** Adds to the permanent record and answers the entry's number. There is no way to change or remove an entry. */
+  addDecision(draft: DecisionDraft): Promise<number>;
 }

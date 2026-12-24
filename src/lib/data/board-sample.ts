@@ -4,8 +4,7 @@
  * What the board posts belongs to the association, not to the person, so it is
  * not part of "Show my information" or "Delete my information".
  */
-import { addDays, austinIso, austinParts } from '../austin';
-import { alertProblems, decisionProblems, eventProblems, filled, minutesProblems, needsSecond, onlyIn, OUTCOME, type AlertDraft, type DecisionDraft, type EventDraft, type MinutesDraft } from '../board';
+import { alertEnd, alertProblems, decisionProblems, eventProblems, filled, minutesProblems, needsSecond, onlyIn, OUTCOME, type AlertDraft, type DecisionDraft, type EventDraft, type MinutesDraft } from '../board';
 import { canApprove, PENDING_HOURS } from '../rules';
 import type { BoardRepository, PendingAlert } from './board-repository';
 import type { Alert, Capital, CommunityEvent, DecisionContent, DemoRole, EventCategory, Minutes, TakeDownReason } from './types';
@@ -87,7 +86,7 @@ export class BoardStore implements BoardRepository {
   }
   async submitAlert(draft: AlertDraft, alertId?: string) {
     this.mustBeBoard();
-    if (alertProblems(draft).length) throw new Error('alert not ready');
+    if (alertProblems(draft, !!alertId).length) throw new Error('alert not ready');
     const before = alertId ? this.currentAlerts().find((a) => a.id === alertId) : undefined;
     if (alertId && !before) throw new Error('no such alert');
     if (!needsSecond(draft.kind, before?.kind)) {
@@ -123,12 +122,12 @@ export class BoardStore implements BoardRepository {
       title: filled(draft.title),
       body: filled(draft.body),
       onlyIn: onlyIn(draft.title, draft.body),
-      // Alerts end at 6 in the evening, Austin time.
-      expiresAt: austinIso(addDays(austinParts(now), draft.days), 18 * 60),
     };
+    // Alerts end at 6 in the evening, Austin time. A fix can leave the end day alone.
+    const expiresAt = alertEnd(now, draft.days);
     const pending = clearsPending ? undefined : s.pending;
-    if (alertId) return this.host.write({ ...s, pending, alertEdits: { ...s.alertEdits, [alertId]: { ...s.alertEdits[alertId], ...words, correctedAt: now.toISOString() } } });
-    return this.host.write({ ...s, pending, alerts: [{ id: this.newId('alert'), ...words, postedAt: now.toISOString(), sample: true }, ...s.alerts] });
+    if (alertId) return this.host.write({ ...s, pending, alertEdits: { ...s.alertEdits, [alertId]: { ...s.alertEdits[alertId], ...words, ...(draft.days ? { expiresAt } : {}), correctedAt: now.toISOString() } } });
+    return this.host.write({ ...s, pending, alerts: [{ id: this.newId('alert'), ...words, expiresAt, postedAt: now.toISOString(), sample: true }, ...s.alerts] });
   }
   async takeDownAlert(id: string, why: TakeDownReason) {
     this.mustBeBoard();
@@ -150,7 +149,8 @@ export class BoardStore implements BoardRepository {
       summary: { en: '', es: '' },
       details: filled(draft.details),
       place: filled(draft.place),
-      onlyIn: onlyIn(draft.title, draft.details, draft.place),
+      // A place is often one name in both languages, so an empty one is not a missing translation.
+      onlyIn: onlyIn(draft.title, draft.details),
       startsAt: draft.startsAt,
       endsAt: draft.endsAt,
       onlineLink: draft.onlineLink.trim() || undefined,
@@ -161,7 +161,8 @@ export class BoardStore implements BoardRepository {
     const s = this.host.read();
     if (eventId && before) {
       // An event's short line is kept when only other things change.
-      const edit = { ...s.eventEdits[eventId], ...words, summary: before.summary, changedAt: now.toISOString() };
+      const oldStartsAt = before.startsAt === draft.startsAt ? before.oldStartsAt : before.startsAt;
+      const edit = { ...s.eventEdits[eventId], ...words, summary: before.summary, changedAt: now.toISOString(), oldStartsAt };
       await this.host.write({ ...s, eventEdits: { ...s.eventEdits, [eventId]: edit } });
       return eventId;
     }
@@ -204,5 +205,6 @@ export class BoardStore implements BoardRepository {
     const content: DecisionContent = { summary: filled(draft.summary), outcome: OUTCOME[draft.outcome], corrects: draft.corrects, onlyIn: onlyIn(draft.summary) };
     const s = this.host.read();
     await this.host.write({ ...s, decisions: [...s.decisions, { content, at: new Date().toISOString() }] });
+    return this.host.record().count;
   }
 }

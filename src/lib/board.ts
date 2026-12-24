@@ -2,12 +2,14 @@
  * What the board may post, and the checks on it. Used by the forms and again by the
  * data store. The real server must check the same things (HANDOVER.md, T-10).
  */
+import { addDays, austinIso, austinParts } from './austin';
 import type { AlertKind, EventCategory, L, Lang } from './data/types';
 import { isSafeLink } from './links';
 
 /** One piece of writing in both languages. Either side may be empty while typing. */
 export type Words = { en: string; es: string };
 
+/** `days` is one of ALERT_DAYS, or 0 to keep the end day of an alert that is being fixed. */
 export type AlertDraft = { kind: AlertKind; title: Words; body: Words; days: number };
 export type EventDraft = {
   category: EventCategory;
@@ -26,6 +28,8 @@ export type DecisionDraft = { summary: Words; outcome: Outcome; corrects?: numbe
 
 /** How long an alert stays up. */
 export const ALERT_DAYS = [1, 3, 7, 14] as const;
+/** Alerts come down by themselves at 6 in the evening, Austin time. */
+export const alertEnd = (now: Date, days: number) => austinIso(addDays(austinParts(now), days), 18 * 60);
 export const LIMITS = { alertTitle: 70, alertBody: 280, eventTitle: 70, place: 80, details: 600, minutes: 2000, next: 600, decision: 300 } as const;
 
 export const OUTCOME: Record<Outcome, L> = {
@@ -57,6 +61,12 @@ export function filled(words: Words): L {
   return { en: en || es, es: es || en };
 }
 
+/** The opposite, for changing something later: a side that was only filled in for readers is empty again. */
+export function unfilled(words: L, only?: Lang): Words {
+  if (!only || words.en !== words.es) return { ...words };
+  return only === 'en' ? { en: words.en, es: '' } : { en: '', es: words.es };
+}
+
 /** At least one language must be complete by itself. */
 function oneComplete(pieces: [Words, number][]): boolean {
   return (['en', 'es'] as const).some((lang) => pieces.every(([p, least]) => full(p[lang], least)));
@@ -66,11 +76,12 @@ const within = (words: Words, most: number) => words.en.trim().length <= most &&
 
 export type Problem = 'words' | 'long' | 'days' | 'time' | 'link' | 'phone' | 'corrects';
 
-export function alertProblems(d: AlertDraft): Problem[] {
+/** `fixing` is for an alert that is already up. */
+export function alertProblems(d: AlertDraft, fixing = false): Problem[] {
   const out: Problem[] = [];
   if (!oneComplete([[d.title, 4], [d.body, 10]])) out.push('words');
   if (!within(d.title, LIMITS.alertTitle) || !within(d.body, LIMITS.alertBody)) out.push('long');
-  if (!(ALERT_DAYS as readonly number[]).includes(d.days)) out.push('days');
+  if (!(ALERT_DAYS as readonly number[]).includes(d.days) && !(fixing && d.days === 0)) out.push('days');
   return out;
 }
 

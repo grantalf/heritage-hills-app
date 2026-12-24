@@ -1,4 +1,4 @@
-import { AUSTIN_ZONE } from './austin';
+import { AUSTIN_ZONE, type Day } from './austin';
 import type { Language } from './prefs';
 
 // Events, alerts and records are shown in Austin time, whatever time zone the phone is in.
@@ -21,6 +21,32 @@ export function longDay(iso: string, language: Language): string {
 /** "Thursday", for the middle of a sentence. Spanish days are lower case. */
 export function weekday(iso: string, language: Language): string {
   return fmt(language, { weekday: 'long', timeZone: AUSTIN_ZONE }, new Date(iso));
+}
+
+/** "Dec 23, 4:10 PM" */
+export function dayAndClock(iso: string, language: Language): string {
+  return `${shortDay(iso, language)}, ${clock(iso, language)}`;
+}
+
+// A picked day or time has no time zone of its own, so these three format it as it is.
+/** "Thursday, January 7, 2027" */
+export function fullDay(day: Day, language: Language): string {
+  return capitalize(fmt(language, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }, new Date(Date.UTC(day.y, day.m - 1, day.d))));
+}
+
+/** "January 2027" */
+export function monthTitle(y: number, m: number, language: Language): string {
+  return capitalize(fmt(language, { month: 'long', year: 'numeric', timeZone: 'UTC' }, new Date(Date.UTC(y, m - 1, 1))));
+}
+
+/** "6:30 PM", from minutes after midnight. */
+export function clockAt(minutes: number, language: Language): string {
+  return fmt(language, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }, new Date(Date.UTC(2026, 0, 1, 0, minutes)));
+}
+
+/** "S M T W T F S", Sunday first. January 4, 2026 is a Sunday. */
+export function weekLetters(language: Language): string[] {
+  return Array.from({ length: 7 }, (_, i) => fmt(language, { weekday: 'narrow', timeZone: 'UTC' }, new Date(Date.UTC(2026, 0, 4 + i))));
 }
 
 /** "Nov 19" */

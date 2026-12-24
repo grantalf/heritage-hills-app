@@ -32,6 +32,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Skyline } from '@/components/skyline';
 import { SignPanel } from '@/components/trail';
+import type { Lang } from '@/lib/data/types';
 import { useT } from '@/lib/i18n';
 import { isSafeLink } from '@/lib/links';
 import { usePrefs } from '@/lib/prefs';
@@ -395,6 +396,15 @@ export function SampleTag() {
   return <Tag tone="sample" label={t('common.sample')} />;
 }
 
+/** Tells a screen reader which language words are in, when it is not the app's own (WCAG 3.1.2). */
+export const inLang = (lang?: Lang) => (lang ? { accessibilityLanguage: lang, lang } : {});
+
+/** For readers of a language the board has not written yet (R-04). */
+export function OnlyInTag({ only }: { only?: Lang }) {
+  const { t, language } = useT();
+  return only && only !== language ? <Tag tone="notice" label={t(`common.onlyIn.${only}`)} /> : null;
+}
+
 export function Notice({
   icon,
   title,
@@ -402,6 +412,7 @@ export function Notice({
   tone = 'notice',
   children,
   announce = false,
+  lang,
 }: {
   icon: LucideIcon;
   title: string;
@@ -410,6 +421,8 @@ export function Notice({
   children?: ReactNode;
   /** Set on notices that appear after an action (sent, saved, reported, deleted), so screen readers say them (WCAG 4.1.3; block 5 review, A-01). */
   announce?: boolean;
+  /** The language of the title and body, when it is not the app's own. */
+  lang?: Lang;
 }) {
   const { c, round } = useUI();
   const spoken = body ? `${title}. ${body}` : title;
@@ -428,11 +441,11 @@ export function Notice({
       style={{ backgroundColor: bg, borderRadius: round(radius.lg), padding: space.lg, gap: space.sm, borderStartWidth: 5, borderStartColor: fg }}>
       <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
         <Icon color={fg} size={24} />
-        <Txt variant="lead" style={{ flex: 1 }}>
+        <Txt variant="lead" style={{ flex: 1 }} {...inLang(lang)}>
           {title}
         </Txt>
       </View>
-      {body ? <Txt>{body}</Txt> : null}
+      {body ? <Txt {...inLang(lang)}>{body}</Txt> : null}
       {children}
     </View>
   );

@@ -57,3 +57,11 @@ export function verifyChain<T>(chain: readonly RecordEntry<T>[]): VerifyResult {
   }
   return { ok: true, count: chain.length, head: prev };
 }
+
+/**
+ * Each set of minutes keeps the record's check code from that day. If the record was
+ * cut short or rewritten since, the code no longer matches (S-14).
+ */
+export function stillHolds<T>(chain: readonly RecordEntry<T>[], then: { count: number; code: string }): boolean {
+  return then.count === 0 || chain[then.count - 1]?.hash === then.code;
+}

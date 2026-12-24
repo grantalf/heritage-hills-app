@@ -38,6 +38,8 @@ export type CommunityEvent = {
   goingCount: number;
   onlyIn?: Lang;
   changedAt?: string;
+  /** The start before the last move, so people who remember the old time are told. */
+  oldStartsAt?: string;
   /** Stays on the list, marked, so people who planned to come find out. */
   canceledAt?: string;
   sample: boolean;

@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appendEntry, verifyChain, type RecordEntry, type VerifyResult } from '../audit';
 import { isHiddenByReports, stillAhead, type Audience, type ConsentField, type ConsentRow, type Report } from '../rules';
 import { emptyGame } from '../game';
+import { clearKept } from '../kept';
 import * as content from './content';
 import * as game from './game-content';
 import type { ArtSpec } from '@/components/critter-art';
@@ -365,6 +366,7 @@ export class SampleRepository implements Repository {
   deleteMyData() {
     this.photos.clear();
     this.cards.clearMemory();
+    void clearKept();
     return this.commit({ ...emptyState(), board: this.state.board });
   }
 

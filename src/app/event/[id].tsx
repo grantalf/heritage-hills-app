@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { CalendarDays, Check, CircleHelp, Clock, MapPin, Phone, Users, Video } from 'lucide-react-native';
 import { Linking, View } from 'react-native';
 
+import { Fact } from '@/components/event-row';
 import { CAPITAL_ICON } from '@/components/icons';
 import { Btn, Card, EmptyState, IconBubble, LinkBtn, Notice, SampleTag, Screen, Tag, Txt } from '@/components/ui';
 import { useLoad } from '@/lib/data/provider';
@@ -87,14 +88,5 @@ export default function EventScreen() {
         </View>
       </Card>
     </Screen>
-  );
-}
-
-function Fact({ icon, text }: { icon: typeof Clock; text: string }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
-      <IconBubble icon={icon} size={36} />
-      <Txt style={{ flex: 1, paddingTop: 5 }}>{text}</Txt>
-    </View>
   );
 }

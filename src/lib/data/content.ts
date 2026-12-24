@@ -74,6 +74,18 @@ export function buildAlerts(base = new Date()): Alert[] {
       expiresAt: fromNow(14, 18, 0, base),
       sample: true,
     },
+    {
+      id: 'a-water',
+      kind: 'notice',
+      title: { en: 'Water will be off tomorrow morning', es: 'Mañana no habrá agua por la mañana' },
+      body: {
+        en: 'Crews are fixing a pipe from 9 until noon. Fill a pitcher before then.',
+        es: 'Van a arreglar una tubería de las 9 al mediodía. Llene una jarra antes.',
+      },
+      postedAt: fromNow(-12, 10, 0, base),
+      expiresAt: fromNow(-9, 18, 0, base),
+      sample: true,
+    },
   ];
 }
 

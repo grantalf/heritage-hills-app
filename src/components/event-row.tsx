@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { SampleTag, Tag, Txt, useUI } from '@/components/ui';
+import { IconBubble, SampleTag, Tag, Txt, useUI } from '@/components/ui';
 import type { CommunityEvent } from '@/lib/data/types';
 import { clock, dayParts } from '@/lib/dates';
 import { useT } from '@/lib/i18n';
@@ -48,5 +49,15 @@ export function EventRow({ event }: { event: CommunityEvent }) {
         </View>
       </View>
     </Pressable>
+  );
+}
+
+/** One fact about an event, with its picture. */
+export function Fact({ icon, text }: { icon: LucideIcon; text: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
+      <IconBubble icon={icon} size={36} />
+      <Txt style={{ flex: 1, paddingTop: 5 }}>{text}</Txt>
+    </View>
   );
 }
