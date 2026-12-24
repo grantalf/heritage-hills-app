@@ -3,7 +3,7 @@
 Written 2026-12-24. Plain language first, for the board and the founder. Then how to change things, where they are, how they were checked, and what is not verified.
 
 ## What it is
-Seven short rescue levels, each drawn in its own art style, each about one to three minutes long. Dilly the armadillo runs, jumps and rescues caged critters. All seven are built and in the app. **None is out yet.**
+Seven short rescue levels, each drawn in its own art style, each about one to three minutes long. Dilly the armadillo runs, jumps and rescues caged critters. All seven are built and in the app. **Since 2026-12-24 all seven are switched on, so the founder can try them.** The app is still a private draft, so no neighbor sees them. Before the first real release, choose each switch again on purpose, then set `JUST_TRYING` to false in the same file. Until then the code checks refuse a build for neighbors.
 
 | # | Level | Where on the map | Drawn like | The trick | The monster | Who is freed |
 |---|---|---|---|---|---|---|

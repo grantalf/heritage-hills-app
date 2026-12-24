@@ -8,6 +8,9 @@
  *
  * While the app is a draft (`expo.extra.demo` in app.json is true), levels that
  * are off still show, with a "Not out yet" tag, so they can be tried.
+ *
+ * 2026-12-24: all seven are on so the founder can try them. The app is still a
+ * private draft, so no neighbor sees them. See JUST_TRYING below.
  */
 import { austinParts } from '../austin';
 import { WORLD_IDS, type WorldId } from './types';
@@ -15,14 +18,21 @@ import { WORLD_IDS, type WorldId } from './types';
 export type Switch = 'off' | 'on' | `${number}-${number}-${number}`;
 
 export const RELEASE: Record<WorldId, Switch> = {
-  ink: 'off',
-  cartoon: 'off',
-  climb: 'off',
-  poster: 'off',
-  paper: 'off',
-  anime: 'off',
-  finale: 'off',
+  ink: 'on',
+  cartoon: 'on',
+  climb: 'on',
+  poster: 'on',
+  paper: 'on',
+  anime: 'on',
+  finale: 'on',
 };
+
+/**
+ * True while the switches above are only set for trying the levels out. The code
+ * checks fail if anyone turns the draft switch off while this is true. Before the
+ * first real release, choose each switch on purpose, then set this to false.
+ */
+export const JUST_TRYING: boolean = true;
 
 /** `out`: neighbors have it. `preview`: only the draft shows it. `hidden`: not shown at all. */
 export type Status = 'out' | 'preview' | 'hidden';

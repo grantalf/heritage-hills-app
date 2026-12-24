@@ -8,6 +8,8 @@
  */
 import { SOUNDS, type SoundName, type Tone } from '@/lib/arcade/sound';
 
+import { wakeOnTaps, wakeSound } from './wake-sound';
+
 export type Sfx = { play: (name: SoundName) => void; unlock: () => void; release: () => void };
 
 type Ctx = AudioContext;
@@ -20,6 +22,7 @@ const AudioCtor = (): (new () => Ctx) | undefined => {
 export function createSfx(): Sfx {
   let ctx: Ctx | null = null;
   let noise: AudioBuffer | null = null;
+  let stopWaking = () => {};
   const master = { gain: null as GainNode | null };
 
   const ready = (): Ctx | null => {
@@ -35,6 +38,7 @@ export function createSfx(): Sfx {
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      stopWaking = wakeOnTaps(() => ctx);
     } catch {
       ctx = null;
     }
@@ -71,10 +75,7 @@ export function createSfx(): Sfx {
   };
 
   return {
-    unlock: () => {
-      const c = ready();
-      if (c && c.state === 'suspended') c.resume().catch(() => undefined);
-    },
+    unlock: () => wakeSound(ready()),
     play: (name) => {
       const c = ready();
       if (!c || c.state !== 'running') return;
@@ -82,6 +83,7 @@ export function createSfx(): Sfx {
       for (const t of SOUNDS[name] as Tone[]) tone(c, t, now);
     },
     release: () => {
+      stopWaking();
       ctx?.close().catch(() => undefined);
       ctx = null;
     },

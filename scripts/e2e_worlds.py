@@ -16,6 +16,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from switches import released
+
 BASE = sys.argv[1]
 CHROME = sys.argv[2] if len(sys.argv) > 2 else "/usr/bin/google-chrome"
 SHOTS = sys.argv[3] if len(sys.argv) > 3 else None
@@ -32,16 +34,17 @@ LEVELS = {
     "finale": ("The Iron Triceratops", "El Triceratops de Hierro", "The Iron Triceratops", ["raccoon", "cottontail"], False),
 }
 TAPES = dict(re.findall(r"^  (\w+): '([a-l0-9]+)'", (ROOT / "src/lib/worlds/replays.generated.ts").read_text(), re.M))
+OUT = released()
 results = []
 
 COUNT_SOUNDS = """
 (() => {
-  window.__sounds = 0; window.__tunes = 0;
+  window.__sounds = 0; window.__tunes = 0; window.__makers = new Set();
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
   const osc = Ctx.prototype.createOscillator, src = Ctx.prototype.createBufferSource;
-  Ctx.prototype.createOscillator = function () { window.__sounds += 1; return osc.call(this); };
-  Ctx.prototype.createBufferSource = function () { const s = src.call(this); const start = s.start; s.start = function (...a) { if (s.loop) window.__tunes += 1; else window.__sounds += 1; return start.apply(s, a); }; return s; };
+  Ctx.prototype.createOscillator = function () { window.__makers.add(this); window.__sounds += 1; return osc.call(this); };
+  Ctx.prototype.createBufferSource = function () { window.__makers.add(this); const s = src.call(this); const start = s.start; s.start = function (...a) { if (s.loop) window.__tunes += 1; else window.__sounds += 1; return start.apply(s, a); }; return s; };
 })();
 """
 STEP = "(n) => { for (let i = 0; i < n; i++) rescueSession.advance(1 / 60 + 1e-9, 195); }"
@@ -99,7 +102,7 @@ with sync_playwright() as p:
         page.get_by_role("tab", name="More").click(); wait()
         page.get_by_role("button", name="Critter Rescue", exact=False).first.click(); wait(900)
         check(f"{size}: the level list opens from the More tab", has("Rescue levels") and has("The Frontier Trail"))
-        check(f"{size}: all seven levels are listed and marked as not out yet", all(has(v[0]) for v in LEVELS.values()) and page.get_by_text("Not out yet", exact=True).count() == 7)
+        check(f"{size}: all seven levels are listed, and only those not out yet say so ({len(OUT)} are out)", all(has(v[0]) for v in LEVELS.values()) and page.get_by_text("Not out yet", exact=True).count() == 7 - len(OUT))
         check(f"{size}: the list fits the screen width", fits())
         shot("list")
 
@@ -136,7 +139,11 @@ with sync_playwright() as p:
             # 5. The whole level, start to finish, pressing the recorded buttons.
             done = page.evaluate(PLAY_TAPE, [id, TAPES[id]])
             found = page.evaluate("rescueSession.around.hud.found")
+            # A phone call or another app puts the page's sound to sleep. The next tap must wake it.
+            page.evaluate("Promise.all([...window.__makers].filter((c) => c.state === 'running').map((c) => c.suspend()))")
+            asleep = page.evaluate("[...window.__makers].every((c) => c.state !== 'running')")
             press(page, "Keep playing"); wait(1500)
+            check(f"{size} {id}: sound comes back after an interruption", asleep and page.evaluate("[...window.__makers].filter((c) => c.state !== 'closed').every((c) => c.state === 'running')"))
             check(f"{size} {id}: the level can be finished", done == "won" and has("Critters rescued!"))
             check(f"{size} {id}: the rescue card has a fact and a new stamp for each critter", has("Did you know?") and page.get_by_text("New stamp", exact=False).count() >= len(critters) and has(f"You found {found} of 6") or has("You found all 6"))
             check(f"{size} {id}: the rescue card fits the screen width", fits())
@@ -167,7 +174,7 @@ with sync_playwright() as p:
 
         # 9. On the storybook map.
         page.goto(BASE + "/critters/world?open=creek"); wait(1500)
-        check(f"{size}: the creek on the map opens Paper Creek", has("Play Paper Creek") and has("Not out yet"))
+        check(f"{size}: the creek on the map opens Paper Creek", has("Play Paper Creek") and has("Not out yet") == ("paper" not in OUT))
         page.get_by_role("button", name="Play Paper Creek", exact=False).click(); wait(900)
         check(f"{size}: and the link works", has("Paper Creek") and has("How to play"))
         check(f"{size}: no page errors", not errors)
