@@ -167,12 +167,6 @@ export function Screen({
           maxWidth: MAX_CONTENT_WIDTH,
           alignSelf: 'center',
         }}>
-        {view ? (
-          <View style={{ height: viewHeight, marginHorizontal: -space.lg, marginTop: -space.lg, marginBottom: -(space.lg + Math.round(viewHeight * 0.32)), padding: space.lg, alignItems: 'flex-end' }}>
-            <Skyline height={viewHeight} />
-            {corner}
-          </View>
-        ) : null}
         {back && (
           <Pressable
             accessibilityRole="button"
@@ -185,6 +179,12 @@ export function Screen({
             </Txt>
           </Pressable>
         )}
+        {view ? (
+          <View style={{ height: viewHeight, marginHorizontal: -space.lg, marginTop: back ? 0 : -space.lg, marginBottom: -(space.lg + Math.round(viewHeight * 0.32)), padding: space.lg, alignItems: 'flex-end' }}>
+            <Skyline height={viewHeight} />
+            {corner}
+          </View>
+        ) : null}
         {hideTitle ? null : isTrail ? (
           <SignPanel>
             {eyebrow ? (
