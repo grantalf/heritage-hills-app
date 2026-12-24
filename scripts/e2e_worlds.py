@@ -16,6 +16,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from switches import released
+
 BASE = sys.argv[1]
 CHROME = sys.argv[2] if len(sys.argv) > 2 else "/usr/bin/google-chrome"
 SHOTS = sys.argv[3] if len(sys.argv) > 3 else None
@@ -32,6 +34,7 @@ LEVELS = {
     "finale": ("The Iron Triceratops", "El Triceratops de Hierro", "The Iron Triceratops", ["raccoon", "cottontail"], False),
 }
 TAPES = dict(re.findall(r"^  (\w+): '([a-l0-9]+)'", (ROOT / "src/lib/worlds/replays.generated.ts").read_text(), re.M))
+OUT = released()
 results = []
 
 COUNT_SOUNDS = """
@@ -99,7 +102,7 @@ with sync_playwright() as p:
         page.get_by_role("tab", name="More").click(); wait()
         page.get_by_role("button", name="Critter Rescue", exact=False).first.click(); wait(900)
         check(f"{size}: the level list opens from the More tab", has("Rescue levels") and has("The Frontier Trail"))
-        check(f"{size}: all seven levels are listed and marked as not out yet", all(has(v[0]) for v in LEVELS.values()) and page.get_by_text("Not out yet", exact=True).count() == 7)
+        check(f"{size}: all seven levels are listed, and only those not out yet say so ({len(OUT)} are out)", all(has(v[0]) for v in LEVELS.values()) and page.get_by_text("Not out yet", exact=True).count() == 7 - len(OUT))
         check(f"{size}: the list fits the screen width", fits())
         shot("list")
 
@@ -167,7 +170,7 @@ with sync_playwright() as p:
 
         # 9. On the storybook map.
         page.goto(BASE + "/critters/world?open=creek"); wait(1500)
-        check(f"{size}: the creek on the map opens Paper Creek", has("Play Paper Creek") and has("Not out yet"))
+        check(f"{size}: the creek on the map opens Paper Creek", has("Play Paper Creek") and has("Not out yet") == ("paper" not in OUT))
         page.get_by_role("button", name="Play Paper Creek", exact=False).click(); wait(900)
         check(f"{size}: and the link works", has("Paper Creek") and has("How to play"))
         check(f"{size}: no page errors", not errors)

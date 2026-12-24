@@ -36,12 +36,18 @@ test('a real build must have a real address for the board\'s feedback', () => {
   if (FEEDBACK_EMAIL) assert.ok(isSafeLink(`mailto:${FEEDBACK_EMAIL}`) && !/example/.test(FEEDBACK_EMAIL));
 });
 
+test('levels that are only on for trying cannot reach neighbors by accident', () => {
+  const app = JSON.parse(read('app.json')) as { expo: { extra: { demo?: boolean } } };
+  assert.ok(app.expo.extra.demo === true || !JUST_TRYING, 'choose each level in src/lib/worlds/release.ts on purpose, then set JUST_TRYING to false');
+});
+
 // ---------- Smaller fixes from the same review ----------
 
 import { FEEDBACK_EMAIL } from '../src/lib/contacts';
 import { isSafeLink } from '../src/lib/links';
 import { activePacks, packIsOn, PACKS } from '../src/lib/arcade/skins';
 import * as content from '../src/lib/data/content';
+import { JUST_TRYING } from '../src/lib/worlds/release';
 
 test('only https, phone and email links open', () => {
   assert.equal(isSafeLink('https://www.austintexas.gov/'), true);
